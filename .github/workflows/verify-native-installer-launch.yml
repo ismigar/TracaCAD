@@ -77,12 +77,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $download = Join-Path $env:RUNNER_TEMP 'Traca-preview3.exe'
           Invoke-WebRequest 'https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.3/Traca-CAD-Desktop-2.160.3-win-x64.exe' -OutFile $download
-          if ((Get-FileHash $download -Algorithm SHA256).Hash -ne '45e89f080a20c8e3f62d86d5317417ffe011731d569f89ca1a0795e6a08f28e2') { throw 'L’empremta del paquet no coincideix' }
+          if ((Get-FileHash $download -Algorithm SHA256).Hash -ne '45e89f080a20c8e3f62d86d5317417ffe011731d569f89ca1a0795e6a08f28e2') { throw 'Error de checksum del paquet' }
           Get-AuthenticodeSignature $download | ForEach-Object { Write-Output "Installer Authenticode: $($_.Status)" }
           $location = Join-Path $env:RUNNER_TEMP 'Traca signature proof'
           $p = Start-Process -FilePath $download -ArgumentList "/S /D=$location" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw 'No s’ha completat la instal·lació de prova' }
+          if ($p.ExitCode -ne 0) { throw 'La instal·lacio de prova ha fallat' }
           $exe = Join-Path $location 'traca-cad-desktop.exe'
-          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'L’executable instal·lat no existeix' }
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No hi ha executable instal·lat' }
           Get-AuthenticodeSignature $exe | ForEach-Object { Write-Output "Installed app Authenticode: $($_.Status)" }
-          Write-Output 'No s’ha modificat ni simulat SmartScreen.'
+          Write-Output 'SmartScreen no modificat ni simulat.'
