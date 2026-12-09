@@ -59,6 +59,7 @@ import { planeFromObject } from './cad-object-cplanes.js'
 import { CommandLine, commands } from './commands.js'
 import { icon } from './icons.js'
 import { makeToolbars, toolbarCatalog } from './toolbars.js'
+import { principalKeyCommand } from './principal-shortcuts.js'
 import { makeWindowLayouts } from './cad-containers20.js'
 import { renderPanel, materialPanel } from './render-panel.js'
 import { Workbench } from './workbench.js'
@@ -1846,8 +1847,12 @@ async function boot() {
       return
     }
     if (e.target.closest('#graph-workbench') && !e.metaKey && !e.ctrlKey) return
-    const editTarget = e.target.matches('input,select,textarea')
+    const editTarget = e.target.matches('input,select,textarea') || e.target.isContentEditable
     const emptyCommand = e.target === $('#command') && !e.target.value
+    if ((!editTarget || emptyCommand) && !e.target.closest('#graph-workbench') && !e.target.closest('[role=menu]')) {
+      const shortcut=principalKeyCommand(e)
+      if(shortcut){e.preventDefault();submit(shortcut);return}
+    }
     if (!editTarget && !e.target.isContentEditable && keyboardWalk(e)) { e.preventDefault();return }
     if (
       e.altKey &&
@@ -1902,7 +1907,8 @@ async function boot() {
         return
       }
       book.stop()
-      line.cancel(true)
+      if (!editTarget || emptyCommand) { line.cancel(true,false); select([]) }
+      else line.cancel(true)
       $('#command').value = ''
       return
     }
@@ -1917,9 +1923,9 @@ async function boot() {
         viewportZoomStep(views, e.shiftKey ? 1 / 0.92 : 1 / 0.75)
         return
       }
-      if (e.key === '0' || (e.key === ')' && e.shiftKey)) {
+      if ((e.key === '0' || e.key === ')' || e.code === 'Digit0') && e.shiftKey && !e.altKey) {
         e.preventDefault()
-        submit(e.shiftKey ? 'ZoomSelected' : 'ZoomExtents')
+        submit('ZoomSelected')
         return
       }
       if (!editTarget || emptyCommand) {
@@ -2034,6 +2040,13 @@ async function boot() {
       const result=submit(cmd)
       if(modal.open)modal.dataset.menuPanel=cmd
       return result
+    },
+    macModelShortcut: cmd => {
+      const field=document.activeElement
+      const edit=field?.matches('input,select,textarea')||field?.isContentEditable
+      if ($('#dialog').open || field?.closest('#graph-workbench, [role=menu]') ||
+          (edit && (field!==$('#command') || field.value))) return false
+      return submit(cmd)
     },
     macMenuCommand: cmd => {
       const textActions = {SelAll:'selectAll',Cut:'cut',CopyToClipboard:'copy',Paste:'paste',Undo:'undo',Redo:'redo',Delete:'delete'}

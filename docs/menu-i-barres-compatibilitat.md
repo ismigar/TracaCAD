@@ -34,3 +34,9 @@ admesos pel nucli de Traça i la malla de superfície és una triangulació
 aproximada. Si no es poden triangular totes les cares, la conversió s’atura i
 conserva el model original. Les variants i els desplegables no són tots els de
 Rhino.
+
+Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra, **⌘B**
+per definir un bloc, **⌘J** per unir, **⌘G / ⇧⌘G** per agrupar o
+desagrupar, **⌘F10 / ⌘F11** per mostrar o amagar els punts de control i
+**⇧⌘E** per enquadrar el model. A Windows i Linux s’utilitza Control.
+Les combinacions també són consultables a **Ajuda → Dreceres**.

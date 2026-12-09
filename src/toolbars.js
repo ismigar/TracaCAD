@@ -1,3 +1,4 @@
+import { principalKeyHints } from './principal-shortcuts.js'
 import shippedToolbars from './default-toolbars.json' with { type: 'json' }
 const goldLayout = { id: null, empty: [], icons: {}, bars: {} }
 import { icon, toolbarGlyph, toolbarColor } from './icons.js'
@@ -281,6 +282,7 @@ export function makeToolbars(submit) {
     const {leftKey,rightKey,leftLabel,rightLabel,label,title,primaryName,link}=info
     cell.setAttribute('role','presentation')
     b.type='button';b.title=title;b.setAttribute('aria-label',title)
+    if (compact && principalKeyHints[leftKey]) b.setAttribute('aria-keyshortcuts',principalKeyHints[leftKey])
     if (leftKey) { b.dataset.cmd=leftKey; b.dataset.nativeCommand=primaryName }
     if (rightKey) { b.dataset.rightCmd=rightKey; b.dataset.rightNativeCommand=firstCommand(info.right) }
     if (!leftKey&&!rightKey&&!link) b.disabled=true

@@ -159,7 +159,20 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   assert.equal(previous.previous[0],'Select')
   assert.equal(previous.principal.length,38)
   assert.equal(previous.principal[0],'CancelAndDeselect')
+  const key=(key,extras={})=>ui(`document.body.dispatchEvent(new KeyboardEvent('keydown',${JSON.stringify({key,bubbles:true,cancelable:true,...extras})}))`)
+  assert.equal(await key('0',{metaKey:true}),false)
+  assert.equal(await ui('document.querySelector("#tools").hidden'),true)
+  assert.equal(await key('0',{ctrlKey:true}),false)
+  assert.equal(await ui('document.querySelector("#tools").hidden'),false)
+  assert.equal(await ui(`document.querySelector('#tools [data-cmd="Join"]').getAttribute('aria-keyshortcuts')`),'Meta+J Control+J')
+  assert.equal(await ui(`(()=>{const box=document.querySelector('#command');box.value='12';box.focus();
+    const before=document.querySelector('#tools').hidden;
+    const native=traca.macModelShortcut('ContainerRail');
+    const dispatched=box.dispatchEvent(new KeyboardEvent('keydown',{key:'0',metaKey:true,bubbles:true,cancelable:true}));
+    box.value='';box.blur();return !native && dispatched && document.querySelector('#tools').hidden===before})()`),true)
   await select(line)
+  assert.equal(await key('F10',{metaKey:true}),false)
+  assert.equal(await key('F11',{metaKey:true}),false)
   await ui(`document.querySelector('#tools [data-cmd="Move"]').click()`)
   await ui(`document.querySelector('#tools [data-cmd="CancelAndDeselect"]').click()`)
   assert.equal(await ui(`traca.state().selection.length`),0)
