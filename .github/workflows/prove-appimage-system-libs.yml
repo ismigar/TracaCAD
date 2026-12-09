@@ -1,0 +1,96 @@
+name: Prova AppImage sense biblioteques antigues
+on:
+  push:
+    branches: [codex/appimage-system-libs-proof]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm --prefix desktop ci --ignore-scripts --no-fund --no-audit
+      - run: npm --prefix tools/desktop-packaging ci --ignore-scripts --no-fund --no-audit
+      - name: Compila el helper de plànols
+        run: |
+          tools/native-portability/build-linux-x64.sh "$RUNNER_TEMP/native"
+          mkdir -p dist-native-linux/traca-native/lib
+          install -m 755 "$RUNNER_TEMP/native/TracaGeometry" dist-native-linux/traca-native/
+          install -m 644 "$RUNNER_TEMP/native/OpenNURBS-LICENSE.txt" dist-native-linux/traca-native/
+          install -m 644 "$RUNNER_TEMP/native/lib/librhino3dm_native.so" dist-native-linux/traca-native/lib/
+      - name: Construeix un AppImage sense usr/lib heretat
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/appimage-tools.7z"
+          tools="$RUNNER_TEMP/appimage-tools"
+          curl --retry 2 -fsSL --proto '=https' https://github.com/electron-userland/electron-builder-binaries/releases/download/appimage-12.0.1/appimage-12.0.1.7z -o "$archive"
+          echo "d12ff7eb8f1d1ec4652ca5237a7fbdca33acc0c758045636feca62dc6ecb8ec4  $archive" | sha256sum -c
+          7z x "-o$tools" "$archive" >/dev/null
+          find "$tools"/lib/x64 -mindepth 1 -maxdepth 1 -exec rm -- {} +
+          export APPIMAGE_TOOLS_PATH="$tools"
+          node tools/desktop-packaging/build.mjs "$RUNNER_TEMP/packages"
+          imgs=("$RUNNER_TEMP"/packages/*.AppImage)
+          test "${#imgs[@]}" -eq 1
+          cp "${imgs[0]}" "$RUNNER_TEMP/Traca-CAD.AppImage"
+          chmod 700 "$RUNNER_TEMP/Traca-CAD.AppImage"
+          cd "$RUNNER_TEMP"
+          ./Traca-CAD.AppImage --appimage-extract >/dev/null
+          test -z "$(find squashfs-root/usr/lib -type f -print 2>/dev/null || true)"
+          test -f squashfs-root/resources/traca-web/Licenses/desktop/AppImageKit-MIT.txt
+          test -f squashfs-root/resources/traca-web/Licenses/desktop/Rhino3dm-8.6.0-MIT.txt
+          cmp -n 188392 Traca-CAD.AppImage "$tools/runtime-x64"
+          sha256sum Traca-CAD.AppImage | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prova-appimage-biblioteques-sistema
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/Traca-CAD.AppImage
+            ${{ runner.temp }}/SHA256SUMS.txt
+  direct:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            fuse: libfuse2
+          - runner: ubuntu-24.04
+            fuse: libfuse2t64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - uses: actions/download-artifact@v8
+        with:
+          name: prova-appimage-biblioteques-sistema
+          path: ${{ runner.temp }}/licence-probe
+      - name: Prova el paquet nou en FUSE real amb Loft i plànol
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get install -y --no-install-recommends ${{ matrix.fuse }} xvfb xauth
+          test -c /dev/fuse
+          p="$RUNNER_TEMP/licence-probe"
+          (cd "$p" && sha256sum -c SHA256SUMS.txt)
+          chmod 700 "$p/Traca-CAD.AppImage"
+          node scripts/make-rhino8-loft-proof.mjs "$p/fixtures"
+          export TRACA_P="$p" TRACA_PKG="$p/Traca-CAD.AppImage"
+          unset APPIMAGE_EXTRACT_AND_RUN || true
+          xvfb-run -a node tools/desktop-packaging/verify-fuse-normal.mjs
