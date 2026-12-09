@@ -603,7 +603,7 @@
     "tools/desktop-packaging/package-lock.json": "cba6864fbfc140a7fe1986e4d258bbbcedc200bf77b171f11c02d0025de6826f",
     "tools/desktop-packaging/package.json": "b55c8b939d2de524974f77ffee2c2376c6d2b10b65edec3ed242e1d9b57c0969",
     "tools/desktop-packaging/verify-source.mjs": "8eb7d0a4ffcfc18f6fdd913af9eb209387e239ee834696eb2c914b72efdfb9e9",
-    "tools/desktop-packaging/verify.mjs": "9203d58e51cc354780241aab9275ccd4741db4d533f06e01083d147dc400839b"
+    "tools/desktop-packaging/verify.mjs": "61b2f230bf5ccd267195aa6a8d3d6ea7ae5a1f07ac06fcd3a2d7fb9622e7480c"
   },
   "verifiedKernelRelink": {
     "variant": "amd64 single-threaded, offline",

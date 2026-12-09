@@ -5,6 +5,9 @@ import { createHash } from 'node:crypto'
 import { resolve, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import rhino3dm from 'rhino3dm'
+import { Model } from '../../src/model.js'
+import { nativeNurbsRecords } from '../../src/cad-nurbs-history3dm.js'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..')
 const folderArg=process.argv[2]
@@ -71,13 +74,10 @@ try {
   const source=resolve(fixture,'Traça - Loft editat.3dm')
   const output=resolve(fixture,'Sortida.3dm')
   run(executable,['--verify',source,output])
-  const {nativeNurbsRecords}=await import(resolve(root,'src/cad-nurbs-history3dm.js'))
   const sourceBytes=readFileSync(source), outputBytes=readFileSync(output)
   const a=nativeNurbsRecords(sourceBytes), b=nativeNurbsRecords(outputBytes)
   assert.equal(a.length,1)
   assert.deepEqual(b,a)
-  const { Model }=await import(resolve(root,'src/model.js'))
-  const {default:rhino3dm}=await import('rhino3dm')
   const model=new Model(await rhino3dm())
   try{
     model.load(sourceBytes)
