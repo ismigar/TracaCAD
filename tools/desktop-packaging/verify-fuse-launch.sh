@@ -47,7 +47,11 @@ import {nativeNurbsRecords} from './src/cad-nurbs-history3dm.js'
 const input=readFileSync(process.env.TRACA_FUSE_SOURCE), output=readFileSync(process.env.TRACA_FUSE_RESULT)
 const r=await rhino3dm()
 const a=r.File3dm.fromByteArray(input),b=r.File3dm.fromByteArray(output)
-assert.equal(a.objects().count,4); assert.equal(b.objects().count,5)
+const types=f=>Array.from({length:f.objects().count},(_,i)=>f.objects().get(i).geometry().objectType.value)
+const detail=r.ObjectType.Detail.value
+assert.equal(types(a).filter(x=>x!==detail).length,4)
+assert.equal(types(b).filter(x=>x!==detail).length,5)
+assert.equal(types(b).filter(x=>x===detail).length,1)
 assert.equal(b.archiveVersion,80)
 assert.equal(nativeNurbsRecords(input).length,1)
 assert.deepEqual(nativeNurbsRecords(output),nativeNurbsRecords(input))
