@@ -671,5 +671,18 @@ const useful = [
     'Mesh Vertices', '00000000-aef1-42fd-aa9b-cae05d3ede3d', 'Mesh',
     [['Mesh', null, 0]], [['Vertices', null, 1], ['Normals', null, 1], ['Colours', null, 1]]],
 ]
+// The public interface shows the component GUID and ports, but not the owning
+// assembly GUID. These records are import-only and require the exact port shape.
+export const documentedIndexTypes = new Map([
+  ['00000000-93db-4e9b-b58d-69a782fba1fd', {
+    type: 'gh2ItemFromIndex', inputs: [['List', 1], ['Index', 0]], outputs: [['Item', 0]],
+  }],
+  ['00000000-1790-4c5e-b073-86e3c88b37c9', {
+    type: 'gh2CullByIndex', inputs: [['List', 1], ['Indices', 1]], outputs: [['Culled List', 1], ['Culling Pattern', 1]],
+  }],
+  ['00000000-ef5a-4d61-b822-84bfbe046f5b', {
+    type: 'gh2ReverseList', inputs: [['List', 1]], outputs: [['Result', 1]],
+  }],
+])
 export const gh2Types = new Map([...data, ...useful].map(([type, className, guid, name, plugin, library, inputs, outputs]) =>
   [guid, {type, className, guid, name, plugin, library, inputs, outputs}]))

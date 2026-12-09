@@ -25,3 +25,23 @@ npm --prefix desktop run verify -- /ruta/a/prova-sintetica.3dm /ruta/a/sortida-n
 ```
 
 L’executable empaquetat accepta els mateixos dos fitxers amb `--verify`. Aquest mode crea un perfil temporal, no mostra cap finestra, obre el model real, afegeix una caixa, el desa a una ruta nova i torna a obrir la sortida. No sobreescriu l’entrada. A Linux sense sessió gràfica, cal una pantalla de prova (per exemple Xvfb) amb l’aïllament d’Electron habilitat.
+
+### Plànols i seccions 3DM v8
+
+L’ajudant d’OpenNURBS de Linux x64, Windows x64 i macOS Apple Silicon rep fitxers com a bytes, no rutes.
+«ImportLayout» selecciona pàgines amb detalls d’una plantilla 3DM v8 existent;
+no en copia la geometria de l’espai de model no referenciada. «ExportLayout»
+desa els plànols seleccionats en un sol 3DM v8 reutilitzable que **sí conté
+la geometria del model** i els seus recursos; comprova el contingut abans
+de compartir-lo. Els recursos
+que requeririen obrir fitxers externs es rebutgen en comptes d’intentar
+localitzar-los. «ChangeSpace» permet moure o copiar objectes compatibles pel
+detall escollit; un tipus que no admet la projecció es rebutja. La projecció
+sobre el paper **no és reversible**: es perd la profunditat. Fes servir
+«Copia» per conservar l’original tridimensional.
+
+El desament 3DM v8 també porta a la vista i al pla de tall natius els ajustos
+de secció que crea Traça. Això no equival a gestionar el catàleg d’estils amb
+nom de Rhino 9, que necessita un ajudant v9 verificat. La versió Electron de
+macOS encara no porta aquest ajudant v8. L’app nativa de macOS continua fent
+servir el seu pont propi, que aquesta ampliació no modifica.
