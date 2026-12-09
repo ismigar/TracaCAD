@@ -9,7 +9,7 @@ Això no implica paritat amb les funcions dels ajudants AppKit ni amb Rhino.
 | --- | --- | --- |
 | macOS Apple Silicon | DMG | Muntar en només lectura i provar l’executable empaquetat. No certifica una primera obertura per Finder ni la notarització. |
 | Windows x64 | Instal·lador NSIS | Instal·lació silenciosa i prova de l’executable en un entorn temporal de GitHub; no certifica l’assistent gràfic ni SmartScreen. |
-| Linux x64 | AppImage | Extreure la imatge i provar AppRun en Xvfb; no certifica FUSE ni totes les distribucions. |
+| Linux x64 | AppImage | Extreure la imatge i provar AppRun en Xvfb a Ubuntu 22.04. No certifica FUSE, Ubuntu 24.04 ni totes les distribucions. |
 
 Cada resultat ha d’obrir, editar i desar un Loft sintètic en un sol .3dm v8;
 el fitxer resultant ha de conservar el registre natiu. Una prova del lector
