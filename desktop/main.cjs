@@ -13,8 +13,10 @@ const assets = new Set([
   'rhino3dm.min.js', 'kernels.js', 'kernel9.js', 'kernel-occ.js', 'kernel-occ-wasm.js', 'oeis-data.js',
 ])
 const { createLayoutKernel } = require('./layout-kernel.cjs')
-const nativePath = process.platform === 'linux' && process.arch === 'x64'
-  ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-linux'), 'traca-native', 'TracaGeometry')
+const nativePlatform = process.arch === 'x64' && ({linux:'linux',win32:'windows'})[process.platform]
+const nativePath = nativePlatform
+  ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-' + nativePlatform),
+      'traca-native', process.platform === 'win32' ? 'TracaGeometry.exe' : 'TracaGeometry')
   : null
 const layoutKernel = createLayoutKernel(nativePath)
 const args = process.argv.slice(process.defaultApp ? 2 : 1)
@@ -36,7 +38,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'tracacad', privileges: { standa
 app.enableSandbox()
 
 let window, ready = false, busy = false, attachment = null, allowClose = false, allowQuit = false
-let readyResolve, saveProof
+let readyResolve, saveProof, verifySaveTo
 const pendingFiles = []
 const extension = /\.3dm$/i
 function argumentsToFiles(values, cwd = process.cwd()) {
@@ -125,7 +127,7 @@ const newDocument = () => exclusive(async () => {
   return true
 })
 async function chooseSaveDestination(data, attached) {
-  if (verifying) return { file: checkedPath(path.resolve(args[2])), ident: null }
+  if (verifying) return { file: checkedPath(verifySaveTo ?? path.resolve(args[2])), ident: null }
   if (attached && !data.saveAs) return attached
   const chosen = await dialog.showSaveDialog(window, {
     title: 'Desa un model · Traça CAD',
@@ -285,8 +287,8 @@ async function verify() {
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
   const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout')")
-  if (app.isPackaged && process.platform === 'linux' && process.arch === 'x64' && !layoutKernel.available)
-    throw Error('El paquet Linux no conté l’ajudant de plànols.')
+  if (app.isPackaged && nativePlatform && !layoutKernel.available)
+    throw Error('El paquet no conté l’ajudant de plànols.')
   if (!isolation) throw Error('S’ha perdut l’aïllament d’Electron.')
   const original = await openFile(input)
   if (original.result !== 'document') throw Error('La prova requereix un 3DM editable sense conversió a còpia.')
@@ -312,14 +314,54 @@ async function verify() {
     throw Error('El 3DM reobert no conserva la geometria ni la versió d’arxiu esperades.')
   if (layoutKernel.available) {
     // Read the saved file independently of the editor's document text.
-    const { bytes } = await readArchive(output)
-    const document = {archive3dm:80, opennurbs:0, data:bytes.toString('base64')}
-    const report = await layoutKernel.request({operation:'layout-read', geometry:document})
-    const signatures = await layoutKernel.request({operation:'layout-signatures', geometry:document})
+    const readNative = async file => {
+      const { bytes } = await readArchive(file)
+      const geometry = {archive3dm:80, opennurbs:0, data:bytes.toString('base64')}
+      const report = await layoutKernel.request({operation:'layout-read', geometry})
+      const signatures = await layoutKernel.request({operation:'layout-signatures', geometry})
+      return { bytes, report, signatures }
+    }
+    const { bytes, report, signatures } = await readNative(output)
     if (report.skipped !== 0 || report.pages.length !== 1 || report.pages[0].details.length !== 1 ||
-        report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1)
+        report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1 ||
+        Object.keys(signatures.details).length !== 1)
       throw Error('El 3DM desat no conté el plànol A4 i el detall natius.')
-    console.log('PASS Linux OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+    console.log('PASS ' + (process.platform === 'win32' ? 'Windows' : 'Linux') + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+    if (process.platform === 'win32') {
+      // Edit the existing page in its actual properties form, not a second synthetic creation.
+      await call('command', 'LayoutProperties')
+      const renamed = 'Plànol A4 verificat · Windows'
+      const submitted = await evaluate(`(async()=> {
+        for(let i=0;i<80;i++) {
+          const form=document.querySelector('#dialog[open] form.formrow')
+          const name=form?.querySelector('input[type="text"]')
+          if(name && document.querySelector('#dialogtitle')?.textContent==='Propietats de la pàgina'){
+            name.value=${JSON.stringify(renamed)};form.requestSubmit();return true
+          }
+          await new Promise(resolve=>setTimeout(resolve,25))
+        }
+        return false
+      })()`)
+      if (!submitted || !(await state()).dirty) throw Error('No s’ha pogut editar el plànol natiu existent.')
+      verifySaveTo = checkedPath(path.join(proofDirectory, 'Plànol-editat.3dm'))
+      const secondSave = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
+      await call('command', 'SaveAs')
+      if (!(await secondSave)) throw Error('No s’ha pogut desar una còpia del plànol editat.')
+      saveProof = null
+      await openFile(verifySaveTo)
+      const result = await readNative(verifySaveTo)
+      const previous = report.pages[0]
+      const current = result.report.pages[0]
+      if (result.report.skipped || result.report.pages.length !== 1 || !current ||
+          current.id !== previous.id || current.name !== renamed ||
+          current.width !== previous.width || current.height !== previous.height ||
+          JSON.stringify(current.details) !== JSON.stringify(previous.details) ||
+          JSON.stringify(result.signatures.details) !== JSON.stringify(signatures.details) ||
+          result.signatures.pages.length !== 1 || result.signatures.pages[0] === signatures.pages[0] ||
+          !(await readArchive(output)).bytes.equals(bytes) || (await state()).count !== reopened.count)
+        throw Error('L’edició del títol ha alterat el plànol, el detall o el model original.')
+      console.log('PASS Windows OpenNURBS · títol editat · mateix plànol, detall, escales i geometria · original intacte')
+    }
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')

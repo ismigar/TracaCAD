@@ -4,7 +4,7 @@ La candidata d’Electron reutilitza el mateix editor local que Traça web i l�
 AppKit del Mac. **No substitueix ni actualitza l’app de macOS existent.**
 Els paquets no necessiten Node, Python ni Rhino a l’ordinador de l’usuari.
 Això no implica paritat amb les funcions dels ajudants AppKit ni amb Rhino.
-La candidata Linux afegeix [plànols natius 3DM v8](nucli-portable.md).
+Les candidates Linux i Windows afegeixen [plànols natius 3DM v8](nucli-portable.md).
 Per empaquetar localment a Linux, prepara primer el helper com al pas
 `Compila i prova el nucli de plànols Linux` del workflow i posa’l a
 `dist-native-linux/traca-native`. Necessita el `libcrypto.so.3` del sistema.
@@ -12,7 +12,7 @@ Per empaquetar localment a Linux, prepara primer el helper com al pas
 | Plataforma inicial | Paquet de prova | Prova automatitzada |
 | --- | --- | --- |
 | macOS Apple Silicon | DMG | Muntar en només lectura i provar l’executable empaquetat. No certifica una primera obertura per Finder ni la notarització. |
-| Windows x64 | Instal·lador NSIS | Instal·lació silenciosa i prova de l’executable en un entorn temporal de GitHub; no certifica l’assistent gràfic ni SmartScreen. |
+| Windows x64 | Instal·lador NSIS | Instal·lació silenciosa i prova de l’executable amb plànol A4 i detall en un entorn temporal de GitHub; no certifica l’assistent gràfic ni SmartScreen. |
 | Linux x64 | AppImage | Extreure la imatge i provar AppRun en Xvfb a Ubuntu 22.04. No certifica FUSE, Ubuntu 24.04 ni totes les distribucions. |
 
 Cada resultat ha d’obrir, editar i desar un Loft sintètic en un sol .3dm v8;

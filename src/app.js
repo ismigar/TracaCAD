@@ -931,9 +931,9 @@ async function boot() {
     const bytes=model.bytes()
     const layouts=nativeLayoutPayload(model)
     if(nativeSectionViewPayload(model)||nativeClipEditsPayload(model,layouts?.assignedClips))
-      throw Error('Els canvis de secció encara no es poden desar en aquesta edició de Linux.')
+      throw Error('Els canvis de secció encara no es poden desar en aquesta edició.')
     if(!layouts)return bytes
-    if(source9)throw Error('Els canvis de plànols a Linux només es desen en un document 3DM v8.')
+    if(source9)throw Error('Els canvis de plànols en aquesta edició només es desen en un document 3DM v8.')
     const geometry=layoutArchive(bytes)
     const result=await portableLayouts({operation:'layout-write',geometry,count:layouts.count,payload:encode(layouts.bytes)})
     return decodeLayoutArchive(result,bytes)
