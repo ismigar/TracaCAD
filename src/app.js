@@ -82,7 +82,7 @@ const node = (tag, cls = '', text = '') => {
 }
 const post = (action, data = {}) => {
   const channel = window.webkit?.messageHandlers?.documentAction
-  if (!channel) return false
+  if (!channel) return window.tracaDesktop?.post(action, data) ?? false
   channel.postMessage({ action, ...data })
   return true
 }
@@ -1060,10 +1060,12 @@ async function boot() {
       })
       .catch(e=>{if(model.doc===doc)notice('No s’han pogut llegir les disposicions del 3DM. '+String(e.message||e),true)})
   }
+  let desktopDocumentGeneration = 0
   function openBytes(bytes, name, nativeBytes=bytes, promotedToken=null) {
     sculpt.close(false)
     book.stop()
     model.load(bytes)
+    desktopDocumentGeneration++
     openedNativeHistory=nativeHistoryStatus(model,nativeBytes)
     closeBlockEditor()
     nativeLayoutsReady=loadNativeLayouts(nativeBytes)
@@ -1158,6 +1160,7 @@ async function boot() {
     book.stop()
     line.cancel()
     model.newDocument()
+    desktopDocumentGeneration++
     setNativePages(model,[])
     standardDrawingLayers(model)
     closeGoldDetail(views);views.stopGoldPick?.();views.meshConstraint=null
@@ -1186,14 +1189,14 @@ async function boot() {
     return bytes instanceof Promise?bytes.then(verify):verify(bytes)
   }
   async function save(as) {
-    const revision = model.revision, opened = model.doc
+    const revision = model.revision, opened = model.doc, generation = desktopDocumentGeneration
     let data
     try {
       data = documentBytes()
       if (data instanceof Promise) data = await data
     } catch (e) { notice(e.message,true); return }
     if (opened !== model.doc) return
-    if (post('save', { bytes: encode(data), name: filename, saveAs: as, revision })) return
+    if (post('save', { bytes: encode(data), name: filename, saveAs: as, revision, generation })) return
     const a = node('a')
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
     a.download = filename
@@ -1959,6 +1962,7 @@ async function boot() {
     saved,
     notify: (s) => notice(s),
     reportError: (s) => notice(s, true),
+    desktopDocumentGeneration: () => desktopDocumentGeneration,
     copyDocumentBytes: async () => encode(await documentBytes()),
     bytes: () => encode(model.bytes()),
     state: () => ({

@@ -1,0 +1,17 @@
+{
+  "name": "traca-cad-desktop",
+  "productName": "Traça CAD",
+  "version": "2.160.3",
+  "description": "Edició local multiplataforma de Traça CAD",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "verify": "electron . --verify",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.2"
+  }
+}
