@@ -2,6 +2,11 @@
 set -euo pipefail
 [[ "$RUNNER_ENVIRONMENT" = github-hosted && "$GITHUB_ACTIONS" = true && "$(uname -m)" = x86_64 ]]
 original=$PWD
+candidate=${1:-}
+if [[ -n "$candidate" ]]; then
+  candidate=$(realpath "$candidate")
+  printf '%s  %s\n' '7cdcb0b1056286a87f8fafc76668f54fdd61603190fb41d6a7d8adeef82d2304' "$candidate" | sha256sum -c
+fi
 work=$(mktemp -d "$RUNNER_TEMP/traca-debian.XXXXXX")
 cd "$work"
 image=debian-12-genericcloud-amd64-20261209-2687.qcow2
@@ -32,13 +37,16 @@ for i in {1..125}; do
   if ssh -p 22224 "${flags[@]}" runner@127.0.0.1 'true' 2>/dev/null; then break; fi
   sleep 2
 done
-ssh -p 22224 "${flags[@]}" runner@127.0.0.1 'cloud-init status --wait; test "$( . /etc/os-release; echo "$ID $VERSION_ID" )" = "debian 12"; sudo apt-get -o Acquire::Retries=2 update && sudo apt-get install -y --no-install-recommends libfuse2 libgtk-3-0 libnss3 libasound2 xvfb xauth libgbm1 libxss1 libxkbcommon0 dbus-x11 libgl1-mesa-dri libglib2.0-bin curl; test -c /dev/fuse'
+ssh -p 22224 "${flags[@]}" runner@127.0.0.1 'cloud-init status --wait; test "$( . /etc/os-release; echo "$ID $VERSION_ID" )" = "debian 12"; sudo apt-get -o Acquire::Retries=2 update && sudo apt-get install -y --no-install-recommends fuse libfuse2 libgtk-3-0 libnss3 libasound2 xvfb xauth libgbm1 libxss1 libxkbcommon0 dbus-x11 libgl1-mesa-dri libglib2.0-bin curl; test -c /dev/fuse; command -v fusermount'
 (
  cd "$original"
  tar --exclude=.git -czf "$work/project.tar.gz" .
 )
 cp "$(command -v node)" "$work/node"
 scp -P 22224 "${flags[@]}" "$work/project.tar.gz" "$work/node" runner@127.0.0.1:
+if [[ -n "$candidate" ]]; then
+  scp -P 22224 "${flags[@]}" "$candidate" runner@127.0.0.1:clean.AppImage
+fi
 ssh -p 22224 "${flags[@]}" runner@127.0.0.1 'set -eu
  mkdir -p ~/work/runner-temp ~/bin ~/source
  mv ~/node ~/bin/node
@@ -46,5 +54,6 @@ ssh -p 22224 "${flags[@]}" runner@127.0.0.1 'set -eu
  tar -xzf ~/project.tar.gz -C ~/source
  cd ~/source
  export PATH="$HOME/bin:$PATH" RUNNER_TEMP="$HOME/work/runner-temp" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted TRACA_VERIFY_NORMAL=1
+ if test -f "$HOME/clean.AppImage"; then export TRACA_TEST_LOCAL="$HOME/clean.AppImage"; fi
  bash tools/desktop-packaging/verify-fuse-launch.sh
 '
