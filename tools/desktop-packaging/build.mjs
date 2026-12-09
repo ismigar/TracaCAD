@@ -39,11 +39,16 @@ for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'
 }
 const [platform,arch,targets]=variant
 const resources=[{from:web,to:'traca-web',filter:['**/*']}]
-if(key==='linux-x64'){
-  const native=resolve(root,'dist-native-linux/traca-native')
-  for(const name of ['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt'])
-    if(!existsSync(resolve(native,name)))throw new Error('Falta el nucli Linux verificat: '+name)
-  resources.push({from:native,to:'traca-native',filter:['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']})
+const nativeVariants={
+  'linux-x64':['linux',['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']],
+  'win32-x64':['windows',['TracaGeometry.exe','OpenNURBS-LICENSE.txt','OpenNURBS-zlib-notice.txt']],
+}
+if(nativeVariants[key]){
+  const [os,files]=nativeVariants[key]
+  const native=resolve(root,'dist-native-'+os,'traca-native')
+  for(const name of files)
+    if(!existsSync(resolve(native,name)))throw new Error('Falta el nucli verificat de '+os+': '+name)
+  resources.push({from:native,to:'traca-native',filter:files})
 }
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
 await build({

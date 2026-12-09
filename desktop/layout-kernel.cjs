@@ -11,7 +11,7 @@ const header = bytes => Number(bytes.subarray(24, 32).toString('ascii').trim())
 function requestForLayouts(request) {
   const operation = request?.operation
   if (!commands.has(operation) || request.geometry?.archive3dm !== 80 || request.geometry?.opennurbs !== 0 ||
-      request.namedSectionStyles === true) throw Error('Aquesta operació no forma part dels plànols 3DM v8 de Linux.')
+      request.namedSectionStyles === true) throw Error('Aquesta operació no forma part dels plànols 3DM v8 d’aquesta edició.')
   const archive = decodeArchive(request.geometry.data)
   if (header(archive) !== 80) throw Error('Es requereix un fitxer 3DM v8.')
   let count = 0, payload = null
@@ -45,7 +45,10 @@ function run(helper, { operation, archive, count, payload }) {
   const outputLimit = operation === 'layout-write' ? modelLimit : 8 * 1024 * 1024
   return new Promise((resolve, reject) => {
     const child = spawn(helper, [operation, '80', '0', String(count), String(archive.length)], {
-      cwd: path.dirname(helper), env: { LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', PATH: '/usr/bin:/bin' },
+      cwd: path.dirname(helper),
+      env: process.platform === 'win32'
+        ? { SystemRoot: process.env.SystemRoot, PATH: path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32') }
+        : { LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', PATH: '/usr/bin:/bin' },
       stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true,
     })
     let failure, length = 0

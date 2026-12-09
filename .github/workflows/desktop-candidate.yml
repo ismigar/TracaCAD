@@ -1,7 +1,7 @@
 name: Candidata d’escriptori multiplataforma
 on:
   push:
-    branches: [codex/traca-multiplataforma]
+    branches: [codex/traca-multiplataforma, codex/windows-3dm-layouts]
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,6 +62,16 @@ jobs:
           install -m 755 "$RUNNER_TEMP/traca-native-build/TracaGeometry" dist-native-linux/traca-native/TracaGeometry
           install -m 644 "$RUNNER_TEMP/traca-native-build/lib/librhino3dm_native.so" dist-native-linux/traca-native/lib/librhino3dm_native.so
           install -m 644 "$RUNNER_TEMP/traca-native-build/OpenNURBS-LICENSE.txt" dist-native-linux/traca-native/OpenNURBS-LICENSE.txt
+      - name: Compila i prova el nucli de plànols Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'traca-native-build'
+          ./tools/native-portability/build-windows-x64.ps1 -Output $output
+          $dest = New-Item -ItemType Directory -Path dist-native-windows/traca-native -Force
+          foreach ($file in @('TracaGeometry.exe', 'OpenNURBS-LICENSE.txt', 'OpenNURBS-zlib-notice.txt')) {
+            Copy-Item -LiteralPath (Join-Path $output $file) -Destination $dest.FullName
+          }
       - name: Empaqueta sense publicar
         shell: bash
         run: node tools/desktop-packaging/build.mjs "$RUNNER_TEMP/traca-desktop-packages"

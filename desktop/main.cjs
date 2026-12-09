@@ -13,8 +13,10 @@ const assets = new Set([
   'rhino3dm.min.js', 'kernels.js', 'kernel9.js', 'kernel-occ.js', 'kernel-occ-wasm.js', 'oeis-data.js',
 ])
 const { createLayoutKernel } = require('./layout-kernel.cjs')
-const nativePath = process.platform === 'linux' && process.arch === 'x64'
-  ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-linux'), 'traca-native', 'TracaGeometry')
+const nativePlatform = process.arch === 'x64' && ({linux:'linux',win32:'windows'})[process.platform]
+const nativePath = nativePlatform
+  ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-' + nativePlatform),
+      'traca-native', process.platform === 'win32' ? 'TracaGeometry.exe' : 'TracaGeometry')
   : null
 const layoutKernel = createLayoutKernel(nativePath)
 const args = process.argv.slice(process.defaultApp ? 2 : 1)
@@ -285,8 +287,8 @@ async function verify() {
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
   const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout')")
-  if (app.isPackaged && process.platform === 'linux' && process.arch === 'x64' && !layoutKernel.available)
-    throw Error('El paquet Linux no conté l’ajudant de plànols.')
+  if (app.isPackaged && nativePlatform && !layoutKernel.available)
+    throw Error('El paquet no conté l’ajudant de plànols.')
   if (!isolation) throw Error('S’ha perdut l’aïllament d’Electron.')
   const original = await openFile(input)
   if (original.result !== 'document') throw Error('La prova requereix un 3DM editable sense conversió a còpia.')
@@ -319,7 +321,7 @@ async function verify() {
     if (report.skipped !== 0 || report.pages.length !== 1 || report.pages[0].details.length !== 1 ||
         report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1)
       throw Error('El 3DM desat no conté el plànol A4 i el detall natius.')
-    console.log('PASS Linux OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+    console.log('PASS ' + (process.platform === 'win32' ? 'Windows' : 'Linux') + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')

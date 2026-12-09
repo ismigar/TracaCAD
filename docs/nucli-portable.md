@@ -58,3 +58,24 @@ El binari Windows no s'ha compilat ni provat.
 
 [headers]: https://github.com/mcneel/opennurbs/tree/fe7be5f4dd51f0d1ff2e8a3cc6b02d3a3058f866
 [nuget]: https://www.nuget.org/packages/Rhino3dm/8.6.0
+
+## Extensió Windows x64 (3DM v8)
+
+El paquet Windows compila OpenNURBS amb MSVC des de la mateixa font pública
+fixada per SHA-256, enllaçada estàticament. L’ajudant només exposa
+`layout-read`, `layout-signatures` i `layout-write`; no carrega Rhino, ni
+importa la DLL del seu SDK, ni demana una xarxa en obrir fitxers. La signatura
+de cada registre empra CNG del sistema. El paquet inclou els avisos
+d’OpenNURBS i del zlib que OpenNURBS porta incorporat.
+
+En PowerShell a Windows x64, amb Visual Studio C++/MSVC, CMake i Python:
+
+```powershell
+./tools/native-portability/build-windows-x64.ps1 -Output dist-native-windows/traca-native
+```
+
+La ruta de sortida no ha d’existir. La recepta del CI només incorpora
+l’executable i els dos avisos al paquet, no els fitxers de prova, les
+fonts de compilació ni l’arxiu descarregat. Una lectura fallida o un
+plànol no interpretable impedeixen desar el model sobre l’original.
+No s’ofereixen importació de plantilles, canvi d’espai o plànols natius v9.
