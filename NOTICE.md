@@ -6,4 +6,4 @@ El codi original de Traça CAD del titular s’ofereix sota la GNU General Publi
 
 La tria no canvia les llicències de components, fragments, biblioteques, fonts o dades de tercers. Consulteu [els avisos particulars](licenses/) i els encapçalaments dels fitxers. Per exemple, el conjunt adaptat OEIS continua sota CC BY-SA 4.0, les figures GD&T regenerades provenen d’una font CC0, i els avisos dels SDK i del nucli es mantenen. No s’autoritza cap actiu extern amb aquesta declaració.
 
-Aquesta instantània local no és una release publicada.
+El repositori publica el codi font. No inclou cap instal·lador publicat.

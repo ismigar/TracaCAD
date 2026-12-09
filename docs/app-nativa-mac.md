@@ -9,7 +9,7 @@
 - Ajudants OpenNURBS per a plànols, SubD, blocs vinculats, operacions de geometria, eines de dibuix, estils de secció i sessions de treball; més contorns de lletra amb CoreText. Cal validar individualment els fluxos especialitzats abans de prometre paritat.
 - Render Cycles amb **Blender proporcionat per l’usuari** a `/Applications/Blender.app` o `~/Applications/Blender.app`. No es distribueix Blender ni s’activa l’execució de scripts de les escenes.
 
-Queden fora el menú original i els fitxers d’exemple, les barres, els patrons i complements inclosos amb Rhino/Grasshopper/Gold. Els patrons PAT que l’usuari pot fer servir es poden afegir al directori `~/Library/Application Support/Traça CAD Candidate/Patrons`. Les taules de compatibilitat de procedència pendent impedeixen tractar aquesta còpia com una distribució pública certificada. La comprovació de la interoperabilitat amb el **programa Rhino** és diferent de la prova automàtica de l’SDK.
+Queden fora el menú original i els fitxers d’exemple, les barres, els patrons i complements inclosos amb Rhino/Grasshopper/Gold. Els patrons PAT que l’usuari pot fer servir es poden afegir al directori `~/Library/Application Support/Traça CAD Candidate/Patrons`. Les taules de compatibilitat de procedència pendent no s'inclouen en l'edició pública. La comprovació de la interoperabilitat amb el **programa Rhino** és diferent de la prova automàtica de l’SDK.
 
 ## Construcció i verificació
 

@@ -1,6 +1,6 @@
 # Comprovacions de la candidata GPLv3
 
-2026-12-09. Candidata local de codi i paquets de prova. Cap publicació.
+2026-12-09. Comprovacions del codi font publicat i dels paquets de prova locals. Encara no hi ha cap instal·lador públic.
 
 - 29 proves amb una instal·lació neta; auditoria dels catàlegs i del conjunt
   OEIS; llicències de les dependències del paquet identificades.
@@ -18,7 +18,6 @@
   S’han reemprat les biblioteques estàtiques de la imatge. No és una compilació
   de zero de totes les biblioteques C++ ni una determinació jurídica.
 
-Recomanació: publicar, si s’autoritza, només el codi font de la candidata en
-un repositori nou. Mantenir privat l’original i fora de la primera publicació
-el DMG de prova i els binaris precompilats. La demo allotjada també distribuiria
-el WASM; cal tractar-la com un pas separat.
+El DMG de prova i els binaris precompilats no formen part de la publicació del
+codi font. Una futura demo allotjada també distribuiria el WASM i requeriria
+una revisió separada.

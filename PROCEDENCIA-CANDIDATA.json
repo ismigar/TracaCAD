@@ -80,11 +80,11 @@
     "Exemples/Joieria-parametrica.tgraph": "2d483cefc42d4980b66ad75476bf17233ec582490dc67fb88cfb12bceef97ae7",
     "Exemples/Taller.tracaext.json": "556869dcafc9ee24b72b974b82e00f52fd70f035f80461503e0db007b3eee04d",
     "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-    "NOTICE.md": "d26ccad8edc221a8b3a7e92060798c359420d92c2be84d48a8582c64c0b7bfac",
-    "README.md": "72c9bb0947237ed83646becf6cc39afbad5a5472f694acd1b491f5f7a39508d6",
-    "docs/app-nativa-mac.md": "6d025a8414e8429cb5a7428dbae45a7ae277e6dded497cf6c0150fdfdde947a7",
+    "NOTICE.md": "a4e8ea4783dc684e9298544cc9f940e7302ad157b64c55ab84cf3c6c7f492422",
+    "README.md": "9fc63fb23ff4df9fa226afa51500e7dacee099a106ddc06ff042990f081bca4a",
+    "docs/app-nativa-mac.md": "e257541973bf097ca187280c18ea5b5a0d3bfcdc58b49ccd0d4aa2af8b01eee5",
     "docs/compatibilitat-3dm.md": "81934e07ee35ba905d7af64a34cca6268892f89b1d440a1f77b49342e8184225",
-    "docs/distribucio.md": "d7e3a7202850be11c717fd41e8f8fe48a9313c62eaba18ca28a784d60c022da7",
+    "docs/distribucio.md": "c49b7c1426852846d51b119c424a2d7600fb47c0d973b03cb38bd3d9621ef1a8",
     "docs/localitzacio-edicio-publica.md": "bf715dc2aafe46a63ebc21bc6997ac336f6ddc884d32db0033a9fe9b87f7d8a3",
     "docs/procedencia-catalegs.md": "e5cd3c5277df5a983ae81d66c6237f108b9b1674978711d5db6a033d6f08010e",
     "docs/reconstruir-opencascade.md": "9f8819b8c787336075c737b6d58ad237700930aa43c0582cb70088251edc28e8",
@@ -571,7 +571,7 @@
     "tests/release-locales.test.mjs": "d896aa7dbbe0da21fb0aab2167f135feddbd7e2918221f56787c0c09dbd25f97",
     "tests/render-blender.test.mjs": "082927532240cd0ad5bb6d62ee3cb80345f7f9e34d382098d3995dcbaf03c7fd",
     "tests/traca-jewelry.test.mjs": "e873c765fc5edf800d8609d3a449930cae48670650c297ab404bfdd3f1968d69",
-    "docs/estat-candidata.md": "2b757f375a0f7346e27f3946a92d42ee60136b43e644b602b30121dfa6661512"
+    "docs/estat-candidata.md": "3db3e752380e4cb8d797f8a4a674a4ab0793a560f746669e2e81a6b7980d2320"
   },
   "verifiedKernelRelink": {
     "variant": "amd64 single-threaded, offline",

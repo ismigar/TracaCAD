@@ -1,9 +1,8 @@
-# Còpia de preparació de Traça CAD
+# Distribució de Traça CAD
 
-Aquesta branca de treball és privada i no certifica que tot el contingut es
-pugui redistribuir. No s'ha de canviar la visibilitat del repositori original
-ni publicar l'historial d'aquesta còpia. En cas d'aprovació final, cal crear
-un repositori nou a partir dels fitxers validats, sense copiar-ne `.git`.
+El codi font validat és públic a [ismigar/TracaCAD](https://github.com/ismigar/TracaCAD), amb un historial nou. Les versions anteriors, els models personals i els instal·ladors antics no formen part d'aquest repositori. No hi ha cap instal·lador públic.
+
+Per contribuir, cloneu la branca pública `main` en una carpeta nova. No hi pugeu branques, etiquetes ni historial de l'antic repositori, encara que la còpia antiga apunti al mateix URL.
 
 ## Procedència i compatibilitat
 
@@ -16,9 +15,9 @@ un repositori nou a partir dels fitxers validats, sense copiar-ne `.git`.
 | Grasshopper, Gold, Elefront i Human | Imports locals dels fitxers de l'usuari; no s'empaqueten executables ni recursos dels autors | Blocs sense implementació identificats; no s'executen complements propietaris dins Traça |
 | Joieria | Distribució, grapes i castó amb bisell propis | Exemple editable; malles, no equivalència automàtica amb tots els grafs Gold |
 | Render d'alta qualitat | L'usuari instal·la Blender; Traça exporta l'escena localment | PNG verificat amb Blender 4.5 en el flux web; falta prova del mateix flux a l’app nativa |
-| Tall, sòlids i superfícies | OpenCascade i Manifold, mantenint avisos i instruccions de substitució | Binari npm contrastat i substitució local provada; falta reconstrucció des de font |
-| Catàlegs de compatibilitat nativa | Identificadors, ports i taules mantenen l'obertura de grafs | No reaprofitarem cap taula de procedència dubtosa sense traça de font pública, permís o reimplementació independent |
-| Conjunts de dades i fonts | Avisos separats al directori `licenses/` | OEIS regenerat de les fonts oficials; validar les altres dades i fonts |
+| Tall, sòlids i superfícies | OpenCascade i Manifold, mantenint avisos i instruccions de substitució | Codi d’enllaç, WASM i tipus reproduïts byte a byte amb la recepta fixada; no s’han recompilat de zero tots els objectes C++ |
+| Catàlegs de compatibilitat nativa | Identificadors, ports i taules mantenen l'obertura de grafs | Els catàlegs de procedència pendent es van excloure; les associacions disponibles es basen en interfícies documentades |
+| Conjunts de dades i fonts | Avisos separats al directori `licenses/` | OEIS regenerat de les fonts oficials; les llicències de tercers consten als avisos |
 
 ## Control abans de distribuir
 
@@ -39,7 +38,7 @@ un repositori nou a partir dels fitxers validats, sense copiar-ne `.git`.
    es pot donar per verificat amb una prova web. Cal revisar els fitxers que
    inclou, les biblioteques i els avisos, i provar-lo a cada plataforma publicada.
    Vegeu [la candidata nativa Apple Silicon](app-nativa-mac.md) per a les proves locals.
-6. Triar la llicència del codi propi abans de presentar el projecte com a programari lliure.
+6. Incloure GPL-3.0-only per al codi propi i els avisos específics de tercers.
 
 ## Comprovació automatitzada de procedència
 
@@ -51,13 +50,11 @@ un error del procés. El control és informatiu per a la còpia privada i
 obligatori abans de distribuir; no verifica per si sol tots els drets ni
 aprova una publicació.
 
-## Generar la candidata separada
+## Preparar i verificar un paquet local
 
-Des de la còpia de preparació:
+Des d’una còpia neta del repositori públic, per verificar i compilar la versió web:
 
 ```sh
-node scripts/stage-release.mjs ../TracaCAD-candidata-distribucio --own-license GPL-3.0-only
-cd ../TracaCAD-candidata-distribucio
 npm ci
 npm test
 npm run audit:release
@@ -65,8 +62,9 @@ npm run build
 npm run verify:occ
 ```
 
-La ruta ha de ser nova. El manifest `PROCEDENCIA-CANDIDATA.json` identifica
-fitxers i empremtes i recorda que encara no és una publicació. La llicència
+Per preparar una prova web en una carpeta nova: `npm run package:preview -- ./Prova-local`.
+El manifest `PROCEDENCIA-CANDIDATA.json` identifica fitxers i empremtes
+del codi font; no certifica ni aprova la publicació d’un instal·lador. La llicència
 GPLv3 s'aplica al codi propi; el text complet i l'avís d'abast també viatgen
 amb les distribucions compilades. Els conjunts de dades i les biblioteques
 de tercers conserven els avisos específics.
