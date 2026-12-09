@@ -8,6 +8,10 @@
         "key": "n"
       },
       {
+        "title": "Model a partir d’una plantilla…",
+        "native": "template"
+      },
+      {
         "title": "Obre…",
         "command": "Open",
         "key": "o"
@@ -18,6 +22,16 @@
       },
       {},
       {
+        "title": "Tanca la finestra",
+        "native": "close",
+        "key": "w"
+      },
+      {
+        "title": "Tanca tots els documents",
+        "native": "closeAll"
+      },
+      {},
+      {
         "title": "Desa",
         "command": "Save",
         "key": "s"
@@ -25,25 +39,20 @@
       {
         "title": "Desa com a…",
         "command": "SaveAs",
-        "key": "S"
+        "key": "s",
+        "mod": 1
       },
       {
         "title": "Duplica",
         "native": "duplicate"
       },
       {
-        "title": "Model a partir d’una plantilla…",
-        "native": "template"
+        "title": "Canvia el nom…",
+        "native": "rename"
       },
       {
-        "title": "Comparteix…",
-        "native": "systemShare"
-      },
-      {},
-      {
-        "title": "Tanca la finestra",
-        "native": "close",
-        "key": "w"
+        "title": "Trasllada el document…",
+        "native": "move"
       }
     ]
   },

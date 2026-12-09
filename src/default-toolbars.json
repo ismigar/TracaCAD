@@ -76,17 +76,17 @@
         ]
       },
       {
-        "id": "public-select",
-        "label": "Select",
+        "id": "public-panbetween",
+        "label": "PanBetween",
         "steps": [
-          "Select"
+          "PanBetween"
         ]
       },
       {
-        "id": "public-zoomextents",
-        "label": "ZoomExtents",
+        "id": "public-rotateview",
+        "label": "RotateView",
         "steps": [
-          "ZoomExtents"
+          "RotateView"
         ]
       },
       {
@@ -94,6 +94,27 @@
         "label": "ZoomIn",
         "steps": [
           "ZoomIn"
+        ]
+      },
+      {
+        "id": "public-zoomwindow",
+        "label": "ZoomWindow",
+        "steps": [
+          "ZoomWindow"
+        ]
+      },
+      {
+        "id": "public-zoomselected",
+        "label": "ZoomSelected",
+        "steps": [
+          "ZoomSelected"
+        ]
+      },
+      {
+        "id": "public-zoomextents",
+        "label": "ZoomExtents",
+        "steps": [
+          "ZoomExtents"
         ]
       },
       {
@@ -258,13 +279,6 @@
         ]
       },
       {
-        "id": "public-zoomselected",
-        "label": "ZoomSelected",
-        "steps": [
-          "ZoomSelected"
-        ]
-      },
-      {
         "id": "public-namedviewspanel",
         "label": "NamedViewsPanel",
         "steps": [
@@ -339,6 +353,13 @@
         "label": "ViewCaptureToFile",
         "steps": [
           "ViewCaptureToFile"
+        ]
+      },
+      {
+        "id": "public-select",
+        "label": "Select",
+        "steps": [
+          "Select"
         ]
       },
       {
@@ -643,6 +664,13 @@
         ]
       },
       {
+        "id": "public-circlediameter",
+        "label": "CircleDiameter",
+        "steps": [
+          "CircleDiameter"
+        ]
+      },
+      {
         "id": "public-ellipse",
         "label": "Ellipse",
         "steps": [
@@ -713,31 +741,24 @@
         ]
       },
       {
-        "id": "public-fourpointsurface",
-        "label": "FourPointSurface",
-        "steps": [
-          "FourPointSurface"
-        ]
-      },
-      {
-        "id": "public-planarsrf",
-        "label": "PlanarSrf",
-        "steps": [
-          "PlanarSrf"
-        ]
-      },
-      {
-        "id": "public-extrudecrv",
-        "label": "ExtrudeCrv",
-        "steps": [
-          "ExtrudeCrv"
-        ]
-      },
-      {
         "id": "public-loftsections",
         "label": "LoftSections",
         "steps": [
           "LoftSections"
+        ]
+      },
+      {
+        "id": "public-sweeponerail",
+        "label": "SweepOneRail",
+        "steps": [
+          "SweepOneRail"
+        ]
+      },
+      {
+        "id": "public-sweeptworails",
+        "label": "SweepTwoRails",
+        "steps": [
+          "SweepTwoRails"
         ]
       },
       {
@@ -752,6 +773,20 @@
         "label": "RailRevolve",
         "steps": [
           "RailRevolve"
+        ]
+      },
+      {
+        "id": "public-fourpointsurface",
+        "label": "FourPointSurface",
+        "steps": [
+          "FourPointSurface"
+        ]
+      },
+      {
+        "id": "public-planarsrf",
+        "label": "PlanarSrf",
+        "steps": [
+          "PlanarSrf"
         ]
       },
       {
@@ -780,6 +815,13 @@
         "label": "Box",
         "steps": [
           "Box"
+        ]
+      },
+      {
+        "id": "public-boxcenter",
+        "label": "BoxCenter",
+        "steps": [
+          "BoxCenter"
         ]
       },
       {
@@ -818,10 +860,45 @@
         ]
       },
       {
-        "id": "public-boolean2objects",
-        "label": "Boolean2Objects",
+        "id": "public-extrudecrv",
+        "label": "ExtrudeCrv",
         "steps": [
-          "Boolean2Objects"
+          "ExtrudeCrv"
+        ]
+      },
+      {
+        "id": "public-solidunion",
+        "label": "SolidUnion",
+        "steps": [
+          "SolidUnion"
+        ]
+      },
+      {
+        "id": "public-soliddifference",
+        "label": "SolidDifference",
+        "steps": [
+          "SolidDifference"
+        ]
+      },
+      {
+        "id": "public-solidintersection",
+        "label": "SolidIntersection",
+        "steps": [
+          "SolidIntersection"
+        ]
+      },
+      {
+        "id": "public-shell",
+        "label": "Shell",
+        "steps": [
+          "Shell"
+        ]
+      },
+      {
+        "id": "public-cap",
+        "label": "Cap",
+        "steps": [
+          "Cap"
         ]
       },
       {
@@ -836,13 +913,6 @@
         "label": "ChamferEdge",
         "steps": [
           "ChamferEdge"
-        ]
-      },
-      {
-        "id": "public-shell",
-        "label": "Shell",
-        "steps": [
-          "Shell"
         ]
       },
       {
@@ -986,6 +1056,13 @@
         ]
       },
       {
+        "id": "public-renderpreview",
+        "label": "RenderPreview",
+        "steps": [
+          "RenderPreview"
+        ]
+      },
+      {
         "id": "public-renderwindow",
         "label": "RenderWindow",
         "steps": [
@@ -993,17 +1070,10 @@
         ]
       },
       {
-        "id": "public-rendermaterial",
-        "label": "RenderMaterial",
+        "id": "public-batchrendernamedviews",
+        "label": "BatchRenderNamedViews",
         "steps": [
-          "RenderMaterial"
-        ]
-      },
-      {
-        "id": "public-pointlight",
-        "label": "PointLight",
-        "steps": [
-          "PointLight"
+          "BatchRenderNamedViews"
         ]
       },
       {
@@ -1014,10 +1084,38 @@
         ]
       },
       {
+        "id": "public-pointlight",
+        "label": "PointLight",
+        "steps": [
+          "PointLight"
+        ]
+      },
+      {
         "id": "public-directionallight",
         "label": "DirectionalLight",
         "steps": [
           "DirectionalLight"
+        ]
+      },
+      {
+        "id": "public-rectangularlight",
+        "label": "RectangularLight",
+        "steps": [
+          "RectangularLight"
+        ]
+      },
+      {
+        "id": "public-linearlight",
+        "label": "LinearLight",
+        "steps": [
+          "LinearLight"
+        ]
+      },
+      {
+        "id": "public-rendermaterial",
+        "label": "RenderMaterial",
+        "steps": [
+          "RenderMaterial"
         ]
       },
       {
@@ -1117,10 +1215,8 @@
             "left": "public-open"
           },
           {
-            "left": "public-save"
-          },
-          {
-            "left": "public-saveas"
+            "left": "public-save",
+            "right": "public-saveas"
           },
           {
             "left": "public-pageprint"
@@ -1135,19 +1231,27 @@
             "left": "public-paste"
           },
           {
-            "left": "public-undo"
+            "left": "public-undo",
+            "right": "public-redo"
           },
           {
-            "left": "public-redo"
+            "left": "public-panbetween"
           },
           {
-            "left": "public-select"
-          },
-          {
-            "left": "public-zoomextents"
+            "left": "public-rotateview"
           },
           {
             "left": "public-zoomin"
+          },
+          {
+            "left": "public-zoomwindow"
+          },
+          {
+            "left": "public-zoomselected"
+          },
+          {
+            "left": "public-zoomextents",
+            "right": "public-zoomselected"
           },
           {
             "left": "public-zoomout"
@@ -1249,7 +1353,8 @@
         "label": "Visualització",
         "buttons": [
           {
-            "left": "public-wireframe"
+            "left": "public-wireframe",
+            "right": "public-shaded"
           },
           {
             "left": "public-shaded"
@@ -1348,7 +1453,8 @@
         "label": "Visibilitat",
         "buttons": [
           {
-            "left": "public-hide"
+            "left": "public-hide",
+            "right": "public-show"
           },
           {
             "left": "public-show"
@@ -1360,7 +1466,8 @@
             "left": "public-shownamed"
           },
           {
-            "left": "public-lock"
+            "left": "public-lock",
+            "right": "public-unlock"
           },
           {
             "left": "public-unlock"
@@ -1435,7 +1542,8 @@
             "left": "public-arc"
           },
           {
-            "left": "public-circle"
+            "left": "public-circle",
+            "right": "public-circlediameter"
           },
           {
             "left": "public-ellipse"
@@ -1474,22 +1582,25 @@
             "left": "public-plane"
           },
           {
-            "left": "public-fourpointsurface"
-          },
-          {
-            "left": "public-planarsrf"
-          },
-          {
-            "left": "public-extrudecrv"
-          },
-          {
             "left": "public-loftsections"
+          },
+          {
+            "left": "public-sweeponerail"
+          },
+          {
+            "left": "public-sweeptworails"
           },
           {
             "left": "public-revolve"
           },
           {
             "left": "public-railrevolve"
+          },
+          {
+            "left": "public-fourpointsurface"
+          },
+          {
+            "left": "public-planarsrf"
           },
           {
             "left": "public-extendsrf"
@@ -1507,7 +1618,8 @@
         "label": "Sòlids",
         "buttons": [
           {
-            "left": "public-box"
+            "left": "public-box",
+            "right": "public-boxcenter"
           },
           {
             "left": "public-sphere"
@@ -1525,16 +1637,28 @@
             "left": "public-tube"
           },
           {
-            "left": "public-boolean2objects"
+            "left": "public-extrudecrv"
+          },
+          {
+            "left": "public-solidunion"
+          },
+          {
+            "left": "public-soliddifference"
+          },
+          {
+            "left": "public-solidintersection"
+          },
+          {
+            "left": "public-shell"
+          },
+          {
+            "left": "public-cap"
           },
           {
             "left": "public-filletedge"
           },
           {
             "left": "public-chamferedge"
-          },
-          {
-            "left": "public-shell"
           }
         ]
       },
@@ -1612,28 +1736,38 @@
         "label": "Renderitza",
         "buttons": [
           {
-            "left": "public-render"
+            "left": "public-render",
+            "right": "public-renderpreview"
+          },
+          {
+            "left": "public-renderpreview"
           },
           {
             "left": "public-renderwindow"
+          },
+          {
+            "left": "public-batchrendernamedviews"
+          },
+          {
+            "left": "public-spotlight"
+          },
+          {
+            "left": "public-pointlight"
+          },
+          {
+            "left": "public-directionallight"
+          },
+          {
+            "left": "public-rectangularlight"
+          },
+          {
+            "left": "public-linearlight"
           },
           {
             "left": "public-materialspanel"
           },
           {
             "left": "public-rendermaterial"
-          },
-          {
-            "left": "public-previewmaterials"
-          },
-          {
-            "left": "public-pointlight"
-          },
-          {
-            "left": "public-spotlight"
-          },
-          {
-            "left": "public-directionallight"
           },
           {
             "left": "public-sunpaneltoggle"
@@ -1666,7 +1800,8 @@
             "left": "public-layouts"
           },
           {
-            "left": "public-layout"
+            "left": "public-layout",
+            "right": "public-layouts"
           },
           {
             "left": "public-sectionstyles"
@@ -1702,7 +1837,8 @@
             "left": "public-arc"
           },
           {
-            "left": "public-circle"
+            "left": "public-circle",
+            "right": "public-circlediameter"
           },
           {
             "left": "public-ellipse"
@@ -1726,7 +1862,8 @@
             "left": "public-fourpointsurface"
           },
           {
-            "left": "public-box"
+            "left": "public-box",
+            "right": "public-boxcenter"
           },
           {
             "left": "public-sphere"
@@ -1801,7 +1938,8 @@
             "left": "public-grasshopper"
           },
           {
-            "left": "public-zoomextents"
+            "left": "public-zoomextents",
+            "right": "public-zoomselected"
           }
         ]
       },
@@ -1819,7 +1957,8 @@
             "left": "public-curve"
           },
           {
-            "left": "public-circle"
+            "left": "public-circle",
+            "right": "public-circlediameter"
           },
           {
             "left": "public-rectangle"
@@ -1831,7 +1970,8 @@
             "left": "public-plane"
           },
           {
-            "left": "public-box"
+            "left": "public-box",
+            "right": "public-boxcenter"
           },
           {
             "left": "public-cylinder"
@@ -1933,7 +2073,8 @@
             "left": "public-materialspanel"
           },
           {
-            "left": "public-zoomextents"
+            "left": "public-zoomextents",
+            "right": "public-zoomselected"
           }
         ]
       }
@@ -1950,10 +2091,8 @@
           "left": "public-open"
         },
         {
-          "left": "public-save"
-        },
-        {
-          "left": "public-saveas"
+          "left": "public-save",
+          "right": "public-saveas"
         },
         {
           "left": "public-pageprint"
@@ -1968,19 +2107,27 @@
           "left": "public-paste"
         },
         {
-          "left": "public-undo"
+          "left": "public-undo",
+          "right": "public-redo"
         },
         {
-          "left": "public-redo"
+          "left": "public-panbetween"
         },
         {
-          "left": "public-select"
-        },
-        {
-          "left": "public-zoomextents"
+          "left": "public-rotateview"
         },
         {
           "left": "public-zoomin"
+        },
+        {
+          "left": "public-zoomwindow"
+        },
+        {
+          "left": "public-zoomselected"
+        },
+        {
+          "left": "public-zoomextents",
+          "right": "public-zoomselected"
         },
         {
           "left": "public-zoomout"
@@ -2070,7 +2217,8 @@
       ],
       "public-display": [
         {
-          "left": "public-wireframe"
+          "left": "public-wireframe",
+          "right": "public-shaded"
         },
         {
           "left": "public-shaded"
@@ -2157,7 +2305,8 @@
       ],
       "public-visibility": [
         {
-          "left": "public-hide"
+          "left": "public-hide",
+          "right": "public-show"
         },
         {
           "left": "public-show"
@@ -2169,7 +2318,8 @@
           "left": "public-shownamed"
         },
         {
-          "left": "public-lock"
+          "left": "public-lock",
+          "right": "public-unlock"
         },
         {
           "left": "public-unlock"
@@ -2236,7 +2386,8 @@
           "left": "public-arc"
         },
         {
-          "left": "public-circle"
+          "left": "public-circle",
+          "right": "public-circlediameter"
         },
         {
           "left": "public-ellipse"
@@ -2271,22 +2422,25 @@
           "left": "public-plane"
         },
         {
-          "left": "public-fourpointsurface"
-        },
-        {
-          "left": "public-planarsrf"
-        },
-        {
-          "left": "public-extrudecrv"
-        },
-        {
           "left": "public-loftsections"
+        },
+        {
+          "left": "public-sweeponerail"
+        },
+        {
+          "left": "public-sweeptworails"
         },
         {
           "left": "public-revolve"
         },
         {
           "left": "public-railrevolve"
+        },
+        {
+          "left": "public-fourpointsurface"
+        },
+        {
+          "left": "public-planarsrf"
         },
         {
           "left": "public-extendsrf"
@@ -2300,7 +2454,8 @@
       ],
       "public-bar-5": [
         {
-          "left": "public-box"
+          "left": "public-box",
+          "right": "public-boxcenter"
         },
         {
           "left": "public-sphere"
@@ -2318,16 +2473,28 @@
           "left": "public-tube"
         },
         {
-          "left": "public-boolean2objects"
+          "left": "public-extrudecrv"
+        },
+        {
+          "left": "public-solidunion"
+        },
+        {
+          "left": "public-soliddifference"
+        },
+        {
+          "left": "public-solidintersection"
+        },
+        {
+          "left": "public-shell"
+        },
+        {
+          "left": "public-cap"
         },
         {
           "left": "public-filletedge"
         },
         {
           "left": "public-chamferedge"
-        },
-        {
-          "left": "public-shell"
         }
       ],
       "public-subd": [
@@ -2393,28 +2560,38 @@
       ],
       "public-render": [
         {
-          "left": "public-render"
+          "left": "public-render",
+          "right": "public-renderpreview"
+        },
+        {
+          "left": "public-renderpreview"
         },
         {
           "left": "public-renderwindow"
+        },
+        {
+          "left": "public-batchrendernamedviews"
+        },
+        {
+          "left": "public-spotlight"
+        },
+        {
+          "left": "public-pointlight"
+        },
+        {
+          "left": "public-directionallight"
+        },
+        {
+          "left": "public-rectangularlight"
+        },
+        {
+          "left": "public-linearlight"
         },
         {
           "left": "public-materialspanel"
         },
         {
           "left": "public-rendermaterial"
-        },
-        {
-          "left": "public-previewmaterials"
-        },
-        {
-          "left": "public-pointlight"
-        },
-        {
-          "left": "public-spotlight"
-        },
-        {
-          "left": "public-directionallight"
         },
         {
           "left": "public-sunpaneltoggle"
@@ -2443,7 +2620,8 @@
           "left": "public-layouts"
         },
         {
-          "left": "public-layout"
+          "left": "public-layout",
+          "right": "public-layouts"
         },
         {
           "left": "public-sectionstyles"
@@ -2475,7 +2653,8 @@
           "left": "public-arc"
         },
         {
-          "left": "public-circle"
+          "left": "public-circle",
+          "right": "public-circlediameter"
         },
         {
           "left": "public-ellipse"
@@ -2499,7 +2678,8 @@
           "left": "public-fourpointsurface"
         },
         {
-          "left": "public-box"
+          "left": "public-box",
+          "right": "public-boxcenter"
         },
         {
           "left": "public-sphere"
@@ -2574,7 +2754,8 @@
           "left": "public-grasshopper"
         },
         {
-          "left": "public-zoomextents"
+          "left": "public-zoomextents",
+          "right": "public-zoomselected"
         }
       ],
       "public-main-1": [
@@ -2588,7 +2769,8 @@
           "left": "public-curve"
         },
         {
-          "left": "public-circle"
+          "left": "public-circle",
+          "right": "public-circlediameter"
         },
         {
           "left": "public-rectangle"
@@ -2600,7 +2782,8 @@
           "left": "public-plane"
         },
         {
-          "left": "public-box"
+          "left": "public-box",
+          "right": "public-boxcenter"
         },
         {
           "left": "public-cylinder"
@@ -2698,7 +2881,8 @@
           "left": "public-materialspanel"
         },
         {
-          "left": "public-zoomextents"
+          "left": "public-zoomextents",
+          "right": "public-zoomselected"
         }
       ]
     }

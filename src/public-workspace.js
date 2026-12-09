@@ -1,6 +1,6 @@
 // Original Traça workspace. Stable keys preserve existing saved layouts.
 export const workspaceTabs = [
- ['public-bar-0','Estàndard','Estàndard',['New','Open','Save','SaveAs','PagePrint','Cut','CopyToClipboard','Paste','Undo','Redo','Select','ZoomExtents','ZoomIn','ZoomOut','4View','ModelImport','ModelExport','LayersPanel','MaterialsPanel','ModelOptions','Grasshopper','Help']],
+ ['public-bar-0','Estàndard','Estàndard',['New','Open','Save','PagePrint','Cut','CopyToClipboard','Paste','Undo','PanBetween','RotateView','ZoomIn','ZoomWindow','ZoomSelected','ZoomExtents','ZoomOut','4View','ModelImport','ModelExport','LayersPanel','MaterialsPanel','ModelOptions','Grasshopper','Help']],
  ['public-cplanes','Plans C','Plans C',['NamedCPlanePanel','CPlaneOrigin','CPlaneThreePoints','CPlaneObject','CPlaneView','CPlaneUndo','NamedCPlaneSave','NamedCPlaneRestore']],
  ['public-bar-1','Vistes','Defineix la vista',['ViewWorldPerspective','ViewWorldTop','ViewWorldFront','ViewWorldRight','ViewWorldLeft','ZoomActiveExtents','ZoomSelected','NamedViewsPanel','NamedViewSave','NamedViewRestore']],
  ['public-display','Visualització','Visualització',['Wireframe','Shaded','WireframeAll','ShadedAll','PreviewMaterials','PrintDisplay','ToggleSafeFrame','ViewCaptureToFile']],
@@ -9,13 +9,20 @@ export const workspaceTabs = [
  ['public-visibility','Visibilitat','Visibilitat',['Hide','Show','HideNamed','ShowNamed','Lock','Unlock','Isolate','Unisolate','PointsOn','PointsOff']],
  ['public-bar-6','Transforma','Transforma',['Move','Copy','Rotate','Scale','Mirror','ArrayLinear','ArrayPolar','Align','OrientOnSrf','Twist']],
  ['public-bar-3','Corbes','Corbes',['Point','Line','Polyline','Curve','Arc','Circle','Ellipse','Rectangle','Polygon','InterpCrv','Join','OffsetCurves18','Trim','Split','MakePeriodic']],
- ['public-bar-4','Superfícies','Superfícies',['Plane','FourPointSurface','PlanarSrf','ExtrudeCrv','LoftSections','Revolve','RailRevolve','ExtendSrf','SrfSeam','ExtractSrf']],
- ['public-bar-5','Sòlids','Sòlids',['Box','Sphere','Cylinder','Cone','Torus','Tube','Boolean2Objects','FilletEdge','ChamferEdge','Shell']],
+ ['public-bar-4','Superfícies','Superfícies',['Plane','LoftSections','SweepOneRail','SweepTwoRails','Revolve','RailRevolve','FourPointSurface','PlanarSrf','ExtendSrf','SrfSeam','ExtractSrf']],
+ ['public-bar-5','Sòlids','Sòlids',['Box','Sphere','Cylinder','Cone','Torus','Tube','ExtrudeCrv','SolidUnion','SolidDifference','SolidIntersection','Shell','Cap','FilletEdge','ChamferEdge']],
  ['public-subd','SubD','SubD',['SubDBox','SubDSphere','SubDFace','ToSubD','Subdivide','Crease','RemoveCrease','Reflect','LoftSubD','Bridge']],
  ['public-bar-7','Malles','Malles',['MeshBox','MeshSphere','MeshPlane','MeshFace','TriangulateMesh','MeshBooleanUnion','MeshRepair','ReduceMesh','QuadRemesh']],
- ['public-render','Renderitzat','Renderitza',['Render','RenderWindow','MaterialsPanel','RenderMaterial','PreviewMaterials','PointLight','Spotlight','DirectionalLight','SunPanelToggle']],
+ ['public-render','Renderitzat','Renderitza',['Render','RenderPreview','RenderWindow','BatchRenderNamedViews','Spotlight','PointLight','DirectionalLight','RectangularLight','LinearLight','MaterialsPanel','RenderMaterial','SunPanelToggle']],
  ['public-bar-8','Dibuix','Dibuix',['Text','DimensionAuto','DimensionHorizontal','DimRadius','Hatch','Make2D','Layouts','Layout','SectionStyles','ChangeSpace','PagePrint']],
 ]
+// Traça's own context actions on related stock buttons. Each one uses the
+// existing keyboard-accessible alternatives mechanism of the workspace.
+export const workspaceAlternates = {
+  Save:'SaveAs', Undo:'Redo', Hide:'Show', Lock:'Unlock', Wireframe:'Shaded',
+  ZoomExtents:'ZoomSelected', Box:'BoxCenter', Circle:'CircleDiameter',
+  Layout:'Layouts', Render:'RenderPreview',
+}
 export const workspaceUiCommands = ['ZoomIn','ZoomOut','PreviewMaterials','RenderMaterial']
 export const mainBar = 'public-main'
 export const mainOne = 'public-main-1'

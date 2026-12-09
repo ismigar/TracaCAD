@@ -115,6 +115,20 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   })()`)
   assert.ok(tools.tabs>=15&&tools.standard>=20&&tools.rail>=36,JSON.stringify(tools))
   assert.ok(tools.cplane&&tools.subd&&tools.icons&&tools.painted&&tools.materials,JSON.stringify(tools))
+  const alternatives=await ui(`(()=>{
+    document.querySelector('#tool-tabs [data-tab="Visualització"]').click();
+    const wire=document.querySelector('#ribbon-actions [data-cmd="Wireframe"]');
+    wire.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const menu=document.querySelector('.rhino-toolbar-menu');
+    const opened=!menu.hidden && wire.getAttribute('aria-expanded')==='true';
+    const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    return {opened,secondary:wire.dataset.rightCmd,choices,closed:menu.hidden};
+  })()`)
+  assert.ok(alternatives.opened&&alternatives.closed,JSON.stringify(alternatives))
+  assert.equal(alternatives.secondary,'Shaded')
+  assert.ok(alternatives.choices.some(title=>title.includes('Ombrejat')))
+
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
   await open(model.bytes(),'Fabricacio.3dm')

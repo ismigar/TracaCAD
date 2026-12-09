@@ -16,7 +16,7 @@ test('native release installs the complete generated Traça menu, not the seed',
 test('menus route to Traça’s catalog and preserve essential native actions without importing old macros',()=>{
   const included=new Set()
   const leaves=flatten(tree)
-  const appShell=new Set(['New','Open','Save','SaveAs','4View','OneView','Grasshopper','History','Render'])
+  const appShell=new Set(['New','Open','Save','SaveAs','4View','OneView','Grasshopper','History','Render','ObjectsPanel'])
   for(const entry of leaves){
     if(!entry.title)continue
     assert.equal([entry.command,entry.script,entry.native].filter(Boolean).length,1,entry.title)
@@ -30,13 +30,23 @@ test('menus route to Traça’s catalog and preserve essential native actions wi
   }
   for(const command of Object.keys(commands))if(command!=='ModelOptions')assert.ok(included.has(command),command)
   for(const [menu,ids] of Object.entries({
-    Fitxer:['Save','ModelImport','ModelExport'], Corbes:['Line','Circle','MakePeriodic'],
-    Superfícies:['ExtrudeCrv','LoftSections'], Sòlids:['Box','Boolean2Objects'], SubD:['SubDBox'],
+    Fitxer:['Save','ModelImport','ModelExport','ImportLayout','PagePrint'], Corbes:['Line','Circle','MakePeriodic'],
+    Superfícies:['LoftSections','SweepOneRail','SweepTwoRails'], Sòlids:['Box','ExtrudeCrv','Boolean2Objects','SolidUnion'], SubD:['SubDBox'],
     Malles:['MeshRepair'], Dibuix:['SectionStyles','ChangeSpace','Make2D'], Transforma:['Mirror'],
     Eines:['Grasshopper','BlockManager','History'], Analitza:['Distance','CurvatureAnalysis'],
-    Renderitza:['Render','MaterialsPanel'], Finestra:['LayersPanel'],
+    Renderitza:['Render','RenderPreview','BatchRenderNamedViews','MaterialsPanel'], Finestra:['LayersPanel'],
   })){
     const group=flatten(tree.find(row=>row.title===menu).children).map(row=>row.command)
     for(const id of ids)assert.ok(group.includes(id),menu+'/'+id)
   }
+})
+
+test('foundational actions are direct or in the expected named submenu',()=>{
+  const direct=name=>tree.find(row=>row.title===name).children
+  assert.ok(direct('Fitxer').some(row=>row.command==='PagePrint'&&row.key==='p'))
+  const imports=direct('Fitxer').find(row=>row.title==='Importa elements d’un 3DM')
+  assert.deepEqual(imports.children.map(row=>row.command),['ImportAnnotationStyles','ImportLayout','ImportNamedCPlanes','ImportNamedViews','ImportGuides'])
+  assert.deepEqual(direct('Superfícies').filter(row=>row.command).slice(0,5).map(row=>row.command),['Plane','LoftSections','SweepOneRail','SweepTwoRails','Revolve'])
+  assert.ok(direct('Renderitza').some(row=>row.command==='BatchRenderNamedViews'))
+  assert.ok(direct('Finestra').some(row=>row.title==='Panells'&&row.children.some(row=>row.command==='ObjectsPanel')))
 })

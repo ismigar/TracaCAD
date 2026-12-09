@@ -15,6 +15,10 @@ const labels = {
   ThemeSystem: 'Aspecte del Mac',
   PreviewMaterials: 'Materials a la vista',
   ZoomIn: 'Apropa',
+  PanBetween: 'Desplaça la vista entre dos punts',
+  RotateView: 'Orbita la vista',
+  ZoomWindow: 'Encaixa una finestra',
+  LayersPanel:'Capes',
   ZoomOut: 'Allunya',
   New: 'Nou',
   Open: 'Obre',
@@ -330,14 +334,21 @@ export function makeToolbars(submit) {
     return cell
   }
   const linkedLabel=id=>id && official.get(id)?.label
+  function stockButton(slot,compact){
+    const cmd=publicCommands.get(slot?.left)
+    if(!cmd)return null
+    const rightKey=slot?.right&&publicCommands.get(slot.right)
+    const label=labels[cmd]||commands[cmd]?.[0]||cmd
+    const rightLabel=rightKey&&(labels[rightKey]||commands[rightKey]?.[0]||rightKey)
+    const title=label+' · '+cmd+(rightLabel?' · Clic secundari: '+rightLabel:'')
+    return createButton({leftKey:cmd,rightKey,rightLabel,right:rightKey?{steps:[rightKey]}:null,label,leftLabel:label,primaryName:cmd,title},compact,Boolean(rightKey))
+  }
   function barButtons(parent,bar,compact=false) {
     if (!bar) return
     if (bar.directButtons) {
-      for (const {left: id} of bar.directButtons) {
-        const cmd = publicCommands.get(id)
-        if (!cmd) continue
-        const label = labels[cmd] || commands[cmd]?.[0] || cmd
-        parent.append(createButton({leftKey:cmd,label,leftLabel:label,primaryName:cmd,title:label+' · '+cmd},compact,false))
+      for(const slot of bar.directButtons){
+        const button=stockButton(slot,compact)
+        if(button)parent.append(button)
       }
       return
     }
@@ -361,7 +372,7 @@ export function makeToolbars(submit) {
     nav.replaceChildren(handle,grid)
     if (sidebar==='pair') {
       const a=official.get(mainOne),b=official.get(mainTwo)
-      for(let i=0;i<Math.max(a?.buttons.length||0,b?.buttons.length||0);i++)for(const bar of [a,b])if(bar?.buttons[i]){ if(bar.directButtons){const cmd=publicCommands.get(bar.directButtons[i]?.left);if(cmd)grid.append(createButton({leftKey:cmd,label:labels[cmd]||cmd,primaryName:cmd,title:labels[cmd]||cmd},true,false))}else grid.append(createButton(getButton(bar,i),true,true)) }
+      for(let i=0;i<Math.max(a?.buttons.length||0,b?.buttons.length||0);i++)for(const bar of [a,b])if(bar?.buttons[i]){ if(bar.directButtons){const button=stockButton(bar.directButtons[i],true);if(button)grid.append(button)}else grid.append(createButton(getButton(bar,i),true,true)) }
       nav.dataset.sidebar='Main1+Main2'
     } else {
       const ids={auto:nativeTab?.side || mainBar,main:mainBar,first:mainOne,second:mainTwo}
