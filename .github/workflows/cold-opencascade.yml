@@ -1,0 +1,167 @@
+name: Cold OpenCascade source verification
+
+on:
+  push:
+    branches: [codex/verify-cold-opencascade]
+
+permissions: {}
+
+concurrency:
+  group: verify-cold-occ-amd64
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cold-amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      TAUCAD_COMMIT: 341fa789f49ce73db76a0209d89ae518cc64a52d
+      REPLICAD_COMMIT: 5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c
+      OCCT_COMMIT: b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+      TAUCAD_VERSION: 3.1.0
+      OCJS_SOURCE_DATE_EPOCH: '1791853390'
+    steps:
+      - name: Check isolated runner and free disk
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/traca-occ-cold"
+          mkdir -p "$WORK/evidence"
+          printf 'WORK=%s\n' "$WORK" >> "$GITHUB_ENV"
+          printf 'BUILDER=traca-occ-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          printf 'IMAGE=traca-occ-single:%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          {
+            uname -srm
+            nproc
+            free -h
+            docker version
+            docker buildx version
+            node --version
+            df -h "$RUNNER_TEMP" /var/lib/docker
+          } | tee "$WORK/evidence/environment.txt"
+          # Only known preinstalled SDKs, only in an ephemeral GitHub-hosted VM.
+          # The build runs against public source checkouts and needs none of these.
+          for sdk in /usr/local/lib/android /usr/share/dotnet /opt/ghc; do
+            if [[ -d "$sdk" ]]; then sudo rm -rf -- "$sdk"; fi
+          done
+          df -h "$RUNNER_TEMP" /var/lib/docker | tee -a "$WORK/evidence/environment.txt"
+          disk_kib=$(df -Pk /var/lib/docker | awk 'NR==2 {print $4}')
+          if (( disk_kib < 25 * 1024 * 1024 )); then
+            echo 'Cold build not started: Docker volume has less than 25 GiB free.' | tee "$WORK/evidence/blocker.txt"
+            exit 1
+          fi
+
+      - name: Fetch and verify exact public inputs
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          exact_checkout() {
+            local dir="$1" repo="$2" commit="$3"
+            git init -q "$dir"
+            git -C "$dir" fetch --no-tags --depth=1 "$repo" "$commit"
+            git -C "$dir" checkout --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$commit"
+          }
+          exact_checkout taucad https://github.com/taucad/opencascade.js.git "$TAUCAD_COMMIT"
+          exact_checkout replicad https://github.com/sgenoud/replicad.git "$REPLICAD_COMMIT"
+          jq -e --arg sha "$OCCT_COMMIT" '.dependencies.occt.commit == $sha and .dependencies.occt.version == "V8_0_1"' taucad/DEPS.json >/dev/null
+          config=replicad/packages/replicad-opencascadejs/build-config
+          printf '%s  %s\n' ede70459e7625b8d6106c4c9e4c65e28ae932f6addf1c2722186be9da7066224 "$config/custom_build_single.yml" | sha256sum -c
+          {
+            printf 'TauCAD\t%s\nReplicad\t%s\nOCCT\t%s\n' "$TAUCAD_COMMIT" "$REPLICAD_COMMIT" "$OCCT_COMMIT"
+            sha256sum taucad/DEPS.json taucad/Dockerfile "$config/custom_build_single.yml"
+            find taucad/src/patches "$config/wrappers" -type f -print0 | sort -z | xargs -0 sha256sum
+          } | tee evidence/source-inputs.txt
+
+      - name: Compile C++ libraries and bindings from scratch
+        timeout-minutes: 250
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          docker buildx create --name "$BUILDER" --driver docker-container
+          docker buildx inspect --builder "$BUILDER" --bootstrap | tee evidence/builder.txt
+          # Scratch seed stages from the pinned Dockerfile. No prior OCCT libraries,
+          # no binding seed image, and no imported build cache.
+          docker buildx build --builder "$BUILDER" --platform linux/amd64 --target final-single \
+            --no-cache --load --progress plain --tag "$IMAGE" \
+            --build-arg REVISION="$TAUCAD_COMMIT" --build-arg VERSION="$TAUCAD_VERSION" \
+            --build-arg SOURCE_DATE_EPOCH=0 --build-arg OCJS_SOURCE_DATE_EPOCH="$OCJS_SOURCE_DATE_EPOCH" \
+            --metadata-file evidence/build-metadata.json "$WORK/taucad" 2>&1 | tee evidence/build.log
+          docker image inspect --format 'image-id={{.Id}} architecture={{.Architecture}} revision={{index .Config.Labels "org.opencontainers.image.revision"}}' \
+            "$IMAGE" | tee evidence/image.txt
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")" = "$TAUCAD_COMMIT"
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE")" = amd64
+
+      - name: Link Replicad with no network
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          out="$WORK/cold"
+          mkdir -p "$out"
+          cp -a replicad/packages/replicad-opencascadejs/build-config/. "$out/"
+          docker run --rm --platform linux/amd64 --network none \
+            -e npm_config_update_notifier=false -e npm_config_offline=true \
+            -u "$(id -u):$(id -g)" -v "$out:/src" "$IMAGE" link custom_build_single.yml \
+            2>&1 | tee evidence/link.log
+          cd "$out"
+          sha256sum replicad_single.js replicad_single.wasm replicad_single.d.ts | tee ../evidence/SHA256SUMS
+          wc -c replicad_single.js replicad_single.wasm replicad_single.d.ts | tee ../evidence/sizes.txt
+
+      - name: Load the rebuilt WASM, run real geometry, and compare hashes
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          cd "$WORK/cold"
+          # Emscripten output is ESM; supply WASM directly to avoid any fetch.
+          printf '{"type":"module"}\n' > package.json
+          node --input-type=module 2>&1 <<'JS' | tee ../evidence/geometry.txt
+          import { readFile } from 'node:fs/promises'
+          import assert from 'node:assert/strict'
+          import Occ from './replicad_single.js'
+          const oc = await Occ({ wasmBinary: await readFile('./replicad_single.wasm') })
+          const box = new oc.BRepPrimAPI_MakeBox(2, 3, 4)
+          const shape = box.Shape()
+          const props = new oc.GProp_GProps()
+          try {
+            oc.BRepGProp.VolumeProperties(shape, props, true, false, false)
+            const volume = props.Mass()
+            assert.ok(Math.abs(volume - 24) < 1e-10, 'box volume ' + volume)
+            console.log(JSON.stringify({ operation: 'BRepPrimAPI_MakeBox', dimensions: [2,3,4], volume }))
+          } finally {
+            props.delete()
+            shape.delete()
+            box.delete()
+          }
+          JS
+          cat > ../evidence/reference.sha256 <<'SUMS'
+          465b68c209b416396857fad30a6e33e7f5407907373cfe240c194af6d80c4a1d  replicad_single.js
+          a9335919fa64bfeaee3e241d3139ad134022682429c6688e20d8ca12093d33d9  replicad_single.wasm
+          6fe4a9f55d73132526214cf13dc8be3628a29aafbcf2844437dca46c726c4c06  replicad_single.d.ts
+          SUMS
+          if sha256sum -c ../evidence/reference.sha256 2>&1 | tee ../evidence/compare.txt; then
+            echo 'Cold build verified, geometry passed, and all three hashes match npm 1.2.1.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Cold build and geometry passed; at least one npm 1.2.1 hash differs. See evidence, not byte-identical.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Save logs and hashes, not the binaries
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: cold-opencascade-amd64-evidence
+          path: ${{ runner.temp }}/traca-occ-cold/evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Remove isolated builder
+        if: always()
+        continue-on-error: true
+        run: |
+          if [[ -n "${BUILDER:-}" ]]; then docker buildx rm "$BUILDER"; fi
+          if [[ -n "${IMAGE:-}" ]]; then docker image rm "$IMAGE"; fi
