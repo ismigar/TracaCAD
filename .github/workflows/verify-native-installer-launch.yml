@@ -88,3 +88,22 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No hi ha executable instal·lat' }
           Get-AuthenticodeSignature $exe | ForEach-Object { Write-Output "Installed app Authenticode: $($_.Status)" }
           Write-Output 'SmartScreen no modificat ni simulat.'
+  debian:
+    runs-on: ubuntu-24.04
+    name: Arrencada AppImage FUSE (Debian 12 en VM nova)
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - name: Prepara la VM de mesura
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils openssh-client
+      - name: Prova la preestrena dins de Debian
+        run: bash tools/desktop-packaging/verify-fuse-debian.sh
