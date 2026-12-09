@@ -94,6 +94,27 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   await rpc('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
   await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
+  const tools=await ui(`(()=>{
+    const tabs=[...document.querySelectorAll('#tool-tabs .tool-tab:not([hidden])')];
+    const count=id=>document.querySelectorAll(id+' button[data-cmd]').length;
+    document.querySelector('#tool-tabs [data-tab="Estàndard"]').click();
+    const standard=count('#ribbon-actions'), rail=count('#tools');
+    document.querySelector('#tool-tabs [data-tab="Plans C"]').click();
+    const cplane=!!document.querySelector('#ribbon-actions [data-cmd="CPlaneOrigin"]');
+    document.querySelector('#tool-tabs [data-tab="SubD"]').click();
+    const subd=!!document.querySelector('#ribbon-actions [data-cmd="SubDBox"]');
+    const icons=[...document.querySelectorAll('#panel-tabs [data-rhino-panel-icon], #layer-tools [data-rhino-panel-icon]')]
+      .every(el=>getComputedStyle(el).maskImage!=='none' && getComputedStyle(el).maskImage!=='');
+    const canvas=document.querySelector('#ribbon-actions canvas');
+    const pixels=canvas.getContext('2d').getImageData(0,0,48,48).data;
+    const painted=pixels.some((v,i)=>i%4===3&&v>0);
+    document.querySelector('#panel-tabs [data-panel="materials"]').click();
+    const materials=!document.querySelector('section.materials').hidden;
+    document.querySelector('#panel-tabs [data-panel="layers"]').click();
+    return {tabs:tabs.length,standard,rail,cplane,subd,icons,painted,materials};
+  })()`)
+  assert.ok(tools.tabs>=15&&tools.standard>=20&&tools.rail>=36,JSON.stringify(tools))
+  assert.ok(tools.cplane&&tools.subd&&tools.icons&&tools.painted&&tools.materials,JSON.stringify(tools))
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
   await open(model.bytes(),'Fabricacio.3dm')

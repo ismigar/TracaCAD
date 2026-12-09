@@ -1,6 +1,6 @@
 import shippedToolbars from './default-toolbars.json' with { type: 'json' }
 const goldLayout = { id: null, empty: [], icons: {}, bars: {} }
-import { icon, toolbarGlyph } from './icons.js'
+import { icon, toolbarGlyph, toolbarColor } from './icons.js'
 import { artColumns, artRows, firstCommand, macTabs, mainBar, mainOne, mainTwo, nativeTile, projectToolbar } from './rhino-mac-toolbar.js'
 import { commands } from './commands.js'
 import { jewelryToolbars, jewelryTools } from './jewelry-tools.js'
@@ -172,7 +172,7 @@ const sideLayouts = {
   second: 'Principal 2 · Main2', pair: 'Main1 i Main2',
 }
 const customSides = new Set(shippedToolbars.manifest.toolbars.filter(b=>/Sidebar$|^Curve Drawing$/.test(b.label)).map(b=>b.id))
-const legacyTabs = { Inici:'Estàndard', Vistes:'Defineix la vista', Edició:'Estàndard', Anotació:'Dibuix', Renderitzat:'Renderització', Anàlisi:'Corbes' }
+const legacyTabs = { Inici:'Estàndard', 'Defineix la vista':'Vistes', Edició:'Estàndard', Anotació:'Dibuix', Renderització:'Renderitzat', Anàlisi:'Corbes' }
 const extensionKey = b => b.packageId + ':' + b.id
 const titleFor = (label,key) => key && jewelryTools[key] ? jewelryTools[key].tooltip : label
 
@@ -249,7 +249,7 @@ export function makeToolbars(submit) {
     if (Number.isInteger(tile)) return toolbarGlyph(tile,artColumns,artRows)
     const direct=nativeTile(name)
     if (direct!==null) return toolbarGlyph(direct,artColumns,artRows)
-    const c=el('canvas');icon(c,name,color);c.setAttribute('aria-hidden','true');return c
+    const c=el('canvas');icon(c,name,toolbarColor(name,color));c.setAttribute('aria-hidden','true');return c
   }
   function getButton(bar,i) {
     const p=projectToolbar(bar,i,registry,officialId)
@@ -332,7 +332,7 @@ export function makeToolbars(submit) {
   const linkedLabel=id=>id && official.get(id)?.label
   function barButtons(parent,bar,compact=false) {
     if (!bar) return
-    if (bar.packageId === officialId) {
+    if (bar.directButtons) {
       for (const {left: id} of bar.directButtons) {
         const cmd = publicCommands.get(id)
         if (!cmd) continue
@@ -361,7 +361,7 @@ export function makeToolbars(submit) {
     nav.replaceChildren(handle,grid)
     if (sidebar==='pair') {
       const a=official.get(mainOne),b=official.get(mainTwo)
-      for(let i=0;i<Math.max(a?.buttons.length||0,b?.buttons.length||0);i++)for(const bar of [a,b])if(bar?.buttons[i]){ if(bar.packageId===officialId){const cmd=publicCommands.get(bar.directButtons[i]?.left);if(cmd)grid.append(createButton({leftKey:cmd,label:labels[cmd]||cmd,primaryName:cmd,title:labels[cmd]||cmd},true,false))}else grid.append(createButton(getButton(bar,i),true,true)) }
+      for(let i=0;i<Math.max(a?.buttons.length||0,b?.buttons.length||0);i++)for(const bar of [a,b])if(bar?.buttons[i]){ if(bar.directButtons){const cmd=publicCommands.get(bar.directButtons[i]?.left);if(cmd)grid.append(createButton({leftKey:cmd,label:labels[cmd]||cmd,primaryName:cmd,title:labels[cmd]||cmd},true,false))}else grid.append(createButton(getButton(bar,i),true,true)) }
       nav.dataset.sidebar='Main1+Main2'
     } else {
       const ids={auto:nativeTab?.side || mainBar,main:mainBar,first:mainOne,second:mainTwo}
@@ -394,6 +394,12 @@ export function makeToolbars(submit) {
       if (b.dataset.tab==='Joieria') b.hidden=!jewelry && !gold
       b.setAttribute('aria-selected',String(chosen));b.tabIndex=chosen?0:-1
     }
+    const current=tabs.querySelector('[aria-selected=true]')
+    if(persist&&current){
+      const a=current.getBoundingClientRect(), b=tabs.getBoundingClientRect()
+      if(a.left<b.left)tabs.scrollLeft+=a.left-b.left
+      if(a.right>b.right)tabs.scrollLeft+=a.right-b.right
+    }
     picker.value=tab||jewelry?'':id
   }
   for(const tab of [...macTabs,{key:'Joieria',label:'Joieria'}]){
@@ -412,7 +418,7 @@ export function makeToolbars(submit) {
     }
     tabs.append(b)
   }
-  picker.title='Barres de Rhino i connectors'
+  picker.title='Barres de Traça i connectors'
   picker.onchange=()=>activate(picker.value || 'Estàndard')
   function refresh(next) {
     registry=next
@@ -432,14 +438,14 @@ export function makeToolbars(submit) {
     // A disabled package exports no commands to the dispatcher.
     official=new Map(shippedToolbars.manifest.toolbars.map(b=>{
       const shape={...b,packageId:officialId,unavailable:true,directButtons:b.buttons}
-      return [b.id,byKey.get(extensionKey(shape)) || decorate(shape)]
+      return [b.id,decorate(shape)]
     }))
     familyTabs.querySelectorAll('[data-package-bar]').forEach(b=>b.remove())
     for(const bar of extra.filter(b=>b.packageId===goldLayout.id)){
       const b=el('button');b.type='button';b.dataset.packageBar=bar.key;b.textContent=bar.label;b.title='G Gold · '+bar.label
       b.onclick=()=>activate(bar.key);familyTabs.append(b)
     }
-    picker.replaceChildren(new Option('Barres de Rhino i connectors',''),new Option('Joieria','Joieria'))
+    picker.replaceChildren(new Option('Barres de Traça i connectors',''),new Option('Joieria','Joieria'))
     for(const b of extra) picker.add(new Option(b.label+' · '+b.buttons.filter(v=>v.left||v.right).length+'/'+b.buttons.length,b.key))
     picker.hidden=false
     const saved=localStorage.getItem('traca.toolbar') || active, preferred=legacyTabs[saved] || saved

@@ -2,11 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import pack from '../src/default-toolbars.json' with { type: 'json' }
 import { isKnownCommand } from '../src/commands.js'
+import { execFileSync } from 'node:child_process'
+import { workspaceUiCommands } from '../src/public-workspace.js'
 import { macTabs } from '../src/rhino-mac-toolbar.js'
 test('all public toolbar buttons resolve to Traça CAD commands', () => {
-  const ui = new Set(['Export3dm9','ZoomIn','ZoomOut'])
+  const ui = new Set(workspaceUiCommands)
   const cmds = new Map(pack.manifest.commands.map(c => [c.id,c.label]))
   for (const { id } of macTabs) assert.ok(pack.manifest.toolbars.find(b=>b.id===id))
   for (const { buttons } of pack.manifest.toolbars)
     for (const { left } of buttons) assert.ok(ui.has(cmds.get(left)) || isKnownCommand(cmds.get(left)), left)
+})
+
+test('expanded workspace ships the full Traça ribbon and two-column modelling rail',()=>{
+  execFileSync(process.execPath,['scripts/build-workspace-toolbars.mjs','--check'])
+  assert.equal(macTabs.length,15)
+  const bars=new Map(pack.manifest.toolbars.map(({id,buttons})=>[id,buttons]))
+  assert.ok(bars.get('public-bar-0').length>=20)
+  assert.ok(bars.get('public-main').length>=36)
+  assert.equal(bars.get('public-main-1').length,bars.get('public-main-2').length)
 })
