@@ -90,8 +90,56 @@ Object.assign(paths, {
   Length: 'M3 18 Q3 3 12 6 T21 5 M3 21 H20 M3 19 V23 M20 19 V23',
   Area: 'M3 6 H20 V19 H3 Z M4 13 L10 7 M6 19 L18 7 M13 19 L20 12',
 })
+Object.assign(paths,{
+  PagePrint:'M6 9 V3 H18 V9 M6 18 H3 V9 H21 V18 H18 M6 14 H18 V22 H6 Z M17 12 H19',
+  Cut:'M4 20 A3 3 0 1 1 7 15 L19 4 M20 20 A3 3 0 1 0 17 15 L5 4',
+  Paste:'M8 5 H5 V21 H19 V5 H16 M8 3 H16 V8 H8 Z M8 12 H16 M8 16 H15',
+  Mirror:'M12 2 V22 M9 5 L2 12 L9 19 Z M15 5 L22 12 L15 19 Z',
+  SubDBox:'M3 8 Q12 1 21 8 V17 Q12 23 3 17 Z M3 8 Q12 15 21 8 M12 13 V21',
+  SubDSphere:'M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 M12 3 Q4 12 12 21 Q20 12 12 3 M3 12 H21',
+  MeshBox:'M3 8 L12 3 L21 8 V17 L12 22 L3 17 Z M3 8 L12 13 L21 8 M12 13 V22 M3 17 L12 13 L21 17',
+  PageLayout:'M4 3 H20 V21 H4 Z M7 6 H17 V15 H7 Z M7 18 H12',
+  SectionStyles:'M3 18 L18 3 M6 21 L21 6 M5 10 L9 6 M15 20 L19 16 M12 12 H22',
+  Options:'M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M5 5 L7 7 M17 17 L19 19 M5 19 L7 17 M17 7 L19 5 M12 6 A6 6 0 1 0 12 18 A6 6 0 1 0 12 6',
+  Join:'M2 14 L7 9 H11 M13 15 H17 L22 10 M8 16 L16 8 M8 11 V16 H13 M11 8 H16 V13',
+  Trim:'M3 12 H21 M7 20 L18 3 M16 20 L7 3',
+  ViewWorldTop:'M3 3 H21 V21 H3 Z M7 7 H17 V17 H7 Z',
+  ViewWorldFront:'M3 6 H21 V18 H3 Z M3 13 H21 M12 6 V18',
+  ViewWorldRight:'M6 3 H18 V21 H6 Z M13 3 V21 M6 12 H18',
+})
+const toolbarColors = {
+  files:'#bc8a45', navigation:'#69a6d8', curves:'#4fa39c',
+  surfaces:'#639ec4', solids:'#7e9fd5', meshes:'#6b9f70',
+  subd:'#ad80ca', modify:'#c79063', drawing:'#aa8bce', render:'#db8f5a',
+}
+export function toolbarColor(name,fallback='#4fa39c'){
+  if(/^(New|Open|Save|PagePrint|ModelImport|ModelExport|Import|Export|Cut|CopyToClipboard|Paste)/.test(name))return toolbarColors.files
+  if(/^(View|Zoom|CPlane|NamedCPlane|NamedView|(?:One|4)View|Select|Sel)/.test(name))return toolbarColors.navigation
+  if(/^(SubD|Crease|ToSubD|Reflect)/.test(name))return toolbarColors.subd
+  if(/^(Mesh|ReduceMesh|Triangulate|QuadRemesh)/.test(name))return toolbarColors.meshes
+  if(/^(Box|Sphere|Cylinder|Cone|Torus|Tube|Boolean|FilletEdge|Shell)/.test(name))return toolbarColors.solids
+  if(/^(Plane|PlanarSrf|FourPointSurface|Loft|Extrude|Revolve|RailRevolve|ExtendSrf|SrfSeam)/.test(name))return toolbarColors.surfaces
+  if(/^(Move|Copy|Rotate|Scale|Mirror|Trim|Split|Array|Align|Explode|Join|Undo|Redo)/.test(name))return toolbarColors.modify
+  if(/^(Layou|ChangeSpace|Section|Dim|Text|Hatch|Make2D)/.test(name))return toolbarColors.drawing
+  if(/^(Render|Materials|PreviewMaterials|.*Light|Sun)/.test(name))return toolbarColors.render
+  if(/^(Line|Curve|Point|Arc|Circle|Ellipse|Rectangle|Polygon|Polyline|Offset|Interp)/.test(name))return toolbarColors.curves
+  return fallback
+}
 const shortcuts = {
   PreviewMaterials: 'RenderMaterial',
+  CopyToClipboard: 'Copy',
+  Layout:'PageLayout',
+  Layouts:'PageLayout',
+  LayoutProperties:'PageLayout',
+  ModelOptions:'Options',
+  ModelImport:'Import',
+  ModelExport:'Export',
+  LoftSections:'Loft',
+  Boolean2Objects:'MeshBooleanUnion',
+  MeshSphere:'Sphere',
+  MeshPlane:'Plane',
+  ReduceMesh:'MeshFace',
+  QuadRemesh:'MeshFace',
   New: 'new',
   Open: 'open',
   Save: 'save',

@@ -13,14 +13,17 @@ const assets = new Set([
   'rhino3dm.min.js', 'kernels.js', 'kernel9.js', 'kernel-occ.js', 'kernel-occ-wasm.js', 'oeis-data.js',
 ])
 const { createLayoutKernel } = require('./layout-kernel.cjs')
-const nativePlatform = process.arch === 'x64' && ({linux:'linux',win32:'windows'})[process.platform]
+const nativePlatform = ({'linux-x64':'linux','win32-x64':'windows','darwin-arm64':'macos'})[
+  process.platform+'-'+process.arch]
 const nativePath = nativePlatform
   ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-' + nativePlatform),
       'traca-native', process.platform === 'win32' ? 'TracaGeometry.exe' : 'TracaGeometry')
   : null
 const layoutKernel = createLayoutKernel(nativePath)
+const namedStyleKernel = createLayoutKernel(nativePath && path.join(path.dirname(nativePath), 'geometry9',
+  process.platform === 'win32' ? 'TracaGeometry9.exe' : 'TracaGeometry9'), true)
 const args = process.argv.slice(process.defaultApp ? 2 : 1)
-const verifying = args[0] === '--verify'
+const verifying = args[0] === '--verify' || args[0] === '--verify-styles-v9'
 let proofDirectory
 if (verifying) {
   proofDirectory = mkdtempSync(path.join(os.tmpdir(), 'traca-desktop-verify-'))
@@ -258,6 +261,11 @@ ipcMain.handle('traca:layout', (event, request) => {
   if (!editorFrame(event)) throw Error('Origen de plànol no autoritzat.')
   return layoutKernel.request(request)
 })
+ipcMain.on('traca:named-styles-available', event => { event.returnValue = editorFrame(event) && namedStyleKernel.available })
+ipcMain.handle('traca:named-styles', (event, request) => {
+  if (!editorFrame(event)) throw Error('Origen d’estils de secció no autoritzat.')
+  return namedStyleKernel.request(request)
+})
 ipcMain.on('traca:document-action', (event, action, data) => {
   if (!editorFrame(event)) return
   switch (action) {
@@ -281,12 +289,70 @@ ipcMain.on('traca:document-action', (event, action, data) => {
   }
 })
 
+async function verifyNamedStyles() {
+  const input=checkedPath(path.resolve(args[1])), output=checkedPath(path.resolve(args[2]))
+  if (!namedStyleKernel.available || input===output || await currentIdentity(output))
+    throw Error('Cal l’ajudant d’estils v9 i una destinació nova.')
+  await whenEditorReady()
+  const original=await readArchive(input)
+  const geometry=bytes=>({archive3dm:90,opennurbs:0,data:bytes.toString('base64')})
+  const read=request=>namedStyleKernel.request(request)
+  const list=bytes=>read({operation:'section-styles-read',geometry:geometry(bytes)})
+  const boundaries=async bytes=>(await read({operation:'layout-read',geometry:geometry(bytes)})).sectionBoundaries
+  const {styles}=await list(original.bytes)
+  if (styles.length!==1 || (await openFile(input)).result!=='document' || (await state()).archiveVersion!==9)
+    throw Error('El 3DM v9 amb estils no s’ha pogut obrir en mode editable.')
+  await call('command','SectionStyles')
+  const ok=await evaluate(`(async()=>{
+    for(let i=0;i<200;i++){
+      const width=document.querySelector('#dialog[open] [data-named-style-width]')
+      const color=document.querySelector('#dialog[open] [data-named-style-color]')
+      if (width && color) {
+        width.value='3.75';if(!color.disabled)color.value='#915213';width.form.requestSubmit()
+        return true
+      }
+      await new Promise(resolve=>setTimeout(resolve,25))
+    }
+    return false
+  })()`)
+  if (!ok) throw Error('No s’ha obert el formulari dels estils v9.')
+  if (!(await evaluate(`(async()=>{
+    for(let i=0;i<400;i++){
+      if (traca.state().dirty && !document.querySelector('#dialog[open] [data-named-style-width]')) return true
+      await new Promise(resolve=>setTimeout(resolve,25))
+    }
+    return false
+  })()`))) throw Error('L’edició nativa de l’estil v9 no s’ha completat.')
+  // Exercise an independent geometry edit before normal Save; style records must be reattached.
+  await call('command','Point 9,8,7')
+  const dirty=await state()
+  if (!dirty.dirty || dirty.count!==2) throw Error('El punt de prova no s’ha afegit.')
+  verifySaveTo=output
+  const saved=new Promise((resolve,reject)=>{saveProof={resolve,reject}})
+  await call('command','SaveAs')
+  if (!(await saved)) throw Error('No s’ha desat el 3DM v9 editat.')
+  saveProof=null
+  const written=(await readArchive(output)).bytes
+  const expected={...styles[0],style:{...styles[0].style,width:3.75,color:styles[0].style.color===null?null:'#915213'}}
+  const report=await boundaries(written)
+  const before=await boundaries(original.bytes)
+  if (JSON.stringify((await list(written)).styles)!==JSON.stringify([expected]) ||
+      Object.keys(report.layers).join()!==Object.keys(before.layers).join() ||
+      Object.keys(report.objects).length!==Object.keys(before.objects).length ||
+      !Object.values(report.objects).every(row=>JSON.stringify(row.style)===JSON.stringify(expected.style)) ||
+      !(await readArchive(input)).bytes.equals(original.bytes) ||
+      (await openFile(output)).result!=='document' || (await state()).count!==2)
+    throw Error('El 3DM reobert no conserva la geometria, els estils i els vincles originals.')
+  console.log('PASS 3DM v9 · formulari d’estils · geometria editada · desat i reobert · estil i vincles conservats')
+  app.exit(0)
+}
+
 async function verify() {
   if (args.length !== 3) throw Error('Ús: Traça CAD --verify ENTRADA.3dm SORTIDA.3dm')
   const input = checkedPath(path.resolve(args[1])), output = checkedPath(path.resolve(args[2]))
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
-  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout')")
+  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout'||k==='namedStyles')")
   if (app.isPackaged && nativePlatform && !layoutKernel.available)
     throw Error('El paquet no conté l’ajudant de plànols.')
   if (!isolation) throw Error('S’ha perdut l’aïllament d’Electron.')
@@ -326,7 +392,7 @@ async function verify() {
         report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1 ||
         Object.keys(signatures.details).length !== 1)
       throw Error('El 3DM desat no conté el plànol A4 i el detall natius.')
-    console.log('PASS ' + (process.platform === 'win32' ? 'Windows' : 'Linux') + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+    console.log('PASS ' + (({ win32:'Windows', linux:'Linux', darwin:'macOS' })[process.platform]) + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
     if (process.platform === 'win32') {
       // Edit the existing page in its actual properties form, not a second synthetic creation.
       await call('command', 'LayoutProperties')
@@ -362,6 +428,138 @@ async function verify() {
         throw Error('L’edició del títol ha alterat el plànol, el detall o el model original.')
       console.log('PASS Windows OpenNURBS · títol editat · mateix plànol, detall, escales i geometria · original intacte')
     }
+    // Real installed UI, IPC and the packaged native helper, with only synthetic 3DM data.
+    const advance = async expression => {
+      if (!(await evaluate(expression))) throw Error('No s’ha pogut preparar la prova avançada de plànols.')
+    }
+    const awaitUI = expression => evaluate(`(async()=> {
+      for(let i=0;i<200;i++) {
+        if (${expression}) return true
+        await new Promise(resolve=>setTimeout(resolve,25))
+      }
+      return false
+    })()`)
+    await call('command', 'ImportLayout')
+    const templateBase64 = JSON.stringify(bytes.toString('base64'))
+    await advance(`(()=> {
+      const field=document.querySelector('[data-layout-import-source]')
+      if (!field) return false
+      const dt=new DataTransfer()
+      const template=Uint8Array.from(atob(${templateBase64}), c=>c.charCodeAt(0))
+      dt.items.add(new File([template],'template.3dm'))
+      field.files=dt.files; field.dispatchEvent(new Event('change'))
+      return true
+    })()`)
+    if (!(await awaitUI("document.querySelector('[data-layout-import-page]:checked')")))
+      throw Error('El selector de plantilles no ha detectat la pàgina.')
+    await evaluate("document.querySelector('[data-layout-import-source]').form.requestSubmit()")
+    if (!(await awaitUI("!document.querySelector('#dialog[open] [data-layout-import-source]')")))
+      throw Error('La importació de la plantilla no s’ha completat.')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    const idsBeforePoint = JSON.stringify(await evaluate('traca.state().items.map(item=>item.id)'))
+    await call('command', 'Point 20,30,0')
+    const point = await evaluate(`traca.state().items.find(item=>!${idsBeforePoint}.includes(item.id))?.id`)
+    if (!point) throw Error('No s’ha pogut crear el punt de prova.')
+    const pointId = JSON.stringify(point)
+    await call('command', 'ChangeSpace')
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-change-space-objects]')")))
+      throw Error('No s’ha obert el formulari de canvi d’espai.')
+    await advance(`(()=> {
+      const list=document.querySelector('[data-change-space-objects]')
+      list.value=${pointId}
+      if(list.value!==${pointId}) return false
+      list.form.requestSubmit()
+      return true
+    })()`)
+    if (!(await awaitUI(`!traca.state().items.some(item=>item.id===${pointId})`)))
+      throw Error('El punt no s’ha mogut a l’espai de paper.')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    verifySaveTo = checkedPath(path.join(proofDirectory, 'Plànols-avançats.3dm'))
+    const finalSave = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
+    await call('command', 'SaveAs')
+    if (!(await finalSave)) throw Error('No s’han pogut desar els plànols avançats.')
+    saveProof = null
+    await openFile(verifySaveTo)
+    const advanced = await readNative(verifySaveTo)
+    if (advanced.report.skipped || advanced.report.pages.length !== 2 ||
+        advanced.report.pages.some(item=>item.details.length!==1) || (await state()).count!==reopened.count ||
+        !(await readArchive(output)).bytes.equals(bytes))
+      throw Error('La reobertura ha perdut els plànols, els detalls o la geometria original.')
+    await call('command', 'ChangeSpace')
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-change-space-objects]')")))
+      throw Error('No s’ha obert el formulari de canvi d’espai després de reobrir.')
+    await advance(`(()=> {
+      const page=document.querySelector('[data-change-space-page]')
+      const direction=document.querySelector('[data-change-space-direction]')
+      const list=document.querySelector('[data-change-space-objects]')
+      const copy=document.querySelector('[data-change-space-copy]')
+      for (const option of page.options) {
+        page.value=option.value; page.dispatchEvent(new Event('change'))
+        direction.value='M'; direction.dispatchEvent(new Event('change'))
+        list.value=${pointId}
+        if(list.value===${pointId}) break
+      }
+      if(list.value!==${pointId}) return false
+      copy.checked=true
+      list.form.requestSubmit()
+      return true
+    })()`)
+    if (!(await awaitUI(`traca.state().items.length===${reopened.count+1} &&
+                       !traca.state().items.some(item=>item.id===${pointId})`)))
+      throw Error('No s’ha pogut copiar al model el punt desat a l’espai de paper.')
+    console.log('PASS OpenNURBS · plantilla importada · punt mogut al paper, desat i reobert · còpia del paper al model')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    await call('command', 'ExportLayout')
+    const selected = advanced.report.pages[0]
+    const templateOutput = checkedPath(path.join(proofDirectory, 'Plantilla-reutilitzable.3dm'))
+    const download = new Promise((resolve, reject) => {
+      const session = window.webContents.session
+      const expire = setTimeout(()=>{session.removeListener('will-download', saveLayout);reject(Error('No s’ha iniciat l’exportació de la plantilla.'))},15000)
+      function saveLayout(_event,item) {
+        clearTimeout(expire)
+        item.setSavePath(templateOutput)
+        item.once('done', (_done, status)=>status==='completed'?resolve():reject(Error('La plantilla no s’ha pogut descarregar.')))
+      }
+      session.once('will-download',saveLayout)
+    })
+    // Handle a potential timeout while the export form is being located.
+    void download.catch(()=>{})
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-layout-export-page]')")))
+      throw Error('No s’ha obert el formulari d’exportació de la plantilla.')
+    await advance(`(()=> {
+      const checks = [...document.querySelectorAll('#dialog[open] [data-layout-export-page]')]
+      for (const check of checks) check.checked=check.dataset.layoutExportPage===${JSON.stringify(selected.id)}
+      if(checks.filter(check=>check.checked).length!==1) return false
+      checks[0].form.requestSubmit()
+      return true
+    })()`)
+    await download
+    const exported = await readNative(templateOutput)
+    if (exported.report.skipped || exported.report.pages.length!==1 ||
+        JSON.stringify(exported.report.pages[0])!==JSON.stringify(selected) ||
+        exported.signatures.pages[0]!==advanced.signatures.pages[0] ||
+        Object.entries(exported.signatures.details).length!==1 ||
+        Object.entries(exported.signatures.details).some(([id, signature])=>advanced.signatures.details[id]!==signature))
+      throw Error('La plantilla exportada no ha conservat la pàgina, el detall i l’escala.')
+    await openFile(templateOutput)
+    if ((await state()).count!==reopened.count+1)
+      throw Error('La plantilla exportada no ha conservat la geometria de model.')
+    // Re-import into the original synthetic archive, not over the one just exported.
+    const reimported = await layoutKernel.request({
+      operation:'layout-import', geometry:{archive3dm:80, opennurbs:0, data:bytes.toString('base64')},
+      source:exported.bytes.toString('base64'), count:1, payload:Buffer.from(selected.id,'ascii').toString('base64'),
+    })
+    const restored = await layoutKernel.request({
+      operation:'layout-read', geometry:{archive3dm:80, opennurbs:0, data:reimported},
+    })
+    if (restored.skipped || restored.pages.length!==2 ||
+        !restored.pages.some(page=>page.id!==report.pages[0].id&&page.width===selected.width&&page.height===selected.height&&
+          page.details.length===1&&JSON.stringify(page.details[0].rect)===JSON.stringify(selected.details[0].rect)&&
+          page.details[0].pose?.span===selected.details[0].pose?.span))
+      throw Error('La plantilla exportada no es pot reutilitzar sense perdre el detall i l’escala.')
+    console.log('PASS OpenNURBS · plantilla exportada pel formulari · 3DM reobert i reimportat · pàgina, detall i model conservats')
+
+
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')
@@ -399,7 +597,7 @@ app.whenReady().then(async () => {
   app.on('activate', () => { if (!window) createWindow(ses) })
   if (verifying) {
     const deadline = setTimeout(() => { console.error('Temps d’espera de la prova d’Electron.'); app.exit(1) }, 90_000)
-    await verify().finally(() => clearTimeout(deadline))
+    await (args[0]==='--verify-styles-v9'?verifyNamedStyles():verify()).finally(() => clearTimeout(deadline))
   }
 }).catch(e => {
   console.error(messageOf(e))

@@ -10,6 +10,7 @@ import rhino from 'rhino3dm'
 import { Model } from '../src/model.js'
 import { nativeNurbsRecords } from '../src/cad-nurbs-history3dm.js'
 import { exportFabricationDXF } from '../src/cad-fabrication-export.js'
+import { gh2MeshFixture, ids as gh2MeshIds } from './helpers/gh2-mesh.mjs'
 import { newLoft } from './helpers/loft-3dm.mjs'
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url))
@@ -24,7 +25,7 @@ async function until(fn,label,count=100){
   throw Error(label)
 }
 
-test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft through real UI',{
+test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft and opens a GH2 mesh through real UI',{
   skip:!chrome&&'Defineix TRACA_CHROME després de npm run build',timeout:145000,
 }, async t=>{
   const r=await rhino()
@@ -93,6 +94,41 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   await rpc('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
   await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
+  const tools=await ui(`(()=>{
+    const tabs=[...document.querySelectorAll('#tool-tabs .tool-tab:not([hidden])')];
+    const count=id=>document.querySelectorAll(id+' button[data-cmd]').length;
+    document.querySelector('#tool-tabs [data-tab="Estàndard"]').click();
+    const standard=count('#ribbon-actions'), rail=count('#tools');
+    document.querySelector('#tool-tabs [data-tab="Plans C"]').click();
+    const cplane=!!document.querySelector('#ribbon-actions [data-cmd="CPlaneOrigin"]');
+    document.querySelector('#tool-tabs [data-tab="SubD"]').click();
+    const subd=!!document.querySelector('#ribbon-actions [data-cmd="SubDBox"]');
+    const icons=[...document.querySelectorAll('#panel-tabs [data-rhino-panel-icon], #layer-tools [data-rhino-panel-icon]')]
+      .every(el=>getComputedStyle(el).maskImage!=='none' && getComputedStyle(el).maskImage!=='');
+    const canvas=document.querySelector('#ribbon-actions canvas');
+    const pixels=canvas.getContext('2d').getImageData(0,0,48,48).data;
+    const painted=pixels.some((v,i)=>i%4===3&&v>0);
+    document.querySelector('#panel-tabs [data-panel="materials"]').click();
+    const materials=!document.querySelector('section.materials').hidden;
+    document.querySelector('#panel-tabs [data-panel="layers"]').click();
+    return {tabs:tabs.length,standard,rail,cplane,subd,icons,painted,materials};
+  })()`)
+  assert.ok(tools.tabs>=15&&tools.standard>=20&&tools.rail>=36,JSON.stringify(tools))
+  assert.ok(tools.cplane&&tools.subd&&tools.icons&&tools.painted&&tools.materials,JSON.stringify(tools))
+  const alternatives=await ui(`(()=>{
+    document.querySelector('#tool-tabs [data-tab="Visualització"]').click();
+    const wire=document.querySelector('#ribbon-actions [data-cmd="Wireframe"]');
+    wire.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const menu=document.querySelector('.rhino-toolbar-menu');
+    const opened=!menu.hidden && wire.getAttribute('aria-expanded')==='true';
+    const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    return {opened,secondary:wire.dataset.rightCmd,choices,closed:menu.hidden};
+  })()`)
+  assert.ok(alternatives.opened&&alternatives.closed,JSON.stringify(alternatives))
+  assert.equal(alternatives.secondary,'Shaded')
+  assert.ok(alternatives.choices.some(title=>title.includes('Ombrejat')))
+
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
   await open(model.bytes(),'Fabricacio.3dm')
@@ -109,4 +145,38 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const exported=Buffer.from(await ui('traca.copyDocumentBytes()'),'base64')
   assert.notDeepEqual(exported,Buffer.from(native))
   assert.deepEqual(nativeNurbsRecords(exported),nativeNurbsRecords(native))
+  const graphFixture=gh2MeshFixture({unknown:true})
+  const graphOpen=(bytes,name)=>ui('traca.openAux('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
+  assert.equal(await graphOpen(graphFixture,'Malla-prova.ghz'),true)
+  const state=await ui('traca.graphState()')
+  const byId=new Map(state.values.map(({id,outputs})=>[id,outputs]))
+  assert.deepEqual(byId.get(gh2MeshIds.counts).map(t=>t.branches.flatMap(b=>b.items)),[[5],[2],[6]])
+  assert.equal(state.graph.nodes.find(n=>n.id===gh2MeshIds.unknown).type,'unsupported')
+  assert.ok(state.graph.links.some(l=>l.to===gh2MeshIds.unknown))
+  const showMesh=async()=>{
+    assert.equal(await ui(`(()=>{
+      const node=document.querySelector('[data-id="${gh2MeshIds.mesh}"]');
+      if(!node)return false;
+      node.click();
+      return true;
+    })()`),true)
+    await until(()=>ui('traca.graphState().preview>0'),'La malla calculada no apareix a la vista.')
+  }
+  await showMesh()
+  async function graphDownload(option) {
+    await ui(`(()=>{
+      const menu=[...document.querySelectorAll('#graph-workbench select')]
+        .find(e=>e.querySelector('option[value="ghz"]'));
+      if(!menu)throw Error('Falta el menú de documents del graf.');
+      menu.value=${JSON.stringify(option)};
+      menu.dispatchEvent(new Event('change'));
+    })()`)
+  }
+  await graphDownload('ghz')
+  assert.deepEqual(await downloaded('Malla-prova.ghz'),Buffer.from(graphFixture))
+  await graphDownload('save')
+  assert.equal(await graphOpen(await downloaded('Malla-prova.tgraph'),'Malla-prova.tgraph'),true)
+  const reloaded=await ui('traca.graphState()')
+  assert.ok(reloaded.graph.links.some(l=>l.to===gh2MeshIds.unknown))
+  await showMesh()
 })

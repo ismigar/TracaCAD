@@ -1,0 +1,24 @@
+# Trobar a Traça les ordres que coneixes de Rhino 9
+
+Comparació de l’edició nativa de Traça amb Rhino 9 per a Mac. Els menús i les barres de Traça es generen a partir de les seves pròpies ordres. Una drecera a la mateixa família no implica que tots els modes, formats o complements siguin equivalents.
+
+## Ordres que ja hi eren, ara més fàcils de trobar
+
+| Lloc a Traça | Què hi trobaràs |
+| --- | --- |
+| **Fitxer** | Imprimeix (⌘P), importa plànols, estils de cota, plans de construcció, vistes i guies des d’un 3DM. També tens la sessió de treball i les opcions de còpia del document. |
+| **Superfícies** | Pla, transició (Loft), escombratge amb una o dues guies i revolució, sense cercar-los al catàleg alfabètic. |
+| **Sòlids** | Extrudeix una corba, buida, tapa, arrodoneix i combina sòlids. El tipus de geometria admès depèn de l’operació; no tots els casos tenen el mateix resultat que a Rhino. |
+| **Dibuix** | Cotes lineals, de radi, diàmetre i angle, i accés als plànols i estils de secció. |
+| **Renderitza** | Render i previsualització, render en una finestra, render per lots de vistes desades, llums, materials i marc segur. |
+| **Finestra → Panells** | Capes, objectes, propietats i vistes desades. |
+
+Les barres noves conserven les pestanyes i les preferències de l’espai de treball. Alguns botons tenen una segona acció útil: per exemple, **Desa → Desa com a**, **Desfés → Refés**, **Amaga → Mostra** i **Filferro → Ombrejat**. Prem el triangle, fes clic dret o usa **Opció + fletxa avall** per veure les alternatives; **Majúscules + Retorn** executa l’alternativa. Són combinacions de Traça, no una còpia del fitxer de barres de Rhino. [Botons i desplegables de Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/user_interface/using_toolbars.htm)
+
+## Què és limitat o encara no té equivalent
+
+- **Versions i formats.** Traça desa 3DM v8 i pot conservar un v9 compatible. No té el mateix selector general de versions i formats de **Desa com a**, ni el navegador de versions del document de Rhino. L’exportació STEP i DXF de fabricació no implica que Traça pugui importar STEP i DXF. [Desament a Rhino 9](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/save.htm)
+- **Geometria avançada.** Les ordres de booleans, buidat i unions d’arestes existeixen. Alguns casos estan limitats a formes planes o convexes, o produeixen una malla. No tots els casos es conserven com a sòlids NURBS editables.
+- **Grafs i extensions.** El reproductor de Rhino pot executar una definició amb les seves entrades sense obrir l’editor de Grasshopper. A Traça l’acció corresponent obre el selector d’un graf compatible. El gestor de Traça és per als connectors propis i no és un gestor de paquets de Rhino ni carrega els seus complements compilats. [Grasshopper a Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/grasshopper.htm) · [Gestor de paquets de Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/packagemanager.htm)
+- **Render per lots.** Ja existeix. El flux natiu usa Blender/Cycles extern, i altres edicions poden exportar l’escena i els treballs. No és el mateix renderitzador que integra Rhino. [Renderització a Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/rendering.htm)
+- **Barres.** Les famílies principals són recognoscibles, però les alternatives, les dreceres i els desplegables no es corresponen un a un. No s’hi distribueix cap barra o icona de Rhino.

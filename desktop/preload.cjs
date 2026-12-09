@@ -21,21 +21,54 @@ const api = {
   },
 }
 if (ipcRenderer.sendSync('traca:layouts-available') === true) {
-  const operations = new Set(['layout-read','layout-signatures','layout-write'])
+  const limits = new Map([
+    ['layout-write',128],['layout-import',128],['layout-export',128],['layout-change-space',1024],
+    ['section-views-write',8192],['section-clip-write',8192],
+  ])
+  const operations = new Set(['layout-read','layout-signatures',...limits.keys()])
   api.layout = request => {
     const operation = request?.operation, data = request?.geometry?.data
     if (!operations.has(operation) || typeof data !== 'string' || data.length > maxEncoded ||
         request.geometry.archive3dm !== 80 || request.geometry.opennurbs !== 0 || request.namedSectionStyles === true)
       return Promise.reject(Error('Petició de plànol 3DM v8 no vàlida.'))
     const message = { operation, geometry: { archive3dm:80, opennurbs:0, data } }
-    if (operation === 'layout-write') {
-      if (!Number.isInteger(request.count) || request.count < 1 || request.count > 128 ||
+    if (limits.has(operation)) {
+      if (!Number.isInteger(request.count) || request.count < 1 || request.count > limits.get(operation) ||
           typeof request.payload !== 'string' || request.payload.length > 11184812)
         return Promise.reject(Error('Dades de plànol no vàlides.'))
       message.count = request.count
       message.payload = request.payload
     }
+    if (operation === 'layout-import') {
+      if (typeof request.source !== 'string' || request.source.length > 4*Math.ceil(64*1024*1024/3))
+        return Promise.reject(Error('Plantilla 3DM no vàlida.'))
+      message.source = request.source
+    }
     return ipcRenderer.invoke('traca:layout', message)
+  }
+}
+if (ipcRenderer.sendSync('traca:named-styles-available') === true) {
+  const operations = new Set(['layout-read','layout-signatures','section-styles-read','section-styles-edit',
+    'section-styles-detach','section-styles-attach'])
+  api.namedStyles = request => {
+    const operation = request?.operation, version = request?.geometry?.archive3dm, data = request?.geometry?.data
+    if (!operations.has(operation) || !(version===90 || version===80 && operation==='layout-signatures') ||
+        typeof data!=='string' || data.length>maxEncoded || request.geometry.opennurbs!==0)
+      return Promise.reject(Error('Petició d’estils de secció 3DM v9 no vàlida.'))
+    const message = { operation, geometry: {archive3dm:version,opennurbs:0,data} }
+    if (operation === 'section-styles-edit') {
+      message.id = string(request.id,36)
+      message.color = request.color===null?null:string(request.color,7)
+      message.width = request.width
+    }
+    if (operation === 'section-styles-attach') {
+      if (typeof request.source!=='string' || request.source.length > 4*Math.ceil(64*1024*1024/3) ||
+          request.copies!==undefined && (typeof request.copies!=='string' || request.copies.length>72*65536))
+        return Promise.reject(Error('L’origen o les referències dels estils no són vàlids.'))
+      message.source = request.source
+      message.copies = request.copies
+    }
+    return ipcRenderer.invoke('traca:named-styles', message)
   }
 }
 contextBridge.exposeInMainWorld('tracaDesktop', Object.freeze(api))

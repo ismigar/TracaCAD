@@ -671,5 +671,41 @@ const useful = [
     'Mesh Vertices', '00000000-aef1-42fd-aa9b-cae05d3ede3d', 'Mesh',
     [['Mesh', null, 0]], [['Vertices', null, 1], ['Normals', null, 1], ['Colours', null, 1]]],
 ]
+// The public interface shows the component GUID and ports, but not the owning
+// assembly GUID. These records are import-only and require the exact port shape.
+export const documentedImportTypes = new Map([
+  ['00000000-93db-4e9b-b58d-69a782fba1fd', {
+    type: 'gh2ItemFromIndex', indexPort: 1, inputs: [['List', 1], ['Index', 0]], outputs: [['Item', 0]],
+  }],
+  ['00000000-1790-4c5e-b073-86e3c88b37c9', {
+    type: 'gh2CullByIndex', indexPort: 1, inputs: [['List', 1], ['Indices', 1]], outputs: [['Culled List', 1], ['Culling Pattern', 1]],
+  }],
+  ['00000000-ef5a-4d61-b822-84bfbe046f5b', {
+    type: 'gh2ReverseList', inputs: [['List', 1]], outputs: [['Result', 1]],
+  }],
+  ['00000000-b225-4ed6-9ad0-cb2b5ce95b54', {
+    type: 'gh2FacetFromIndices',
+    inputs: [['First Index', 0], ['Second Index', 0], ['Third Index', 0], ['Fourth Index', 0]],
+    outputs: [['Facet', 0]],
+  }],
+  ['00000000-ae75-4caf-bbb3-dd6763f96f2a', {
+    type: 'gh2IndicesFromFacet',
+    inputs: [['Facet', 0]],
+    outputs: [['First Index', 0], ['Second Index', 0], ['Third Index', 0], ['Fourth Index', 0]],
+  }],
+  ['00000000-36c5-48d6-8c50-9f204a0da577', {
+    type: 'gh2ConstructMesh',
+    inputs: [['Vertices', 1], ['Facets', 1], ['Normals', 1], ['Colours', 1]],
+    outputs: [['Mesh', 0]],
+  }],
+  ['00000000-9061-4517-ae25-d44891f88351', {
+    type: 'gh2MeshCounts', inputs: [['Mesh', 0]],
+    outputs: [['Vertex Count', 0], ['Facet Count', 0], ['Edge Count', 0]],
+  }],
+  ['00000000-1d6f-45d3-b7d4-ee4e25f83f6e', {
+    type: 'gh2MeshFacet', indexPort: 1, inputs: [['Mesh', 0], ['Facet Index', 0]],
+    outputs: [['Facet', 0], ['Facet Normal', 0]],
+  }],
+])
 export const gh2Types = new Map([...data, ...useful].map(([type, className, guid, name, plugin, library, inputs, outputs]) =>
   [guid, {type, className, guid, name, plugin, library, inputs, outputs}]))

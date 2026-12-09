@@ -1,0 +1,46 @@
+Traça CAD Desktop — fonts i avisos específics de l’instal·lador Windows x64
+El codi propi de Traça i cada component de tercers tenen llicències separades.
+Això no és una declaració de redistribució resolta per al conjunt del paquet.
+
+Toolset NSIS 3.0.4.1, que inclou COPYING (vegeu el fitxer que acompanya aquest avís):
+https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-3.0.4.1
+Suma de l’arxiu oficial:
+9877df902530f96357d13a7a31ae2b9df67f48b11ffc9a1700a7c961574ec5fa
+Font de referència de NSIS:
+https://github.com/NSIS-Dev/nsis/tree/v304
+
+StdUtils.dll, UAC.dll i nsis7z.dll provenen del toolset nsis-resources 3.4.1.
+https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-resources-3.4.1
+Suma de l’arxiu oficial:
+593a9a92ef958321293ac6a2ee61e64bf1bd543142a5bd6b3d310709cc924103
+Les tres DLL coincideixen byte a byte amb les x86-unicode del toolset 2.0.4, que
+inclou els avisos exactes; aquests acompanyen el paquet amb les seves pròpies llicències.
+https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis%402.0.4
+
+Fonts i binaris originals (SHA-256 i URLs fixats al build del toolset):
+https://github.com/electron-userland/electron-builder-binaries/blob/86fee8e23303809781a28d44d784dd9c24ddce25/packages/nsis/assets/nsis-windows.sh
+StdUtils 1.14 — https://github.com/lordmulder/stdutils/tree/1.14
+https://github.com/lordmulder/stdutils/releases/download/1.14/StdUtils.2018-10-27.zip
+3ffe893dc7477fdb1cac551a86ae017509e1f2d0ebdc7185fd0fbaf20870688c
+UAC — https://nsis.sourceforge.io/UAC_plug-in
+https://nsis.sourceforge.io/mediawiki/images/8/8f/UAC.zip
+20e3192af5598568887c16d88de59a52c2ce4a26e42c5fb8bee8105dcbbd1760
+nsis7z 19.00 — https://nsis.sourceforge.io/Nsis7z_plug-in
+https://nsis.sourceforge.io/mediawiki/images/6/69/Nsis7z_19.00.7z
+6f2f3730049926f40442ee0c8b7d3e3dee7ace544d82467ff8059ea3f4201c58
+
+DirectXShaderCompiler (DXC) — NCSA. Compilació de Dawn que acompanya Electron 45.6.2:
+https://github.com/electron/electron/blob/v45.6.2/DEPS
+https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.129/DEPS
+https://dawn.googlesource.com/dawn/+/7b7e6ba30861edf1d646ec74f681661a74c659d1/DEPS
+https://chromium.googlesource.com/external/github.com/microsoft/DirectXShaderCompiler/+/f869e9f3ec345874890bd724d6ecb518a8a522cb
+Llicències de Dawn i Chromium: LICENSES.chromium.html de la mateixa compilació.
+
+La preversió .3 publicada encara incloïa una variant d’elevate.exe del 2007
+i d3dcompiler_47.dll 10.0.28000.2270 amb font/termes no tancats per Traça.
+Els candidats nous no inclouen cap dels dos fitxers: instal·lació per usuari
+i càrrega de D3DCompiler de System32. DXC, que és una peça diferent, es manté.
+Prova en un host Windows Server 2025, WebGL2 D3D11 i desat amb Loft i plànol:
+https://github.com/ismigar/TracaCAD/actions/runs/48401552644
+Inventari detallat:
+https://github.com/ismigar/TracaCAD/blob/main/docs/inventari-distribucio-preview.3.md

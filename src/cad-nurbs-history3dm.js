@@ -7,6 +7,7 @@ import { validSymmetryArgs } from './cad-nurbs-symmetry.js'
 import { remapTransform, validRemapFrame } from './cad-transform-extra.js'
 import { owned } from './model.js'
 import { validIsoHistoryArgs } from './cad-surface-edit.js'
+import { nativeSimpleObjects, planeReflection, validNativeSimpleArgs } from './cad-native-copy-extrusion.js'
 import { validSliceHistoryArgs } from './cad-clipping.js'
 const historyTable = 0x10000026,
   historyRecord = 0x2000807b,
@@ -18,6 +19,7 @@ const classObject = 0x27ffa,
   tableEnd = 0xffffffff
 const className = 'ecd0fd2f-2088-49dc-9641-9cf7a28ffa6b'
 const schemas = {
+  ExtrudeCrv: { tag: guid('678fb7a1-76ae-45c5-abff-c79b053ca759'), version: 20240419 },
   Loft: { tag: guid('1dd68b44-f04a-49a5-9732-545396545ff5'), version: 20260820 },
   Symmetry: { tag: guid('a9cce4e3-9210-4934-b5d4-240184917505'), version: 20210501 },
   RemapCPlane: { tag: guid('ca81db8b-c4d8-4dcd-b190-9f616fd6b417'), version: 20060106 },
@@ -275,7 +277,7 @@ function recordInfo(bytes, entry) {
 function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
   const v = view(bytes), count = v.getUint32(fields.start + 8, true)
   if (count !== 2) return null
-  let refFound = false, matrix
+  let reference, matrix
   let position = fields.start + 12
   for (let i = 0; i < count; i++) {
     const h = at(bytes, position)
@@ -283,18 +285,26 @@ function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
     const type = v.getUint32(h.start + 8, true), key = v.getUint32(h.start + 12, true)
     const start = h.start + 20
     if (v.getUint32(h.start + 16, true) !== 1) return null
-    if (!refFound && type === 9 && key === 1) {
+    if (!reference && type === 9 && key === 1) {
       const ref = at(bytes, start)
       if (ref?.t !== anon || ref.end !== h.end - 4 || ref.end - ref.start < 40 ||
           name(bytes.subarray(ref.start + 8, ref.start + 24)) !== parent) return null
-      refFound = true
+      reference = ref
     } else if (!matrix && type === 7 && key === 2 && h.end - 4 - start === 128) {
       matrix = Array.from({ length: 16 }, (_, j) => v.getFloat64(start + j * 8, true))
     } else return null
     position = h.end
   }
-  if (!refFound || !matrix || position !== fields.end - 4 ||
+  if (!reference || !matrix || position !== fields.end - 4 ||
       matrix.slice(12).some((entry, i) => entry !== (i === 3 ? 1 : 0))) return null
+  // Rhino 8 encodes its unlinked, whole-object Mirror Copy in the
+  // same record envelope as RemapCPlane. Reflections are never remaps
+  // between right-handed CPlanes.
+  if (!managed && planeReflection(matrix) &&
+      equal(objRef(parent,-1),bytes.subarray(reference.p,reference.end))) {
+    return {record:{cmd:'Mirror',output:child,inputs:[parent],args:[matrix],
+      nativeId:id,nativeSimple:true,axes:worldAxes},managed:false}
+  }
   const target = {
     x: [matrix[0], matrix[4], matrix[8]], y: [matrix[1], matrix[5], matrix[9]],
     n: [matrix[2], matrix[6], matrix[10]], origin: [matrix[3], matrix[7], matrix[11]],
@@ -305,6 +315,48 @@ function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
       axes: { x: [1, 0, 0], y: [0, 1, 0], n: [0, 0, 1] }, nativeId: id, nativeRemap: true },
     managed,
   }
+}
+const worldAxes={x:[1,0,0],y:[0,1,0],n:[0,0,1]}
+const nil='00000000-0000-0000-0000-000000000000'
+function readExtrudeRecord(bytes,{child,parent,id,fields}) {
+  // Measured Rhino 8.37: single retained horizontal profile, plus Z,
+  // default straight extrusion (uncapped or capped, with both sides
+  // allowed for a capped profile). Match
+  // every field so additional or changed options stay opaque.
+  const v=view(bytes)
+  if (v.getUint32(fields.start+8,true)!==24) return null
+  let row=fields.start+12, anchor,height
+  for(let i=0;i<24;i++){
+    const f=at(bytes,row)
+    if(f?.t!==anon||f.end>fields.end-4||f.end-f.start<24) return null
+    const type=v.getUint32(f.start+8,true),key=v.getUint32(f.start+12,true),start=f.start+20
+    const length=f.end-4-start
+    if(key===2&&type===5&&length===24) anchor=[0,8,16].map(k=>v.getFloat64(start+k,true))
+    if(key===13&&type===3&&length===8) height=v.getFloat64(start,true)
+    row=f.end
+  }
+  if(row!==fields.end-4||!anchor?.every(n=>Number.isFinite(n)&&Math.abs(n)<1e10)) return null
+  const r={cmd:'ExtrudeCrv',output:child,inputs:[parent],args:[height],nativeId:id,nativeSimple:true,axes:worldAxes}
+  if(!validNativeSimpleArgs(r)) return null
+  const point=(key,a)=>val(5,key,1,doubles(a))
+  const num=(key,a)=>val(3,key,1,doubles([a]))
+  const bool=(key,a)=>val(1,key,1,Uint8Array.of(a))
+  const ref=(key,guid,type)=>val(9,key,1,nested(objRef(guid,type)))
+  const expected=(x,y,cap,both)=>chunk(anon,[...version(),uint(24),
+    point(1,[unset,unset,unset]),point(2,anchor),val(6,3,1,doubles([x,y,1])),
+    bool(5,0),num(6,unset),num(7,unset),bool(8,0),ref(9,nil,0),bool(10,0),
+    ref(11,nil,0),bool(12,both),num(13,height),num(14,Math.PI/36),val(2,15,1,uint(1)),
+    bool(16,cap),bool(17,0),ref(18,nil,0),bool(19,1),bool(20,1),bool(21,1),
+    bool(22,0),bool(23,1),ref(100,parent,4),ref(101,nil,0)])
+  // Serialized signed zeros can appear in the direction.
+  const original=bytes.subarray(fields.p,fields.end)
+  for (const [cap,both] of [[false,false],[true,false],[true,true]]) {
+    if ([0,-0].some(x=>[0,-0].some(y=>equal(expected(x,y,Number(cap),Number(both)),original)))) {
+      if (cap || both) r.args=[height,cap,both]
+      return {record:r,managed:false}
+    }
+  }
+  return null
 }
 function readIsoRecord(bytes, {parent,child,id,fields,managed}) {
   const v = view(bytes)
@@ -381,6 +433,7 @@ function readSliceRecord(bytes, {child,children,parents,id,fields,managed}) {
 }
 
 function readRecord(bytes, info) {
+  if (info.cmd === 'ExtrudeCrv') return readExtrudeRecord(bytes,info)
   if (info.cmd === 'Loft') return readLoftRecord(bytes,info)
   if (info.cmd === 'RemapCPlane') return readRemapRecord(bytes, info)
   if (info.cmd === 'ExtractIsoCurve') return readIsoRecord(bytes, info)
@@ -510,7 +563,7 @@ export function nativeHistoryStatus(model, bytes) {
     // Another editor can remove a parent or child without altering the native
     // table or Traça's document text. Decoding the record alone cannot prove
     // replay still works: require every referenced object to exist and be valid.
-    const complete=known&&[...value.record.inputs,...(value.record.sliceOutputs??[value.record.output])]
+    const complete=known&&(!value.record.nativeSimple || simpleObjects(model,value.record))&&[...value.record.inputs,...(value.record.sliceOutputs??[value.record.output])]
       .every(id=>{
         try { return model.withObject(id,g=>g.isValid) } catch { return false }
       })
@@ -553,21 +606,28 @@ export function nativeNurbsRecords(bytes) {
 export function adoptNativeNurbsHistory(model, bytes) {
   const info = tableInfo(bytes)
   if (!info) return
-  const incoming = nativeNurbsRecords(bytes),
-    stored = storedList(model, sourceKey)
-  const native = r => r?.cmd === 'Symmetry' || r?.cmd === 'ExtractIsoCurve' || r?.nativeRemap || r?.nativeSlice || r?.nativeLoft
+  const decoded=nativeNurbsRecords(bytes),
+    stored=storedList(model,sourceKey)
+  const rejected=new Set(decoded.filter(({record:r})=>r.nativeSimple && !simpleObjects(model,r))
+    .map(({record:r})=>r.nativeId))
+  const incoming=decoded.filter(({record:r})=>!rejected.has(r.nativeId))
+  const native = r => r?.nativeSimple || r?.cmd === 'Symmetry' || r?.cmd === 'ExtractIsoCurve' || r?.nativeRemap || r?.nativeSlice || r?.nativeLoft
   if (!incoming.length && !stored.some(native)) return
   const nativeChildren = new Set(incoming.flatMap(({record:r})=>r.sliceOutputs ?? [r.output]))
   // A second CAD application can transform a parent, or purge its history,
   // while preserving arbitrary application-specific document strings.
-  const local = stored.filter(r=>!native(r) || nativeChildren.has(r.output))
+  const local = stored.filter(r=>r?.nativeSimple ? incoming.some(({record:v})=>
+    v.nativeSimple && v.nativeId===r.nativeId && v.output===r.output) : !native(r) || nativeChildren.has(r.output))
   const adopted = new Set(storedList(model, importedKey))
   let changed = local.length !== stored.length
+  for(const id of rejected) if(adopted.delete(id)) changed=true
   for (const { record: r, frame, managed } of incoming) {
     const i = local.findIndex(entry=>r.sliceOutputs ? entry?.nativeId===r.nativeId : entry?.output===r.output)
     if (i < 0 && adopted.has(r.nativeId)) continue
     try {
-      if (r.cmd === 'Loft') {
+      if (r.nativeSimple) {
+        // Preflighted, including the shape of the existing result.
+      } else if (r.cmd === 'Loft') {
         if (!loftHistoryInputs(model,r.inputs,r.args[0])||!model.withObject(r.output,g=>g.isValid&&
             (g instanceof model.r.Surface||(g instanceof model.r.Brep&&(g.isSurface||r.args[0]==='straight'))))) continue
       } else if (r.cmd === 'RemapCPlane') {
@@ -603,7 +663,7 @@ export function adoptNativeNurbsHistory(model, bytes) {
     }
     const previous = local[i]
     if (previous.cmd !== r.cmd) continue
-    if (r.cmd === 'Loft' || r.cmd === 'RemapCPlane' || r.cmd === 'ExtractIsoCurve' || r.cmd === 'ExtractClippingSlices') {
+    if (r.nativeSimple || r.cmd === 'Loft' || r.cmd === 'RemapCPlane' || r.cmd === 'ExtractIsoCurve' || r.cmd === 'ExtractClippingSlices') {
       if (JSON.stringify(previous) !== JSON.stringify(r)) {
         local[i] = r
         changed = true
@@ -624,8 +684,11 @@ export function adoptNativeNurbsHistory(model, bytes) {
   }
   if (changed) {
     model.documentText(sourceKey, JSON.stringify(local))
-    if (adopted.size) model.documentText(importedKey, JSON.stringify([...adopted]))
+    if (adopted.size || rejected.size) model.documentText(importedKey, JSON.stringify([...adopted]))
   }
+}
+function simpleObjects(model,r) {
+  try { return nativeSimpleObjects(model,r) } catch { return false }
 }
 function sliceObjects(model,r) {
   const r3 = model.r
@@ -659,14 +722,14 @@ export function withNurbsHistory(model, bytes) {
     (Array.isArray(local) ? local : [])
       .filter(
         (r) =>
-          Object.hasOwn(schemas,r?.cmd) &&
+          (r?.nativeSimple ? isGuid(r.nativeId) && validNativeSimpleArgs(r) : r?.cmd!=='ExtrudeCrv' && Object.hasOwn(schemas,r?.cmd)) &&
           Array.isArray(r.inputs) &&
           (r.sliceOutputs ? r.cmd==='ExtractClippingSlices' && r.inputs.length>1 &&
             r.sliceOutputs.length>0 && r.sliceOutputs[0]===r.output && r.sliceOutputs.every(isGuid) && isGuid(r.nativeId)
             : r.cmd==='Loft' ? validNativeLoftArgs(r.args,r.inputs.length) : r.inputs.length === (r.cmd==='ExtractClippingSlices' ? 2 : 1)) &&
           [r.output, ...r.inputs].every(isGuid) &&
           (!r.nativeId || isGuid(r.nativeId)) &&
-          (r.cmd === 'Loft' ? r.nativeLoft && loftHistoryInputs(model,r.inputs,r.args[0])
+          (r.nativeSimple || (r.cmd === 'Loft' ? r.nativeLoft && loftHistoryInputs(model,r.inputs,r.args[0])
             : r.cmd === 'ExtractClippingSlices'
             ? validSliceHistoryArgs(r.args) && r.args[2]===1 && sliceObjects(model,r)
             : r.cmd === 'ExtractIsoCurve'
@@ -675,7 +738,7 @@ export function withNurbsHistory(model, bytes) {
             ? r.args?.length === 1 && validRemapFrame(r.axes) && validRemapFrame(r.args[0])
             : validSymmetryArgs(r.args) &&
               Array.isArray(r.axes?.n) && r.axes.n.length === 3 && r.axes.n.every(Number.isFinite) &&
-              Math.hypot(...V.cross(r.axes.n, r.args[4])) > 1e-8),
+              Math.hypot(...V.cross(r.axes.n, r.args[4])) > 1e-8)),
       )
       .map(r=>[r.sliceOutputs ? r.nativeId : r.output,r]),
   )
@@ -694,6 +757,16 @@ export function withNurbsHistory(model, bytes) {
     }
     const r = active.get(key)
     if (r) {
+      if (stored.record.nativeSimple || r.nativeSimple) {
+        if (!stored.record.nativeSimple || !r.nativeSimple ||
+            stored.record.cmd!==r.cmd || stored.record.nativeId!==r.nativeId ||
+            stored.record.output!==r.output || stored.record.inputs[0]!==r.inputs[0] ||
+            JSON.stringify(stored.record.args)!==JSON.stringify(r.args))
+          throw Error('No es pot canviar el registre natiu original.')
+        kept.push(old)
+        active.delete(key)
+        continue
+      }
       const sameSlice = r.cmd==='ExtractClippingSlices' && stored.record.cmd===r.cmd &&
         r.inputs.length===stored.record.inputs.length && r.inputs.every((id,i)=>id===stored.record.inputs[i]) &&
         (r.sliceOutputs ?? [r.output]).join(',')===(stored.record.sliceOutputs ?? [stored.record.output]).join(',') &&
@@ -706,7 +779,10 @@ export function withNurbsHistory(model, bytes) {
     } else changed = true
   }
   if (!changed && !active.size) return bytes
-  for (const r of active.values()) kept.push(makeRecord(model, r))
+  for (const r of active.values()) {
+    if (r.nativeSimple) throw Error('No s’ha trobat el registre natiu original.')
+    kept.push(makeRecord(model,r))
+  }
   const table = chunk(historyTable, [...kept, short(tableEnd)])
   const n = bytes.length + table.length - (history.end - history.p)
   const tail = bytes.slice(eof.p)

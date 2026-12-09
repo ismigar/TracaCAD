@@ -12,7 +12,7 @@ import {
 } from './gh2-archive.js'
 import { mapperFunctions } from './gh2-functions.js'
 import { readDrawing } from './gh2-views.js'
-import { gh2Types } from './gh2-types.js'
+import { documentedImportTypes, gh2Types } from './gh2-types.js'
 import { readEmbeddedGeometry } from './gh2-geometry.js'
 export { prepareGrasshopper2Geometry } from './gh2-geometry.js'
 import {
@@ -281,14 +281,32 @@ function readGraph(root, fileName, boundaries, depth = 0, mirroredOutputs = new 
           'gh2ExplodeTree',
           'gh2MetaDataFromInputs',
         ].includes(type) ||
-        (type === 'gh2Multiply' && inputs.length >= 2 && outs.length === 1) ||
-        (type === 'gh2ItemFromIndex' && inputs.length === 2 && params.outputNames.every(n=>/^Item(?: [+-]\d+)?$/.test(n)))
+        (type === 'gh2Multiply' && inputs.length >= 2 && outs.length === 1)
       if (
         spec &&
         !dynamic &&
         (inputs.length !== spec.inputs.length || outs.length !== spec.outputs.length)
       )
         disable('La signatura de ports difereix de la versió coneguda.')
+    }
+    const documented = documentedImportTypes.get(guid)
+    if (documented) {
+      // A label alone is never used to recognise a component. Some GH2
+      // versions change port layouts; retain those rather than guessing.
+      const matches = (ports, signature) =>
+        ports.length === signature.length && ports.every((port, i) =>
+          item(child(port, 'Nomen'), 'Name') === signature[i][0] &&
+          item(port, 'Access') === signature[i][1])
+      if (floating || !matches(inputs, documented.inputs) || !matches(outs, documented.outputs)) {
+        disable('La signatura de ports difereix de la versió pública coneguda.')
+      } else {
+        const indexPort = inputs[documented.indexPort]
+        const mode = item(indexPort, 'Indexing')
+        if (mode !== undefined && (![0, 1, 2, 3].includes(mode) || item(indexPort, 'IsIndex') !== true))
+          disable('Mode d’indexació GH2 desconegut.')
+        else
+          type = documented.type
+      }
     }
     const boundary = boundaries?.get(id)
     if (boundary) {

@@ -32,7 +32,7 @@ import {
 import {form18} from './cad-interface18.js'
 import {Worksession,worksessionPanel} from './cad-worksession.js'
 import { getKernel, readModel9, writeModel9, verifyEditable9, hasNamedSectionStyles,
-  detachNamedSectionStyles, attachNamedSectionStyles } from './interop-3dm9.js'
+  detachNamedSectionStyles, attachNamedSectionStyles, verifyNamedStyleEdit, sameNamedStyles } from './interop-3dm9.js'
 import { preserveArchiveFileName, readArchiveFileName } from './cad-3dm-file-name.js'
 import { clipStylesInArchive, preserveClipStyles } from './cad-clip-style-archive.js'
 import {prepareHatchLines} from './hatch-patterns.js'
@@ -789,6 +789,9 @@ async function boot() {
   let source9
   const layoutBridge=globalThis.webkit?.messageHandlers?.geometryKernel
   const portableLayouts=!layoutBridge && globalThis.tracaDesktop?.layout
+  const layoutRequest = layoutBridge?.postMessage.bind(layoutBridge) ?? portableLayouts
+  const portableNamedStyles=!layoutBridge && globalThis.tracaDesktop?.namedStyles
+  const namedStyleRequest=layoutBridge?.postMessage.bind(layoutBridge)??portableNamedStyles
   let portableReadFailure
   const layoutArchiveVersion=bytes=>Number(new TextDecoder().decode(bytes.subarray(24,32)).trim())||8
   const layoutArchive=bytes=>({
@@ -822,13 +825,15 @@ async function boot() {
       notice(report.warnings.map(w=>w.name+' · '+w.message+' '+w.path).join(' '),true)
     else notice('Blocs vinculats actualitzats · '+report.definitions)
   }
-  const nativeLayoutSignatures=layoutBridge?(bytes=>layoutBridge.postMessage({
+  const nativeLayoutSignatures=namedStyleRequest?(bytes=>namedStyleRequest({
     operation:'layout-signatures',geometry:layoutArchive(bytes),
   })):undefined
-  const readNativeLayouts=(bytes,namedSectionStyles=false)=>(layoutBridge?.postMessage.bind(layoutBridge)??portableLayouts)({
-    operation:'layout-read',geometry:layoutArchive(bytes),namedSectionStyles,
-  })
+  const readNativeLayouts=(bytes,namedSectionStyles=false)=>
+    (layoutArchiveVersion(bytes)===90?namedStyleRequest:layoutRequest)({
+      operation:'layout-read',geometry:layoutArchive(bytes),namedSectionStyles,
+    })
   const namedBoundaryReports=new WeakMap()
+  const styleOnlyRevisions=new WeakMap()
   function loadNamedBoundaryReport(source) {
     if (!namedBoundaryReports.has(source)) {
       const report={value:null}
@@ -842,15 +847,41 @@ async function boot() {
   }
   function sectionBoundaries() {
     const source=model.namedSectionStyles
-    return (source && layoutBridge && loadNamedBoundaryReport(source).value) || model.nativeSectionBoundaries
+    return (source && namedStyleRequest && loadNamedBoundaryReport(source).value) || model.nativeSectionBoundaries
   }
   const transferSectionStyles = async (mode, bytes, original, copies) => {
-    if (!layoutBridge) throw Error('Els estils de secció amb nom necessiten l’app de macOS.')
-    return decode(await layoutBridge.postMessage({
+    if (!namedStyleRequest) throw Error('Aquesta edició no pot editar els estils de secció amb nom del 3DM v9.')
+    return decode(await namedStyleRequest({
       operation:'section-styles-'+mode, geometry:layoutArchive(bytes),
       ...(original ? { source:encode(original) } : {}),
       ...(copies?.size ? { copies:[...copies].map(([copy,source])=>source+copy).join('') } : {}),
     }))
+  }
+  async function namedStyles(source=model.namedSectionStyles) {
+    if (!source || !namedStyleRequest) throw Error('Obre un 3DM v9 amb estils de secció amb nom en una edició compatible.')
+    return (await namedStyleRequest({operation:'section-styles-read',geometry:layoutArchive(source)})).styles
+  }
+  async function changeNamedStyle(id,width,color) {
+    const source=model.namedSectionStyles, doc=model.doc, revision=model.revision
+    const styles=await namedStyles(source)
+    const previous=styles.find(row=>row.id===id)
+    if (!previous) throw Error('L’estil ja no és al document.')
+    if (previous.style.width===width && (color===null || previous.style.color===color)) return
+    const bytes=decodeLayoutArchive(await namedStyleRequest({
+      operation:'section-styles-edit',geometry:layoutArchive(source),id,width,color,
+    }),source)
+    await verifyNamedStyleEdit(source,bytes,nativeLayoutSignatures)
+    const expected=styles.map(row=>row.id===id?{...row,style:{...row.style,width,color:color??row.style.color}}:row)
+    const current=await namedStyles(bytes)
+    if (!sameNamedStyles(expected,current))
+      throw Error('L’edició no ha conservat tots els estils de secció.')
+    if (doc!==model.doc || revision!==model.revision || source!==model.namedSectionStyles)
+      throw Error('El document ha canviat mentre s’editava l’estil.')
+    const styleOnly=source9 && (revision===source9.revision || styleOnlyRevisions.get(source)===revision)
+    model.change(()=>{ model.namedSectionStyles=bytes })
+    if(styleOnly) styleOnlyRevisions.set(bytes,model.revision)
+    changed()
+    await loadNamedBoundaryReport(bytes).ready
   }
   async function writeDocument9(bytes, namedStyleSource, copies=new Map(model.sectionStyleCopies)) {
     const edited = await writeModel9(bytes,nativeLayoutSignatures)
@@ -930,16 +961,21 @@ async function boot() {
     if(portableReadFailure===doc)throw Error('No es pot garantir la conservació dels plànols: l’original no s’ha modificat.')
     const bytes=model.bytes()
     const layouts=nativeLayoutPayload(model)
-    if(nativeSectionViewPayload(model)||nativeClipEditsPayload(model,layouts?.assignedClips))
-      throw Error('Els canvis de secció encara no es poden desar en aquesta edició.')
-    if(!layouts)return bytes
-    if(source9)throw Error('Els canvis de plànols en aquesta edició només es desen en un document 3DM v8.')
-    const geometry=layoutArchive(bytes)
-    const result=await portableLayouts({operation:'layout-write',geometry,count:layouts.count,payload:encode(layouts.bytes)})
-    return decodeLayoutArchive(result,bytes)
+    const sections=nativeSectionViewPayload(model)
+    const clips=nativeClipEditsPayload(model,layouts?.assignedClips)
+    if(!layouts&&!sections&&!clips)return bytes
+    if(source9)throw Error('Els canvis de plànols i seccions en aquesta edició només es desen en 3DM v8.')
+    let saved=bytes
+    for(const [operation,packet] of [['layout-write',layouts],['section-views-write',sections],['section-clip-write',clips]]){
+      if(!packet)continue
+      const result=await portableLayouts({operation,geometry:layoutArchive(saved),count:packet.count,payload:encode(packet.bytes)})
+      saved=decodeLayoutArchive(result,saved)
+    }
+    return saved
   }
   async function readLayoutTemplate(bytes) {
-    if (!layoutBridge) throw Error('La importació de plànols necessita l’app de macOS.')
+    if (!layoutRequest) throw Error('La importació de plànols necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && layoutArchiveVersion(bytes)!==80) throw Error('La plantilla ha de ser un 3DM v8.')
     let namedStyleSource
     if (layoutArchiveVersion(bytes)===90) {
       namedStyleSource=hasNamedSectionStyles(bytes)?bytes:null
@@ -976,7 +1012,8 @@ async function boot() {
     changed(selectedIds)
   }
   async function importLayouts(template,chosen) {
-    if (chosen.length>128) throw Error('Selecciona un màxim de 128 plànols.')
+    if (portableLayouts && source9) throw Error('El document de destinació ha de ser un 3DM v8.')
+    if (!chosen.length || chosen.length>128) throw Error('Selecciona entre 1 i 128 plànols.')
     const doc=model.doc, revision=model.revision
     await nativeLayoutsReady
     if (doc!==model.doc||revision!==model.revision) throw Error('El document ha canviat.')
@@ -984,7 +1021,7 @@ async function boot() {
     const before=await readNativeLayouts(destination)
     const keepNamed=model.namedSectionStyles||template.namedStyleSource
     const target=keepNamed?await writeDocument9(destination,model.namedSectionStyles):destination
-    const imported=decodeLayoutArchive(await layoutBridge.postMessage({
+    const imported=decodeLayoutArchive(await layoutRequest({
       operation:'layout-import',geometry:layoutArchive(target),count:chosen.length,
       payload:encode(new TextEncoder().encode(chosen.join(''))),source:encode(template.namedStyleSource||template.bytes),
     }),target)
@@ -1006,7 +1043,8 @@ async function boot() {
     commitLayoutDocument(result,previous,report,appended[0].id,undefined,namedStyleSource)
   }
   async function changeLayoutSpace(page,detail,ids,toPaper,copy) {
-    if (!layoutBridge) throw Error('Canvia d’espai necessita l’app de macOS.')
+    if (!layoutRequest) throw Error('Canvia d’espai necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && source9) throw Error('El document ha de ser un 3DM v8.')
     if (!ids.length||ids.length>1024) throw Error('Selecciona entre 1 i 1.024 objectes.')
     if (toPaper) model.editable(ids)
     const doc=model.doc, revision=model.revision
@@ -1015,7 +1053,7 @@ async function boot() {
     if (activePage) activePage.active=detail
     const newIds=copy?ids.map(()=>crypto.randomUUID()):ids
     const packet=(toPaper?'P':'M')+page+detail+ids.map((id,i)=>id+newIds[i]).join('')
-    const result=decodeLayoutArchive(await layoutBridge.postMessage({
+    const result=decodeLayoutArchive(await layoutRequest({
       operation:'layout-change-space',geometry:layoutArchive(destination),count:ids.length,
       payload:encode(new TextEncoder().encode(packet)),
     }),destination)
@@ -1026,8 +1064,10 @@ async function boot() {
     commitLayoutDocument(result,previous,report,page,toPaper?[]:newIds)
   }
   async function exportLayouts(chosen,version,separate) {
-    if (!layoutBridge) throw Error('L’exportació de plànols necessita l’app de macOS.')
-    if (chosen.length>128) throw Error('Selecciona un màxim de 128 plànols.')
+    if (!layoutRequest) throw Error('L’exportació de plànols necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && (source9 || version!=='8' || separate))
+      throw Error('En aquesta edició s’exporten els plànols en un únic fitxer 3DM v8.')
+    if (!chosen.length || chosen.length>128) throw Error('Selecciona entre 1 i 128 plànols.')
     const namedStyleSource=model.namedSectionStyles
     if (namedStyleSource && version!=='9') throw Error('Tria 3DM v9 per exportar els estils de secció amb nom.')
     const doc=model.doc, baseName=filename.replace(/\.3dm$/i,'')+' - Plànols'
@@ -1037,7 +1077,7 @@ async function boot() {
     let total=0
     for (const batch of separate?chosen.map(page=>[page]):[chosen]) {
       const text=batch.map(page=>page.id).join('')
-      const data=await layoutBridge.postMessage({
+      const data=await layoutRequest({
         operation:'layout-export',geometry,count:batch.length,payload:encode(new TextEncoder().encode(text)),
       })
       if (doc!==model.doc) throw Error('El document ha canviat.')
@@ -1068,7 +1108,7 @@ async function boot() {
     const doc=model.doc
     if(portableLayouts){
       portableReadFailure=null
-      if(layoutArchiveVersion(bytes)!==80)return Promise.resolve()
+      if(layoutArchiveVersion(bytes)!==80 && !portableNamedStyles)return Promise.resolve()
       if(bytes.byteLength>128*1024*1024){portableReadFailure=doc;return Promise.resolve()}
     }else if(!layoutBridge || bytes.byteLength>128*1024*1024)return Promise.resolve()
     return readNativeLayouts(bytes)
@@ -1210,6 +1250,9 @@ async function boot() {
   function documentBytes() {
     if(blockEditor)throw Error('Aplica o cancel·la l’edició del bloc abans de desar el document.')
     if (source9 && model.revision===source9.revision) return source9.bytes
+    const styleSource=model.namedSectionStyles
+    if (styleSource && styleOnlyRevisions.get(styleSource)===model.revision)
+      return assertPreservedNativeHistory(openedNativeHistory,styleSource)
     const bytes=bytesWithNativeViews()
     const namedStyleSource=model.namedSectionStyles
     const copies=new Map(model.sectionStyleCopies)
@@ -1481,12 +1524,14 @@ async function boot() {
       views, workspace, studio, dialog, notice, changed, select, action, post, decode, openBytes, catalog, renderUI, windowLayouts,
       openBlockEditor, showBoxEdit,
       loadLayouts:()=>nativeLayoutsReady,
-      readLayoutTemplate,importLayouts,
+      readLayoutTemplate:layoutRequest?readLayoutTemplate:undefined,importLayouts:layoutRequest?importLayouts:undefined,
       copyNamedSectionObjects:layoutBridge?writeDocument9:undefined,
       pasteNamedSectionObjects:layoutBridge?pasteNamedSectionObjects:undefined,
       purgeArchive:layoutBridge?purgeArchive:undefined,
-      changeLayoutSpace,
-      exportLayouts,layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
+      changeLayoutSpace:layoutRequest?changeLayoutSpace:undefined,
+      namedStyles:namedStyleRequest?namedStyles:undefined,changeNamedStyle:namedStyleRequest?changeNamedStyle:undefined,
+      exportLayouts:layoutRequest?exportLayouts:undefined,portableLayoutExport:!!portableLayouts,
+      layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
       reloadNamedViews:async()=>{namedRead=loadNamedViews(model,archiveKernel,nativeLayoutsReady);await namedRead;namedTabs(true)},
       highlightLayers:ids=>{workspace.pickPanel('layers');layerUI.highlightObjects(ids)},
       linkedBlocks20:async()=>{await linkedReady20;return linkedModels20},

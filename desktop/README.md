@@ -25,3 +25,43 @@ npm --prefix desktop run verify -- /ruta/a/prova-sintetica.3dm /ruta/a/sortida-n
 ```
 
 L’executable empaquetat accepta els mateixos dos fitxers amb `--verify`. Aquest mode crea un perfil temporal, no mostra cap finestra, obre el model real, afegeix una caixa, el desa a una ruta nova i torna a obrir la sortida. No sobreescriu l’entrada. A Linux sense sessió gràfica, cal una pantalla de prova (per exemple Xvfb) amb l’aïllament d’Electron habilitat.
+
+### Plànols i seccions 3DM v8
+
+L’ajudant d’OpenNURBS de Linux x64, Windows x64 i macOS Apple Silicon rep fitxers com a bytes, no rutes.
+«ImportLayout» selecciona pàgines amb detalls d’una plantilla 3DM v8 existent;
+no en copia la geometria de l’espai de model no referenciada. «ExportLayout»
+desa els plànols seleccionats en un sol 3DM v8 reutilitzable que **sí conté
+la geometria del model** i els seus recursos; comprova el contingut abans
+de compartir-lo. Els recursos
+que requeririen obrir fitxers externs es rebutgen en comptes d’intentar
+localitzar-los. «ChangeSpace» permet moure o copiar objectes compatibles pel
+detall escollit; un tipus que no admet la projecció es rebutja. La projecció
+sobre el paper **no és reversible**: es perd la profunditat. Fes servir
+«Copia» per conservar l’original tridimensional.
+
+El desament 3DM v8 també porta a la vista i al pla de tall natius els ajustos
+de secció que crea Traça. Això no equival a gestionar el catàleg d’estils amb
+nom de Rhino 9, que necessita un ajudant v9 verificat. La versió Electron de
+macOS encara no porta aquest ajudant v8. L’app nativa de macOS continua fent
+servir el seu pont propi, que aquesta ampliació no modifica.
+
+### Estils de secció amb nom de 3DM v9
+
+Obre un 3DM v9 que tingui estils de secció amb nom i executa `SectionStyles`.
+Tria un estil, edita el color visible i el factor de gruix de la vora, aplica el
+canvi i desa el 3DM. Si el color és heretat, l’edició del gruix no el canvia
+llevat que marquis «Fixa un color de vora». Els objectes i les capes que en fan ús mantenen el mateix
+vincle, i no es modifica el patró de trama ni el fons. Es conserva el 3DM v9:
+no cal cap fitxer addicional. El flux no crea ni elimina estils, no canvia els
+estils assignats i no permet editar tots els camps de Rhino.
+
+L’ajudant v9 està separat del v8. Quan l’editor no pot comprovar que les dades
+no editades es conserven, atura el flux abans d’escriure res. Un fitxer v9 no
+es podria editar sense la part v9 si conté estils amb nom. Mac i Linux fan
+servir les capçaleres públiques OpenNURBS v9 i el runtime MIT publicat de
+Rhino3dm 9.2.0-beta.1; Windows compila OpenNURBS v9 a partir del codi font
+publicat (sense Rhino ni SDK propietari). Els paquets adjunten els avisos.
+El runtime Linux inclou FreeType 2.6.3, amb el text de la llicència FTL del
+[tag oficial](https://github.com/freetype/freetype/blob/VER-2-6-3/docs/FTL.TXT),
+i els avisos OpenNURBS, zlib i android_uuid.

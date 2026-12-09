@@ -1,62 +1,6 @@
-export const mainBar = 'public-main'
-export const mainOne = 'public-main-1'
-export const mainTwo = 'public-main-2'
-export const macTabs = [
-  {
-    "id": "public-bar-0",
-    "label": "Estàndard",
-    "key": "Estàndard",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-1",
-    "label": "Vistes",
-    "key": "Vistes",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-2",
-    "label": "Selecció",
-    "key": "Selecció",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-3",
-    "label": "Corbes",
-    "key": "Corbes",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-4",
-    "label": "Superfícies",
-    "key": "Superfícies",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-5",
-    "label": "Sòlids",
-    "key": "Sòlids",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-6",
-    "label": "Transforma",
-    "key": "Transforma",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-7",
-    "label": "Malles",
-    "key": "Malles",
-    "side": "public-main"
-  },
-  {
-    "id": "public-bar-8",
-    "label": "Dibuix",
-    "key": "Dibuix",
-    "side": "public-main"
-  }
-]
+import { workspaceTabs, mainBar, mainOne, mainTwo } from './public-workspace.js'
+export { mainBar, mainOne, mainTwo }
+export const macTabs = workspaceTabs.map(([id,key,label])=>({id,key,label,side:mainBar}))
 const art={bars:{},commands:{},columns:1,count:0}
 const helpTopics = 'm-cb08f118-783a-4a24-a496-fe0338d255c6'
 
