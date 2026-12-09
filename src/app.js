@@ -789,6 +789,7 @@ async function boot() {
   let source9
   const layoutBridge=globalThis.webkit?.messageHandlers?.geometryKernel
   const portableLayouts=!layoutBridge && globalThis.tracaDesktop?.layout
+  const layoutRequest = layoutBridge?.postMessage.bind(layoutBridge) ?? portableLayouts
   let portableReadFailure
   const layoutArchiveVersion=bytes=>Number(new TextDecoder().decode(bytes.subarray(24,32)).trim())||8
   const layoutArchive=bytes=>({
@@ -825,7 +826,7 @@ async function boot() {
   const nativeLayoutSignatures=layoutBridge?(bytes=>layoutBridge.postMessage({
     operation:'layout-signatures',geometry:layoutArchive(bytes),
   })):undefined
-  const readNativeLayouts=(bytes,namedSectionStyles=false)=>(layoutBridge?.postMessage.bind(layoutBridge)??portableLayouts)({
+  const readNativeLayouts=(bytes,namedSectionStyles=false)=>layoutRequest({
     operation:'layout-read',geometry:layoutArchive(bytes),namedSectionStyles,
   })
   const namedBoundaryReports=new WeakMap()
@@ -930,16 +931,21 @@ async function boot() {
     if(portableReadFailure===doc)throw Error('No es pot garantir la conservació dels plànols: l’original no s’ha modificat.')
     const bytes=model.bytes()
     const layouts=nativeLayoutPayload(model)
-    if(nativeSectionViewPayload(model)||nativeClipEditsPayload(model,layouts?.assignedClips))
-      throw Error('Els canvis de secció encara no es poden desar en aquesta edició.')
-    if(!layouts)return bytes
-    if(source9)throw Error('Els canvis de plànols en aquesta edició només es desen en un document 3DM v8.')
-    const geometry=layoutArchive(bytes)
-    const result=await portableLayouts({operation:'layout-write',geometry,count:layouts.count,payload:encode(layouts.bytes)})
-    return decodeLayoutArchive(result,bytes)
+    const sections=nativeSectionViewPayload(model)
+    const clips=nativeClipEditsPayload(model,layouts?.assignedClips)
+    if(!layouts&&!sections&&!clips)return bytes
+    if(source9)throw Error('Els canvis de plànols i seccions en aquesta edició només es desen en 3DM v8.')
+    let saved=bytes
+    for(const [operation,packet] of [['layout-write',layouts],['section-views-write',sections],['section-clip-write',clips]]){
+      if(!packet)continue
+      const result=await portableLayouts({operation,geometry:layoutArchive(saved),count:packet.count,payload:encode(packet.bytes)})
+      saved=decodeLayoutArchive(result,saved)
+    }
+    return saved
   }
   async function readLayoutTemplate(bytes) {
-    if (!layoutBridge) throw Error('La importació de plànols necessita l’app de macOS.')
+    if (!layoutRequest) throw Error('La importació de plànols necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && layoutArchiveVersion(bytes)!==80) throw Error('La plantilla ha de ser un 3DM v8.')
     let namedStyleSource
     if (layoutArchiveVersion(bytes)===90) {
       namedStyleSource=hasNamedSectionStyles(bytes)?bytes:null
@@ -976,7 +982,8 @@ async function boot() {
     changed(selectedIds)
   }
   async function importLayouts(template,chosen) {
-    if (chosen.length>128) throw Error('Selecciona un màxim de 128 plànols.')
+    if (portableLayouts && source9) throw Error('El document de destinació ha de ser un 3DM v8.')
+    if (!chosen.length || chosen.length>128) throw Error('Selecciona entre 1 i 128 plànols.')
     const doc=model.doc, revision=model.revision
     await nativeLayoutsReady
     if (doc!==model.doc||revision!==model.revision) throw Error('El document ha canviat.')
@@ -984,7 +991,7 @@ async function boot() {
     const before=await readNativeLayouts(destination)
     const keepNamed=model.namedSectionStyles||template.namedStyleSource
     const target=keepNamed?await writeDocument9(destination,model.namedSectionStyles):destination
-    const imported=decodeLayoutArchive(await layoutBridge.postMessage({
+    const imported=decodeLayoutArchive(await layoutRequest({
       operation:'layout-import',geometry:layoutArchive(target),count:chosen.length,
       payload:encode(new TextEncoder().encode(chosen.join(''))),source:encode(template.namedStyleSource||template.bytes),
     }),target)
@@ -1006,7 +1013,8 @@ async function boot() {
     commitLayoutDocument(result,previous,report,appended[0].id,undefined,namedStyleSource)
   }
   async function changeLayoutSpace(page,detail,ids,toPaper,copy) {
-    if (!layoutBridge) throw Error('Canvia d’espai necessita l’app de macOS.')
+    if (!layoutRequest) throw Error('Canvia d’espai necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && source9) throw Error('El document ha de ser un 3DM v8.')
     if (!ids.length||ids.length>1024) throw Error('Selecciona entre 1 i 1.024 objectes.')
     if (toPaper) model.editable(ids)
     const doc=model.doc, revision=model.revision
@@ -1015,7 +1023,7 @@ async function boot() {
     if (activePage) activePage.active=detail
     const newIds=copy?ids.map(()=>crypto.randomUUID()):ids
     const packet=(toPaper?'P':'M')+page+detail+ids.map((id,i)=>id+newIds[i]).join('')
-    const result=decodeLayoutArchive(await layoutBridge.postMessage({
+    const result=decodeLayoutArchive(await layoutRequest({
       operation:'layout-change-space',geometry:layoutArchive(destination),count:ids.length,
       payload:encode(new TextEncoder().encode(packet)),
     }),destination)
@@ -1481,11 +1489,11 @@ async function boot() {
       views, workspace, studio, dialog, notice, changed, select, action, post, decode, openBytes, catalog, renderUI, windowLayouts,
       openBlockEditor, showBoxEdit,
       loadLayouts:()=>nativeLayoutsReady,
-      readLayoutTemplate,importLayouts,
+      readLayoutTemplate:layoutRequest?readLayoutTemplate:undefined,importLayouts:layoutRequest?importLayouts:undefined,
       copyNamedSectionObjects:layoutBridge?writeDocument9:undefined,
       pasteNamedSectionObjects:layoutBridge?pasteNamedSectionObjects:undefined,
       purgeArchive:layoutBridge?purgeArchive:undefined,
-      changeLayoutSpace,
+      changeLayoutSpace:layoutRequest?changeLayoutSpace:undefined,
       exportLayouts,layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
       reloadNamedViews:async()=>{namedRead=loadNamedViews(model,archiveKernel,nativeLayoutsReady);await namedRead;namedTabs(true)},
       highlightLayers:ids=>{workspace.pickPanel('layers');layerUI.highlightObjects(ids)},

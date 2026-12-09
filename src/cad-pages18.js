@@ -769,7 +769,7 @@ function pageForm(m,ui,existing){
 export function executePages(m,cmd,ids,args,axes0,opts,view,h){
   const ui=h.rui18?.()??{}
   if (cmd==='ChangeSpace') {
-    if (!ui.changeLayoutSpace) throw Error('Canvia d’espai necessita l’app de macOS.')
+    if (!ui.changeLayoutSpace) throw Error('Canvia d’espai necessita l’ajudant natiu de l’app.')
     const doc=m.doc
     Promise.resolve(ui.loadLayouts?.()).then(()=>{
       if(doc===m.doc)openChangeSpace(m,ui,ids)
@@ -777,7 +777,7 @@ export function executePages(m,cmd,ids,args,axes0,opts,view,h){
     return {}
   }
   if (cmd==='ImportLayout') {
-    if (!ui.importLayouts) throw Error('La importació de plànols necessita l’app de macOS.')
+    if (!ui.importLayouts) throw Error('La importació de plànols necessita l’ajudant natiu de l’app.')
     openLayoutImport(m,ui)
     return {}
   }

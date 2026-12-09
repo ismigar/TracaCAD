@@ -38,3 +38,18 @@ test('Layout reads and saves are serialized without rejecting a second legitimat
   const output=await Promise.all([kernel.request(request),kernel.request(request)])
   assert.deepEqual(output,[{pages:[],skipped:0},{pages:[],skipped:0}])
 })
+
+test('advanced layouts accept only v8 templates and exact UUID packets', () => {
+  const page = '15cb40ac-3316-443a-bda0-6a36fa4cc001'
+  const packet = text => Buffer.from(text).toString('base64')
+  const template = {operation:'layout-import',geometry:geometry(),count:1,payload:packet(page),source:geometry().data}
+  const parsed = requestForLayouts(template)
+  assert.equal(parsed.payload.readUInt32LE(), fixture(80).length)
+  assert.equal(parsed.payload.subarray(4,40).toString('ascii'), page)
+  assert.throws(()=>requestForLayouts({...template,source:geometry(90).data}),/plantilla/)
+  assert.throws(()=>requestForLayouts({...template,count:2}),/selecció/)
+  const move = {operation:'layout-change-space',geometry:geometry(),count:1,payload:packet('P'+page.repeat(4))}
+  assert.equal(requestForLayouts(move).payload.length,145)
+  assert.throws(()=>requestForLayouts({...move,payload:packet('X'+page.repeat(4))}),/canvi d’espai/)
+  assert.throws(()=>requestForLayouts({...move,operation:'refresh-embedded-block'}),/no forma part/)
+})

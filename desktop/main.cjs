@@ -362,6 +362,65 @@ async function verify() {
         throw Error('L’edició del títol ha alterat el plànol, el detall o el model original.')
       console.log('PASS Windows OpenNURBS · títol editat · mateix plànol, detall, escales i geometria · original intacte')
     }
+    // Real installed UI, IPC and the packaged native helper, with only synthetic 3DM data.
+    const advance = async expression => {
+      if (!(await evaluate(expression))) throw Error('No s’ha pogut preparar la prova avançada de plànols.')
+    }
+    const awaitUI = expression => evaluate(`(async()=> {
+      for(let i=0;i<200;i++) {
+        if (${expression}) return true
+        await new Promise(resolve=>setTimeout(resolve,25))
+      }
+      return false
+    })()`)
+    await call('command', 'ImportLayout')
+    const templateBase64 = JSON.stringify(bytes.toString('base64'))
+    await advance(`(()=> {
+      const field=document.querySelector('[data-layout-import-source]')
+      if (!field) return false
+      const dt=new DataTransfer()
+      const template=Uint8Array.from(atob(${templateBase64}), c=>c.charCodeAt(0))
+      dt.items.add(new File([template],'template.3dm'))
+      field.files=dt.files; field.dispatchEvent(new Event('change'))
+      return true
+    })()`)
+    if (!(await awaitUI("document.querySelector('[data-layout-import-page]:checked')")))
+      throw Error('El selector de plantilles no ha detectat la pàgina.')
+    await evaluate("document.querySelector('[data-layout-import-source]').form.requestSubmit()")
+    if (!(await awaitUI("!document.querySelector('#dialog[open] [data-layout-import-source]')")))
+      throw Error('La importació de la plantilla no s’ha completat.')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    const idsBeforePoint = JSON.stringify(await evaluate('traca.state().items.map(item=>item.id)'))
+    await call('command', 'Point 20,30,0')
+    const point = await evaluate(`traca.state().items.find(item=>!${idsBeforePoint}.includes(item.id))?.id`)
+    if (!point) throw Error('No s’ha pogut crear el punt de prova.')
+    const pointId = JSON.stringify(point)
+    await call('command', 'ChangeSpace')
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-change-space-objects]')")))
+      throw Error('No s’ha obert el formulari de canvi d’espai.')
+    await advance(`(()=> {
+      const list=document.querySelector('[data-change-space-objects]')
+      list.value=${pointId}
+      if(list.value!==${pointId}) return false
+      list.form.requestSubmit()
+      return true
+    })()`)
+    if (!(await awaitUI(`!traca.state().items.some(item=>item.id===${pointId})`)))
+      throw Error('El punt no s’ha mogut a l’espai de paper.')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    verifySaveTo = checkedPath(path.join(proofDirectory, 'Plànols-avançats.3dm'))
+    const finalSave = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
+    await call('command', 'SaveAs')
+    if (!(await finalSave)) throw Error('No s’han pogut desar els plànols avançats.')
+    saveProof = null
+    await openFile(verifySaveTo)
+    const advanced = await readNative(verifySaveTo)
+    if (advanced.report.skipped || advanced.report.pages.length !== 2 ||
+        advanced.report.pages.some(item=>item.details.length!==1) || (await state()).count!==reopened.count ||
+        !(await readArchive(output)).bytes.equals(bytes))
+      throw Error('La reobertura ha perdut els plànols, els detalls o la geometria original.')
+    console.log('PASS OpenNURBS · plantilla importada al formulari · punt mogut del model al paper · 3DM reobert')
+
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')

@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
+#include <memory>
 #include <io.h>
 #include <system_error>
 #include <vector>
@@ -11,6 +12,19 @@
 extern "C" int read_layout_views(const ONX_Model*);
 extern "C" int sign_layout_views(const ONX_Model*);
 extern "C" int append_layout_views(void*, int);
+extern "C" int import_layout_views(void*, int, int);
+extern "C" int change_layout_space(void*, int);
+extern "C" int write_section_views(ONX_Model*, int);
+extern "C" int write_section_clip_settings(ONX_Model*, int);
+
+extern "C" void* ONX_Model_FromByteArray(int length, const unsigned char* bytes) {
+    auto model = std::make_unique<ONX_Model>();
+    ON_Read3dmBufferArchive input(length, bytes, false, 0, 0);
+    if (!model->Read(input) || input.Archive3dmVersion() != 80 || input.BadCRCCount() != 0)
+        return nullptr;
+    return model.release();
+}
+extern "C" void ONX_Model_Delete(void* model) { delete static_cast<ONX_Model*>(model); }
 
 namespace {
 constexpr int contract_version = 80;
@@ -27,9 +41,14 @@ int main(int argc, char** argv) {
     const bool read = std::strcmp(argv[1], "layout-read") == 0;
     const bool sign = std::strcmp(argv[1], "layout-signatures") == 0;
     const bool write = std::strcmp(argv[1], "layout-write") == 0;
-    if (!read && !sign && !write) return 2;
+    const bool import_pages = std::strcmp(argv[1], "layout-import") == 0;
+    const bool move = std::strcmp(argv[1], "layout-change-space") == 0;
+    const bool sections = std::strcmp(argv[1], "section-views-write") == 0;
+    const bool clips = std::strcmp(argv[1], "section-clip-write") == 0;
+    if (!read && !sign && !write && !import_pages && !move && !sections && !clips) return 2;
+    const int limit = sections || clips ? 8192 : move ? 1024 : write || import_pages ? 128 : 0;
     int count, size;
-    if (!read_integer(argv[4], write ? 1 : 0, write ? 128 : 0, count) ||
+    if (!read_integer(argv[4], limit ? 1 : 0, limit, count) ||
         !read_integer(argv[5], 32, archive_limit, size)) return 2;
     if (_setmode(_fileno(stdin), _O_BINARY) < 0 || _setmode(_fileno(stdout), _O_BINARY) < 0)
         return 3;
@@ -45,7 +64,11 @@ int main(int argc, char** argv) {
         if (std::fgetc(stdin) != EOF || std::ferror(stdin)) return 4;
         return read ? read_layout_views(&model) : sign_layout_views(&model);
     }
-    const int result = append_layout_views(&model, count);
+    const int result = write ? append_layout_views(&model, count)
+        : import_pages ? import_layout_views(&model, count, contract_version)
+        : move ? change_layout_space(&model, count)
+        : sections ? write_section_views(&model, count)
+        : write_section_clip_settings(&model, count);
     if (result < 0 || std::ferror(stdin)) return 5;
     if (result == 0)
         return std::fwrite(bytes.data(), 1, bytes.size(), stdout) == bytes.size() && std::fflush(stdout) == 0 ? 0 : 5;
