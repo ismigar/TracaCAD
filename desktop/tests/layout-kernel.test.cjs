@@ -1,5 +1,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const { mkdtemp, writeFile, rm } = require('node:fs/promises')
+const os = require('node:os')
+const path = require('node:path')
 const { createLayoutKernel, requestForLayouts, resultForLayouts } = require('../layout-kernel.cjs')
 const fixture = version => Buffer.concat([Buffer.from('3D Geometry File Format ' + String(version).padStart(8, ' ')),Buffer.alloc(64)])
 const geometry = (version=80) => ({archive3dm:80,opennurbs:0,data:fixture(version).toString('base64')})
@@ -23,4 +26,15 @@ test('Native layout output is checked before modifying any document', async () =
   assert.throws(()=>resultForLayouts('layout-read',Buffer.from('{"pages":[{}],"skipped":0}')), /no és vàlida/)
   assert.deepEqual(resultForLayouts('layout-read',Buffer.from('{"pages":[{"details":[]}],"skipped":0}')),{pages:[{details:[]}],skipped:0})
   assert.deepEqual(resultForLayouts('layout-signatures',Buffer.from('{"pages":["a"],"details":{}}')),{pages:['a'],details:{}})
+})
+
+test('Layout reads and saves are serialized without rejecting a second legitimate request', {skip: process.platform === 'win32'}, async t => {
+  const temp=await mkdtemp(path.join(os.tmpdir(),'traca-layout-test-'))
+  t.after(()=>rm(temp,{recursive:true,force:true}))
+  const helper=path.join(temp,'helper')
+  await writeFile(helper,"#!/bin/sh\ncat >/dev/null\nprintf '%s' '{\"pages\":[],\"skipped\":0}'\n",{mode:0o700})
+  const kernel=createLayoutKernel(helper)
+  const request = {operation:'layout-read',geometry:geometry()}
+  const output=await Promise.all([kernel.request(request),kernel.request(request)])
+  assert.deepEqual(output,[{pages:[],skipped:0},{pages:[],skipped:0}])
 })

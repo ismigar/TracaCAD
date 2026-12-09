@@ -70,7 +70,7 @@ function run(helper, { operation, archive, count, payload }) {
   })
 }
 function createLayoutKernel(helper) {
-  let available = false, inUse = false
+  let available = false, waiting = 0, pendingBytes = 0, tail = Promise.resolve()
   if (helper) {
     try { accessSync(helper, constants.X_OK); available = true } catch {}
   }
@@ -78,11 +78,16 @@ function createLayoutKernel(helper) {
     available,
     async request(request) {
       if (!available) throw Error('No hi ha ajudant de plànols en aquesta edició.')
-      if (inUse) throw Error('Ja s’està comprovant un plànol.')
       const input = requestForLayouts(request)
-      inUse = true
-      try { return resultForLayouts(input.operation, await run(helper, input)) }
-      finally { inUse = false }
+      const size = input.archive.length + (input.payload?.length || 0)
+      if (waiting >= 4 || pendingBytes + size > 192 * 1024 * 1024)
+        throw Error('Hi ha massa plànols pendents de comprovar.')
+      waiting++
+      pendingBytes += size
+      const result = tail.then(async () => resultForLayouts(input.operation, await run(helper, input)))
+      tail = result.catch(() => {})
+      try { return await result }
+      finally { waiting--; pendingBytes -= size }
     },
   }
 }
