@@ -1,0 +1,65 @@
+name: Prova del DMG públic de Traça CAD
+on:
+  push:
+    branches: [codex/validate-traca-public-dmg]
+permissions: {}
+jobs:
+  public-dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - name: Descarrega, verifica, copia i obre el DMG publicat
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sw_vers
+          for p in /Applications/Rhino*.app /Applications/Blender.app; do
+            test ! -e "$p" || { echo "Unexpected CAD add-on in the test VM"; exit 1; }
+          done
+          work="$RUNNER_TEMP/traca-public-dmg"
+          mkdir -p "$work/mount" "$work/Applications" "$work/source"
+          trap 'hdiutil detach "$work/mount" >/dev/null 2>&1 || true' EXIT
+          url='https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.1'
+          curl --proto '=https' -fsSL --retry 2 -o "$work/Traça CAD.dmg" "$url/Traca-CAD-2.160.3-preview.1-arm64.dmg"
+          curl --proto '=https' -fsSL --retry 2 -o "$work/source.tar.gz" "$url/Traca-CAD-2.160.3-preview.1-source.tar.gz"
+          cd "$work"
+          printf '%s  %s\n' 3cb96763cd5131b68f2c6afe6578ab01b7c35ca2b303d3774deab0db325eb2ba 'Traça CAD.dmg' b162d3d06e30aeed3f3ae8a5ac97b6b17f90531d0102453fa831fca5beb4da52 source.tar.gz | shasum -a 256 -c
+          hdiutil verify 'Traça CAD.dmg'
+          hdiutil attach -readonly -nobrowse -mountpoint "$work/mount" 'Traça CAD.dmg'
+          app="$work/Applications/Traça CAD Prova.app"
+          ditto "$work/mount/Traça CAD Prova.app" "$app"
+          codesign --verify --deep --strict "$app"
+          hdiutil detach "$work/mount"
+          if spctl --assess --type execute --verbose=2 "$app"; then
+            echo "Gatekeeper assessment accepted in this runner."
+          else
+            echo "Gatekeeper assessment rejected the non-notarized preview; this result is reported separately."
+          fi
+          tar -xzf source.tar.gz -C source --strip-components=1
+          cd "$work/source"
+          npm ci --no-audit --no-fund --ignore-scripts
+          node scripts/make-rhino8-loft-proof.mjs "$work/fixture"
+          "$app/Contents/MacOS/TracaCAD" --verify-native "$work/fixture/Traça - Loft editat.3dm" "$work/fixture/Sortida.3dm"
+          export TRACA_FIXTURES="$work/fixture"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          import rhino3dm from 'rhino3dm'
+          import { Model } from './src/model.js'
+          import { nativeNurbsRecords } from './src/cad-nurbs-history3dm.js'
+          const f=process.env.TRACA_FIXTURES
+          const a=readFileSync(f+'/Traça - Loft editat.3dm')
+          const b=readFileSync(f+'/Sortida.3dm')
+          const model=new Model(await rhino3dm())
+          model.load(b)
+          assert.equal(model.objects.count,4)
+          assert.equal(nativeNurbsRecords(b).length,1)
+          assert.deepEqual(nativeNurbsRecords(b),nativeNurbsRecords(a))
+          model.dispose()
+          console.log('PASS reopened the copy, matching 4 objects and the full decoded Loft history.')
+          JS
