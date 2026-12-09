@@ -58,3 +58,26 @@ En una candidata signada es verificarien l’instal·lador i l’executable
 instal·lat, la cadena i el segell de temps, la instal·lació i actualització
 en Windows net, i els avisos observats. La signatura de Mac o Windows és
 una qüestió de distribució, no un canvi de llicència del codi.
+
+## Comprovació estricta d’una futura candidata
+
+Els verificadors no signen ni publiquen res i no necessiten credencials.
+Al Mac net, amb el DMG final ja notaritzat i amb els tiquets adjunts a
+l’app i al DMG, cal passar-ne el SHA-256 i el Team ID del titular:
+
+```sh
+tools/desktop-packaging/verify-mac-distribution.sh Fitxer.dmg SHA256 TEAM_ID
+```
+
+En un Windows net, primer s’instal·la el paquet final que es vol provar.
+El verificador comprova tots dos executables sense executar-los:
+
+```powershell
+./tools/desktop-packaging/verify-windows-distribution.ps1 -Installer Fitxer.exe -InstallerSha256 SHA256 -InstalledExe RutaAlPrograma.exe -PublisherCertSha256 SHA256_DEL_CERTIFICAT
+```
+
+El certificat és el del signant, no el del segell de temps. La seva empremta,
+el Team ID i els hashes dels paquets s’han d’obtenir independentment
+dels fitxers que es comproven. Superar els verificadors no substitueix
+la prova d’una instal·lació i actualització normals ni l’observació de
+Gatekeeper i SmartScreen.
