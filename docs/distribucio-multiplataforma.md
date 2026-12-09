@@ -4,6 +4,10 @@ La candidata d’Electron reutilitza el mateix editor local que Traça web i l�
 AppKit del Mac. **No substitueix ni actualitza l’app de macOS existent.**
 Els paquets no necessiten Node, Python ni Rhino a l’ordinador de l’usuari.
 Això no implica paritat amb les funcions dels ajudants AppKit ni amb Rhino.
+La candidata Linux afegeix [plànols natius 3DM v8](nucli-portable.md).
+Per empaquetar localment a Linux, prepara primer el helper com al pas
+`Compila i prova el nucli de plànols Linux` del workflow i posa’l a
+`dist-native-linux/traca-native`. Necessita el `libcrypto.so.3` del sistema.
 
 | Plataforma inicial | Paquet de prova | Prova automatitzada |
 | --- | --- | --- |

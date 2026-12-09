@@ -52,6 +52,16 @@ jobs:
           npm run audit:release
           npm run build
           npm run verify:occ
+      - name: Compila i prova el nucli de plànols Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          test -f /usr/include/openssl/sha.h
+          tools/native-portability/build-linux-x64.sh "$RUNNER_TEMP/traca-native-build"
+          mkdir -p dist-native-linux/traca-native/lib
+          install -m 755 "$RUNNER_TEMP/traca-native-build/TracaGeometry" dist-native-linux/traca-native/TracaGeometry
+          install -m 644 "$RUNNER_TEMP/traca-native-build/lib/librhino3dm_native.so" dist-native-linux/traca-native/lib/librhino3dm_native.so
+          install -m 644 "$RUNNER_TEMP/traca-native-build/OpenNURBS-LICENSE.txt" dist-native-linux/traca-native/OpenNURBS-LICENSE.txt
       - name: Empaqueta sense publicar
         shell: bash
         run: node tools/desktop-packaging/build.mjs "$RUNNER_TEMP/traca-desktop-packages"

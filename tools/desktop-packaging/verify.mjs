@@ -81,10 +81,10 @@ try {
   const model=new Model(await rhino3dm())
   try{
     model.load(sourceBytes)
-    assert.equal(model.objects.count,4)
+    assert.equal(model.entries().length,4)
     assert.equal(model.units,'mm')
     model.load(outputBytes)
-    assert.equal(model.objects.count,5)
+    assert.equal(model.entries().length,5)
     assert.equal(model.units,'mm')
   }finally{model.dispose()}
   const revision=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'})

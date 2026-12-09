@@ -12,6 +12,11 @@ const assets = new Set([
   'index.html', 'app.js', 'style.css', 'mac-workspace.css', 'rhino-mac-toolbar.css', 'rhino-mac-panel-icons.css',
   'rhino3dm.min.js', 'kernels.js', 'kernel9.js', 'kernel-occ.js', 'kernel-occ-wasm.js', 'oeis-data.js',
 ])
+const { createLayoutKernel } = require('./layout-kernel.cjs')
+const nativePath = process.platform === 'linux' && process.arch === 'x64'
+  ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-linux'), 'traca-native', 'TracaGeometry')
+  : null
+const layoutKernel = createLayoutKernel(nativePath)
 const args = process.argv.slice(process.defaultApp ? 2 : 1)
 const verifying = args[0] === '--verify'
 let proofDirectory
@@ -171,6 +176,7 @@ function installMenu() {
     ] },
     { label: 'Vista', submenu: [
       { label: 'Enquadra el model', click: command('ZoomExtents') },
+      ...(layoutKernel.available ? [{ label: 'Pàgina amb un detall', click: command('LayoutOne') }] : []),
       { role: 'togglefullscreen', label: 'Pantalla completa' },
     ] },
   ]
@@ -241,9 +247,17 @@ async function flushFileQueue() {
   })
 }
 
+function editorFrame(event) {
+  return Boolean(window && event.sender === window.webContents && event.senderFrame === window.webContents.mainFrame &&
+    event.senderFrame?.url === page)
+}
+ipcMain.on('traca:layouts-available', event => { event.returnValue = editorFrame(event) && layoutKernel.available })
+ipcMain.handle('traca:layout', (event, request) => {
+  if (!editorFrame(event)) throw Error('Origen de plànol no autoritzat.')
+  return layoutKernel.request(request)
+})
 ipcMain.on('traca:document-action', (event, action, data) => {
-  if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame ||
-      event.senderFrame?.url !== page) return
+  if (!editorFrame(event)) return
   switch (action) {
     case 'ready':
       ready = true
@@ -270,7 +284,9 @@ async function verify() {
   const input = checkedPath(path.resolve(args[1])), output = checkedPath(path.resolve(args[2]))
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
-  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).length===1")
+  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout')")
+  if (app.isPackaged && process.platform === 'linux' && process.arch === 'x64' && !layoutKernel.available)
+    throw Error('El paquet Linux no conté l’ajudant de plànols.')
   if (!isolation) throw Error('S’ha perdut l’aïllament d’Electron.')
   const original = await openFile(input)
   if (original.result !== 'document') throw Error('La prova requereix un 3DM editable sense conversió a còpia.')
@@ -283,6 +299,7 @@ async function verify() {
   await call('command', 'Box 0,0,0 12,12,0 8')
   const edited = await state()
   if (!edited.dirty || edited.count !== before.count + 1) throw Error('La caixa de prova no s’ha afegit.')
+  if (layoutKernel.available) await call('command', 'LayoutOne')
   const waiting = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
   await call('command', 'Save')
   if (!(await waiting)) throw Error('L’editor no ha desat el document de prova.')
@@ -293,6 +310,17 @@ async function verify() {
   const reopened = await state()
   if (reopened.count !== edited.count || reopened.dirty || reopened.archiveVersion !== before.archiveVersion)
     throw Error('El 3DM reobert no conserva la geometria ni la versió d’arxiu esperades.')
+  if (layoutKernel.available) {
+    // Read the saved file independently of the editor's document text.
+    const { bytes } = await readArchive(output)
+    const document = {archive3dm:80, opennurbs:0, data:bytes.toString('base64')}
+    const report = await layoutKernel.request({operation:'layout-read', geometry:document})
+    const signatures = await layoutKernel.request({operation:'layout-signatures', geometry:document})
+    if (report.skipped !== 0 || report.pages.length !== 1 || report.pages[0].details.length !== 1 ||
+        report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1)
+      throw Error('El 3DM desat no conté el plànol A4 i el detall natius.')
+    console.log('PASS Linux OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+  }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')
   app.exit(0)

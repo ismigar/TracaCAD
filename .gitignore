@@ -20,3 +20,4 @@ dist/
 *.3dm.rhl
 
 /dist-desktop/
+/dist-native-linux/

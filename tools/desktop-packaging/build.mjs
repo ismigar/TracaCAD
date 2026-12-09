@@ -38,6 +38,13 @@ for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'
   if(!existsSync(path))throw new Error('Executa npm run build abans de fer el paquet: '+path)
 }
 const [platform,arch,targets]=variant
+const resources=[{from:web,to:'traca-web',filter:['**/*']}]
+if(key==='linux-x64'){
+  const native=resolve(root,'dist-native-linux/traca-native')
+  for(const name of ['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt'])
+    if(!existsSync(resolve(native,name)))throw new Error('Falta el nucli Linux verificat: '+name)
+  resources.push({from:native,to:'traca-native',filter:['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']})
+}
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
 await build({
   projectDir:desktop,
@@ -52,7 +59,7 @@ await build({
     npmRebuild:false,
     asar:true,
     files:['*.cjs','package.json','!*.test.cjs'],
-    extraResources:[{from:web,to:'traca-web',filter:['**/*']}],
+    extraResources:resources,
     directories:{output},
     artifactName:'Traca-CAD-Desktop-${version}-${os}-${arch}.${ext}',
     mac:{identity:'-',hardenedRuntime:false,notarize:false},
