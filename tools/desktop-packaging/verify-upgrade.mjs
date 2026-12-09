@@ -162,9 +162,17 @@ async function session(exe,phase){
   report['preview'+phase]={opened:b.count,saved:end.count,pref:await ev('localStorage.getItem('+JSON.stringify(profileKey)+')'),sha256:fileSha(document)}
   // Graceful browser shutdown so the profile is flushed before replacing the package.
   await Promise.race([browser.rpc('Browser.close').catch(()=>{}),exited])
-  const result=await Promise.race([exited,new Promise(r=>setTimeout(()=>r(null),10000))])
+  const waitExit=ms=>Promise.race([exited,new Promise(r=>setTimeout(()=>r(null),ms))])
+  let result=await waitExit(process.platform==='darwin'?1500:10000)
+  if(!result&&process.platform==='darwin'){
+    // A windowless Mac app remains running by design. Stop only the exact
+    // process we launched on this ephemeral runner, after the window closed.
+    await poll(async()=>!(await get('/json/list')).some(t=>t.type==='page'),'tancament de la finestra a macOS',8000)
+    child.kill('SIGTERM')
+    result=await waitExit(10000)
+  }
   assert.ok(result,'L’aplicació no ha acabat correctament')
-  assert.equal(result[0],0)
+  assert.ok(result[0]===0||(process.platform==='darwin'&&result[1]==='SIGTERM'))
  }finally{
   page?.ws.close();browser?.ws.close()
   if(child.exitCode===null&&child.signalCode===null)child.kill()
