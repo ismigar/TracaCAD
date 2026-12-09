@@ -6,6 +6,7 @@ import { registerGH2Views } from './gh2-views.js'
 import { owned } from './model.js'
 import { scalarAt } from './gh2-fields.js'
 import { applyAffine } from './gh2-affine.js'
+import { registerOpenMeshComponents } from './graph-gh2-open-mesh.js'
 import { resolveGH2Index } from './gh2-indexing.js'
 import { curveOperators } from './graph-gh2-curves.js'
 import { meshData, meshNormals, pointValue, vectorValue } from './gh2-mesh-data.js'
@@ -13,6 +14,7 @@ import { plane, shape } from './graph-gh2-geometry.js'
 // Components whose GH2 input/output semantics differ from the installed GH1 graph operators.
 export function registerGrasshopper2Components(def) {
   registerGH2Views(def)
+  registerOpenMeshComponents(def)
   def(
     'gh2GraphPaper',
     'Paper mil·limetrat',
