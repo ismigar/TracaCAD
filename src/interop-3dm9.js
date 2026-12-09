@@ -436,6 +436,20 @@ export async function attachNamedSectionStyles(input, original, transfer, copies
   return result
 }
 
+// A named-style edit cannot alter the rest of the model or the native layouts.
+export async function verifyNamedStyleEdit(beforeBytes, afterBytes, nativeSignatures) {
+  const before=scan(beforeBytes,9), after=scan(afterBytes,9)
+  verifyArchive(before,after)
+  const r=await getKernel(), implicit=!before.tables.has('10000020/20008075')
+  const snapshot=(bytes,archive)=>owned(r.File3dm.fromByteArray(bytes),doc=>{
+    if(!doc) invalid()
+    return signature(doc,implicit,r,archive,true)
+  })
+  const a=snapshot(beforeBytes,before), b=snapshot(afterBytes,after)
+  verifyModel(a,b)
+  await verifyLayouts(a,b,beforeBytes,afterBytes,nativeSignatures)
+}
+
 // The legacy editor may normalize or drop records that the v9 reader itself
 // preserves. Only attach the source URL after also checking the editor's output.
 export async function verifyEditable9(sourceBytes, editorBytes,nativeSignatures) {

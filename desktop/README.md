@@ -45,3 +45,19 @@ de secció que crea Traça. Això no equival a gestionar el catàleg d’estils 
 nom de Rhino 9, que necessita un ajudant v9 verificat. La versió Electron de
 macOS encara no porta aquest ajudant v8. L’app nativa de macOS continua fent
 servir el seu pont propi, que aquesta ampliació no modifica.
+
+### Estils de secció amb nom de 3DM v9
+
+Obre un 3DM v9 que tingui estils de secció amb nom i executa `SectionStyles`.
+Tria un estil, edita el color visible i el factor de gruix de la vora, aplica el
+canvi i desa el 3DM. Els objectes i les capes que en fan ús mantenen el mateix
+vincle, i no es modifica el patró de trama ni el fons. Es conserva el 3DM v9:
+no cal cap fitxer addicional. El flux no crea ni elimina estils, no canvia els
+estils assignats i no permet editar tots els camps de Rhino.
+
+L’ajudant v9 està separat del v8. Quan l’editor no pot comprovar que les dades
+no editades es conserven, atura el flux abans d’escriure res. Un fitxer v9 no
+es podria editar sense la part v9 si conté estils amb nom. Mac i Linux fan
+servir les capçaleres públiques OpenNURBS v9 i el runtime MIT publicat de
+Rhino3dm 9.2.0-beta.1; Windows compila OpenNURBS v9 a partir del codi font
+publicat (sense Rhino ni SDK propietari). Els paquets adjunten els avisos.

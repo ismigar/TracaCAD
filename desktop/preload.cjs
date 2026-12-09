@@ -47,4 +47,28 @@ if (ipcRenderer.sendSync('traca:layouts-available') === true) {
     return ipcRenderer.invoke('traca:layout', message)
   }
 }
+if (ipcRenderer.sendSync('traca:named-styles-available') === true) {
+  const operations = new Set(['layout-read','layout-signatures','section-styles-read','section-styles-edit',
+    'section-styles-detach','section-styles-attach'])
+  api.namedStyles = request => {
+    const operation = request?.operation, version = request?.geometry?.archive3dm, data = request?.geometry?.data
+    if (!operations.has(operation) || !(version===90 || version===80 && operation==='layout-signatures') ||
+        typeof data!=='string' || data.length>maxEncoded || request.geometry.opennurbs!==0)
+      return Promise.reject(Error('Petició d’estils de secció 3DM v9 no vàlida.'))
+    const message = { operation, geometry: {archive3dm:version,opennurbs:0,data} }
+    if (operation === 'section-styles-edit') {
+      message.id = string(request.id,36)
+      message.color = string(request.color,7)
+      message.width = request.width
+    }
+    if (operation === 'section-styles-attach') {
+      if (typeof request.source!=='string' || request.source.length > 4*Math.ceil(64*1024*1024/3) ||
+          request.copies!==undefined && (typeof request.copies!=='string' || request.copies.length>72*65536))
+        return Promise.reject(Error('L’origen o les referències dels estils no són vàlids.'))
+      message.source = request.source
+      message.copies = request.copies
+    }
+    return ipcRenderer.invoke('traca:named-styles', message)
+  }
+}
 contextBridge.exposeInMainWorld('tracaDesktop', Object.freeze(api))

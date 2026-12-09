@@ -410,6 +410,7 @@ extern int write_section_clip_settings(void *, int);
 extern int export_layout_views(void *, int);
 extern int import_layout_views(void *, int, int);
 extern int change_layout_space(void *, int);
+extern int named_section_styles(void *, bool);
 extern int transfer_named_section_styles(void *, bool, int);
 extern int paste_named_section_objects(void *, int);
 extern int refresh_embedded_block(void *, int);
@@ -433,22 +434,25 @@ static int edit_or_read_document(char **argv) {
     const bool detach_styles=strcmp(argv[1],"section-styles-detach")==0;
     const bool attach_styles=strcmp(argv[1],"section-styles-attach")==0;
     const bool transfer_styles=detach_styles||attach_styles;
+    const bool list_styles=strcmp(argv[1],"section-styles-read")==0;
+    const bool edit_style=strcmp(argv[1],"section-styles-edit")==0;
     const bool purge=strcmp(argv[1],"purge-unused")==0;
     const bool paste=strcmp(argv[1],"paste-named-section-objects")==0;
     const bool refresh_block=strcmp(argv[1],"refresh-embedded-block")==0;
     const bool rebuild_edges=strcmp(argv[1],"rebuild-brep-edges")==0;
-    const int version=(rebuild_edges || import_pages || transfer_styles || purge || paste || refresh_block) && strcmp(argv[2],"90")==0 ? 90 : 80;
+    const int version=(rebuild_edges || import_pages || transfer_styles || edit_style || purge || paste || refresh_block) && strcmp(argv[2],"90")==0 ? 90 : 80;
     const bool change_space=strcmp(argv[1],"layout-change-space")==0;
-    if (layouts || sections || clip_settings || export_pages || import_pages || change_space || transfer_styles || purge || paste || refresh_block || rebuild_edges) {
+    if (layouts || sections || clip_settings || export_pages || import_pages || change_space || transfer_styles || edit_style || purge || paste || refresh_block || rebuild_edges) {
         long long categories;
         char active[37]={0};
         const bool page_operation=layouts||sections||clip_settings||export_pages||import_pages||change_space||paste||refresh_block;
         const bool valid=rebuild_edges ? read_integer(argv[4],1,4096,&categories) : paste ? version==90 && read_integer(argv[4],1,65536,&categories) :
+            edit_style ? version==90 && read_integer(argv[4],1,1,&categories) :
             transfer_styles ? version==90 && read_integer(argv[4],0,attach_styles?65536:0,&categories) :
             read_integer(argv[4],1,(sections||clip_settings)?8192:change_space?1024:page_operation?128:511,&categories) &&
             (page_operation || (fread(active,1,36,stdin)==36 && fgetc(stdin)==EOF));
         const int result=!valid?-1:rebuild_edges?rebuild_brep_edges(doc,(int)categories):refresh_block?refresh_embedded_block(doc,version):paste?paste_named_section_objects(doc,(int)categories):
-            transfer_styles?transfer_named_section_styles(doc,attach_styles,(int)categories):layouts?append_layout_views(doc,(int)categories):
+            edit_style?named_section_styles(doc,true):transfer_styles?transfer_named_section_styles(doc,attach_styles,(int)categories):layouts?append_layout_views(doc,(int)categories):
             sections?write_section_views(doc,(int)categories):
             clip_settings?write_section_clip_settings(doc,(int)categories):
             export_pages?export_layout_views(doc,(int)categories):import_pages?import_layout_views(doc,(int)categories,version):
@@ -466,7 +470,7 @@ static int edit_or_read_document(char **argv) {
             if (!ok) status=5;
         }
     } else {
-        status=strcmp(argv[1],"layout-signatures")==0?sign_layout_views(doc):read_layout_views(doc);
+        status=list_styles?(named_section_styles(doc,false)==0?0:5):strcmp(argv[1],"layout-signatures")==0?sign_layout_views(doc):read_layout_views(doc);
     }
     ONX_Model_Delete(doc);
     return status;
@@ -477,6 +481,7 @@ int main(int argc, char **argv) {
        strcmp(argv[1],"layout-write")==0 || strcmp(argv[1],"section-views-write")==0 || strcmp(argv[1],"section-clip-write")==0 ||
        strcmp(argv[1],"layout-export")==0 || strcmp(argv[1],"layout-import")==0 ||
        strcmp(argv[1],"section-styles-detach")==0 || strcmp(argv[1],"section-styles-attach")==0 ||
+       strcmp(argv[1],"section-styles-read")==0 || strcmp(argv[1],"section-styles-edit")==0 ||
        strcmp(argv[1],"paste-named-section-objects")==0 || strcmp(argv[1],"refresh-embedded-block")==0 ||
        strcmp(argv[1],"layout-change-space")==0 || strcmp(argv[1],"purge-unused")==0 ||
        strcmp(argv[1],"rebuild-brep-edges")==0))
