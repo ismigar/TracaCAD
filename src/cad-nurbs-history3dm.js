@@ -319,7 +319,7 @@ function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
 const worldAxes={x:[1,0,0],y:[0,1,0],n:[0,0,1]}
 const nil='00000000-0000-0000-0000-000000000000'
 function readExtrudeRecord(bytes,{child,parent,id,fields}) {
-  // Measured Rhino 8.37: single retained horizontal polyline, plus Z,
+  // Measured Rhino 8.37: single retained horizontal profile, plus Z,
   // default straight extrusion (uncapped or capped, with both sides
   // allowed for a capped profile). Match
   // every field so additional or changed options stay opaque.

@@ -2,7 +2,7 @@
 def main(here):
     import Rhino, System, json, os, traceback
     from Rhino.ApplicationSettings import HistorySettings
-    from Rhino.Geometry import Point3d, PolylineCurve, NurbsCurve, Plane
+    from Rhino.Geometry import Point3d, PolylineCurve, NurbsCurve, Plane, Brep, BoundingBox, Circle, ArcCurve
     base=os.path.dirname(os.path.abspath(here))
     
     report={'version':str(Rhino.RhinoApp.Version),'cases':{}}
@@ -15,7 +15,7 @@ def main(here):
         dest=os.path.join(base,case+'-native.3dm')
         assert not os.path.exists(seed) and not os.path.exists(dest)
         f=Rhino.FileIO.File3dm()
-        parent=f.Objects.AddCurve(geom)
+        parent=f.Objects.AddBrep(geom) if isinstance(geom,Brep) else f.Objects.AddCurve(geom)
         assert parent!=System.Guid.Empty and f.Write(seed,8)
         f.Dispose()
         d,existing=Rhino.RhinoDoc.Open(seed)
@@ -33,10 +33,15 @@ def main(here):
         assert d.WriteFile(dest,opts)
         report['cases'][case]={'parent':str(parent),'child':str(o.Id),'type':str(g.GetType().Name),'bounds':[[box.Min.X,box.Min.Y,box.Min.Z],[box.Max.X,box.Max.Y,box.Max.Z]]}
     cases=[
+        ('MirrorBrep',lambda: Brep.CreateFromBox(BoundingBox(Point3d(2,1,0),Point3d(5,4,3))),'_-Mirror _Copy=_Yes 1,0,0 1,8,0'),
+        ('ExtrudeCircle',lambda: ArcCurve(Circle(Point3d(0,0,0),3)),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes _BothSides=_Yes 4'),
+        ('ExtrudeNurbs',lambda: NurbsCurve.Create(True,3,[Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0),Point3d(0,2,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes _BothSides=_Yes 4'),
+        ('ExtrudeNurbsClamped',lambda: NurbsCurve.Create(False,3,[Point3d(0,0,0),Point3d(4,0,0),Point3d(5,3,0),Point3d(2,5,0),Point3d(-1,3,0),Point3d(0,0,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes _BothSides=_No 4'),
+
         ('MirrorPolyline',lambda: PolylineCurve([Point3d(2,1,0),Point3d(5,2,0),Point3d(4,4,0)]),'_-Mirror _Copy=_Yes 1,0,0 1,8,0'),
         ('MirrorCurve',lambda: NurbsCurve.Create(False,3,[Point3d(2,1,0),Point3d(5,2,0),Point3d(5,4,0),Point3d(4,5,0)]),'_-Mirror _Copy=_Yes 1,0,0 1,8,0'),
-        ('ExtrudeSolid',lambda: PolylineCurve([Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0),Point3d(0,3,0),Point3d(0,0,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes 4'),
-        ('ExtrudeOpen',lambda: PolylineCurve([Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_No 4'),
+        ('ExtrudeSolid',lambda: PolylineCurve([Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0),Point3d(0,3,0),Point3d(0,0,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes _BothSides=_No 4'),
+        ('ExtrudeOpen',lambda: PolylineCurve([Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_No _BothSides=_No 4'),
         ('ExtrudeBoth',lambda: PolylineCurve([Point3d(0,0,0),Point3d(4,0,0),Point3d(4,3,0),Point3d(0,3,0),Point3d(0,0,0)]),'_-ExtrudeCrv _DeleteInput=_No _Solid=_Yes _BothSides=_Yes 4'),
     ]
     for case,g,cmd in cases:

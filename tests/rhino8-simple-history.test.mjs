@@ -22,7 +22,8 @@ test('Mirror recognition accepts an offset plane reflection, not an inversion, s
 const input=process.env.TRACA_RHINO8_SIMPLE_INPUT
 const exchange=process.env.TRACA_RHINO8_SIMPLE_EXCHANGE
 const variants=process.env.TRACA_RHINO8_SIMPLE_VARIANTS
-const k= input || variants ? await rhino() : null
+const solids=process.env.TRACA_RHINO8_SIMPLE_SOLIDS
+const k= input || variants || solids ? await rhino() : null
 function near(actual,expected){actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-8))}
 function bbox(model,id){
   return model.withObject(id,(g,_,keep)=>{
@@ -49,6 +50,9 @@ for(const [name,cmd,dir,file,before,caps] of [
   ['ExtrudeOpen','ExtrudeCrv',variants,'ExtrudeOpen-native.3dm',[0,0,0,4,3,4],0],
   ['ExtrudeSolid','ExtrudeCrv',variants,'ExtrudeSolid-native.3dm',[0,0,0,4,3,4],2],
   ['ExtrudeBoth','ExtrudeCrv',variants,'ExtrudeBoth-native.3dm',[0,0,-4,4,3,4],2],
+  ['MirrorBrep','Mirror',solids,'MirrorBrep-native.3dm',[-3,1,0,0,4,3]],
+  ['ExtrudeCircle','ExtrudeCrv',solids,'ExtrudeCircle-native.3dm',[-3,-3,-4,3,3,4],2],
+  ['ExtrudeNurbsClamped','ExtrudeCrv',solids,'ExtrudeNurbsClamped-native.3dm',[-1,0,0,4.5,13/3,4],2],
 ]){
   test(name+' real Rhino v8 sample recalculates through Traça, preserves the exact row and reopens',
        {skip:!dir},t=>{
@@ -59,25 +63,32 @@ for(const [name,cmd,dir,file,before,caps] of [
     assert.equal(link.cmd,cmd)
     model.load(bytes)
     assert.equal(nativeHistoryStatus(model,bytes).recalculable,1)
-    const checkCaps=()=>{if(caps!==undefined) model.withObject(link.output,g=>assert.equal(g.capCount,caps))}
+    const checkShape=()=>model.withObject(link.output,g=>{
+      if(caps!==undefined) assert.equal(g.capCount,caps)
+      if(name==='MirrorBrep') {
+        assert.ok(g instanceof k.Brep && g.isSolid && g.isManifold)
+        const edges=g.edges()
+        try { assert.equal(edges.count,12) } finally { edges.delete() }
+      }
+    })
     near(bbox(model,link.output),before)
-    checkCaps()
+    checkShape()
     const move=()=>model.change(()=>model.modify('Move',link.inputs,[[0,0,0],[0,0,2]],link.axes))
     const shifted=n=>before.map((v,i)=>v+(i%3===2?n:0))
     move()
     near(bbox(model,link.output),shifted(2))
-    checkCaps()
+    checkShape()
     const saved=model.bytes()
     assert.equal(sha(raw(saved)),sha(raw(bytes)))
     model.load(saved)
     near(bbox(model,link.output),shifted(2))
-    checkCaps()
+    checkShape()
     assert.equal(nativeHistoryStatus(model,saved).recalculable,1)
     if(exchange){
       writeFileSync(join(exchange,name+'.3dm'),saved,{flag:'wx'})
       writeFileSync(join(exchange,name+'.json'),JSON.stringify(link),{flag:'wx'})
     }
-    const returned=dir===variants ? process.env.TRACA_RHINO8_SIMPLE_VARIANTS_RETURN : process.env.TRACA_RHINO8_SIMPLE_RETURN
+    const returned=dir===solids ? process.env.TRACA_RHINO8_SIMPLE_SOLIDS_RETURN : dir===variants ? process.env.TRACA_RHINO8_SIMPLE_VARIANTS_RETURN : process.env.TRACA_RHINO8_SIMPLE_RETURN
     if(returned){
       const out=readFileSync(join(returned,name+'-rhino.3dm'))
       const [next]=nativeNurbsRecords(out)
@@ -89,7 +100,7 @@ for(const [name,cmd,dir,file,before,caps] of [
       near(bbox(model,link.output),shifted(4))
       move()
       near(bbox(model,link.output),shifted(6))
-      checkCaps()
+      checkShape()
     }
     // A native command row that points to deleted geometry is opaque even
     // when an external editor preserved stale Traça document strings.
@@ -105,3 +116,17 @@ for(const [name,cmd,dir,file,before,caps] of [
     }finally{tampered.delete()}
   })
 }
+
+test('A true periodic Rhino profile stays preserved, even when its native record fields are recognized',
+  {skip:!solids}, t=>{
+    const model=new Model(k)
+    t.after(()=>model.dispose())
+    const original=readFileSync(join(solids,'ExtrudeNurbs-native.3dm'))
+    model.load(original)
+    assert.equal(nativeNurbsRecords(original)[0].record.cmd,'ExtrudeCrv')
+    const report=nativeHistoryStatus(model,original)
+    assert.equal(report.recalculable,0)
+    assert.equal(report.preservedOnly,1)
+    model.make('Line',[[0,0,10],[4,4,10]])
+    assertPreservedNativeHistory(report,model.bytes())
+  })

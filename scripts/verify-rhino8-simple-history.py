@@ -5,7 +5,8 @@ def main(here):
     from Rhino.Geometry import Transform,Vector3d
     base=os.path.dirname(os.path.abspath(here))
     assert Rhino.RhinoApp.ExeVersion==8 and HistorySettings.UpdateEnabled
-    cases={'Mirror':[0,0,None],'ExtrudeCrv':[0,4,0],
+    cases={'MirrorBrep':[0,3,None],'ExtrudeCircle':[-4,4,2],'ExtrudeNurbsClamped':[0,4,2],
+           'Mirror':[0,0,None],'ExtrudeCrv':[0,4,0],
            'MirrorPolyline':[0,0,None],'MirrorCurve':[0,0,None],'ExtrudeOpen':[0,4,0],
            'ExtrudeSolid':[0,4,2],'ExtrudeBoth':[-4,4,2]}
     report={'version':str(Rhino.RhinoApp.Version),'cases':{}}
@@ -21,6 +22,10 @@ def main(here):
                 o=doc.Objects.FindId(System.Guid(r['output']))
                 g=o.Geometry
                 assert g.IsValid and o.HasHistoryRecord()
+                if cmd=='MirrorBrep':
+                    assert g.IsSolid and str(g.SolidOrientation)=='Outward'
+                    mass=Rhino.Geometry.VolumeMassProperties.Compute(g)
+                    assert abs(mass.Volume-27)<1e-8
                 b=g.GetBoundingBox(True)
                 cap=(int(g.IsCappedAtBottom)+int(g.IsCappedAtTop)) if caps is not None else None
                 return [b.Min.Z,b.Max.Z,cap]
