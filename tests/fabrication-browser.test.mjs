@@ -25,7 +25,7 @@ async function until(fn,label,count=100){
   throw Error(label)
 }
 
-test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft and opens a GH2 mesh through real UI',{
+test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 and keeps one-file Loft and opens a GH2 mesh through real UI',{
   skip:!chrome&&'Defineix TRACA_CHROME després de npm run build',timeout:145000,
 }, async t=>{
   const r=await rhino()
@@ -139,6 +139,71 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const step=(await downloaded('Fabricacio.step')).toString('utf8')
   assert.match(step,/MANIFOLD_SOLID_BREP/)
   assert.match(step,/SI_UNIT\(\.MILLI\.,\.METRE\.\)/)
+  // The actual Save As command opens the selector before generating/downloading a file.
+  const saveBytes=await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    if(!select || select.value!=='8' || select.options[0].disabled) throw Error('Format v8 inicial incorrecte.')
+    document.querySelector('#dialog').close()
+    return traca.state().archiveVersion
+  })()`)
+  assert.equal(saveBytes,8)
+  await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    select.form.requestSubmit()
+  })()`)
+  const v8=await downloaded('Fabricacio.3dm')
+  assert.equal(v8.subarray(24,32).toString().trim(),'80')
+  assert.equal(await open(v8,'Versio.3dm'),'document')
+  await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    select.value='9'
+    select.dispatchEvent(new Event('change'))
+    if(!document.querySelector('#save-as-format-help').textContent.includes('Rhino 8 no el podrà obrir'))
+      throw Error('Falta l’avís de compatibilitat.')
+    select.form.requestSubmit()
+  })()`)
+  const v9=await downloaded('Versio-v9.3dm')
+  assert.equal(v9.subarray(24,32).toString().trim(),'90')
+  const persisted=await until(async()=>{
+    const s=await ui('traca.state()')
+    return s.archiveVersion===9 && !s.dirty && s
+  },'El desament v9 no ha fixat la versió del document')
+  assert.ok(persisted.items.some(item=>item.id===line))
+  assert.ok(persisted.items.some(item=>item.id===box))
+  assert.deepEqual(Buffer.from(await ui('traca.copyDocumentBytes()'),'base64'),v9)
+  const before=await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    if(select.value!=='9'||!select.options[0].disabled) throw Error('El 3DM v9 permet triar v8.')
+    select.value='8'
+    select.form.requestSubmit()
+    if(!document.querySelector('#dialog[open]') ||
+       !document.querySelector('#save-as-format-help').textContent.includes('No s’ha desat'))
+      throw Error('No s’ha rebutjat el pas de v9 a v8.')
+    document.querySelector('#dialog').close()
+    traca.command('Point 3,4,5')
+    return traca.state()
+  })()`)
+  assert.equal(before.archiveVersion,9)
+  assert.ok(before.dirty)
+  // Ordinary Save after another edit still writes 90, not the v8 working model.
+  await ui('traca.command("Save")')
+  const later=await until(async()=>{
+    for(const name of ['Versio-v9 (1).3dm','Versio-v9.3dm']){
+      const candidate=await readFile(path.join(downloads,name)).catch(()=>null)
+      if(candidate&&!candidate.equals(v9)) return candidate
+    }
+  },'Desa no ha escrit els canvis en un 3DM v9')
+  assert.equal(later.subarray(24,32).toString().trim(),'90')
+  await open(later,'Versio-confirmada.3dm')
+  const reopened=await ui('traca.state()')
+  assert.equal(reopened.archiveVersion,9)
+  assert.ok(reopened.items.length>persisted.items.length)
+  assert.ok(reopened.items.some(item=>item.id===line))
+  assert.ok(reopened.items.some(item=>item.id===box))
   const native=loft.model.bytes()
   await open(native,'Historial-unic.3dm')
   await select(loft.inputs[1]);await ui('traca.command("Move 0,0,0 0,0,3")')

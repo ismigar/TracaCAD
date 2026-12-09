@@ -12,7 +12,7 @@ const api = {
     let body
     if (action === 'state') body = { name: string(payload?.name, 180), dirty: payload?.dirty === true }
     if (action === 'save') body = {
-      name: string(payload?.name, 180), saveAs: payload?.saveAs === true,
+      name: string(payload?.name, 180), saveAs: payload?.saveAs === true, promote: payload?.promote === true,
       generation: integer(payload?.generation), revision: integer(payload?.revision),
       bytes: typeof payload?.bytes === 'string' && payload.bytes.length <= maxEncoded ? payload.bytes : null,
     }
