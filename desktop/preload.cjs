@@ -21,19 +21,28 @@ const api = {
   },
 }
 if (ipcRenderer.sendSync('traca:layouts-available') === true) {
-  const operations = new Set(['layout-read','layout-signatures','layout-write'])
+  const limits = new Map([
+    ['layout-write',128],['layout-import',128],['layout-export',128],['layout-change-space',1024],
+    ['section-views-write',8192],['section-clip-write',8192],
+  ])
+  const operations = new Set(['layout-read','layout-signatures',...limits.keys()])
   api.layout = request => {
     const operation = request?.operation, data = request?.geometry?.data
     if (!operations.has(operation) || typeof data !== 'string' || data.length > maxEncoded ||
         request.geometry.archive3dm !== 80 || request.geometry.opennurbs !== 0 || request.namedSectionStyles === true)
       return Promise.reject(Error('Petició de plànol 3DM v8 no vàlida.'))
     const message = { operation, geometry: { archive3dm:80, opennurbs:0, data } }
-    if (operation === 'layout-write') {
-      if (!Number.isInteger(request.count) || request.count < 1 || request.count > 128 ||
+    if (limits.has(operation)) {
+      if (!Number.isInteger(request.count) || request.count < 1 || request.count > limits.get(operation) ||
           typeof request.payload !== 'string' || request.payload.length > 11184812)
         return Promise.reject(Error('Dades de plànol no vàlides.'))
       message.count = request.count
       message.payload = request.payload
+    }
+    if (operation === 'layout-import') {
+      if (typeof request.source !== 'string' || request.source.length > 4*Math.ceil(64*1024*1024/3))
+        return Promise.reject(Error('Plantilla 3DM no vàlida.'))
+      message.source = request.source
     }
     return ipcRenderer.invoke('traca:layout', message)
   }

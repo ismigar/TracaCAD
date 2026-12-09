@@ -13,13 +13,17 @@
 #include <set>
 #include <string>
 #include <string_view>
+#ifndef TRACA_LAYOUT_BYTES_ONLY
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 #include <vector>
 
 extern "C" void* ONX_Model_FromByteArray(int,const unsigned char*);
 extern "C" void ONX_Model_Delete(void*);
+#ifndef TRACA_LAYOUT_BYTES_ONLY
 extern bool remove_unused_linked_cache(ONX_Model&,const ON_wString&);
+#endif
 
 extern "C" bool remap_block_member(void* raw, ON_UUID source, ON_UUID target) {
     if (source==target) return true;
@@ -158,6 +162,7 @@ static std::wstring_view texture_leaf(std::wstring_view path) {
     return slash==path.npos?path:path.substr(slash+1);
 }
 
+#ifndef TRACA_LAYOUT_BYTES_ONLY
 static bool supported_bitmap(std::string extension,const unsigned char* data,size_t length) {
     std::transform(extension.begin(),extension.end(),extension.begin(),[](unsigned char c){return std::tolower(c);});
     const auto starts=[&](std::string_view header){
@@ -212,6 +217,12 @@ static bool load_texture_bitmap(const std::filesystem::path& folder,const std::w
     }
     return false;
 }
+
+#else
+// The portable helper imports byte-backed templates only; never resolve a file path.
+static bool load_texture_bitmap(const std::filesystem::path&,const std::wstring&,
+                                const std::wstring&,ON_Buffer&,size_t&) {return false;}
+#endif
 
 ON_wString Importer::copy_texture_file(const ON_wString& full,const ON_wString& relative) {
     const auto fullPath=texture_path(full), relativePath=texture_path(relative);
@@ -677,6 +688,7 @@ ON_wString Importer::assets_fingerprint() const {
     return fingerprint;
 }
 
+#ifndef TRACA_LAYOUT_BYTES_ONLY
 int Importer::replace_linked_definition(ON_UUID id,const LinkedDocument& linked) {
     const auto ref=destination.ComponentFromId(Type::InstanceDefinition,id);
     const auto* original=ON_InstanceDefinition::Cast(ref.ModelComponent());
@@ -724,6 +736,8 @@ int Importer::replace_linked_definition(ON_UUID id,const LinkedDocument& linked)
         if (!shared.count(old[i])) destination.RemoveModelComponent(Type::ModelGeometry,old[i]);
     return (!hasCachedDefinitions||remove_unused_linked_cache(destination,cacheRoot))?1:-1;
 }
+
+#endif
 
 bool Importer::paste(const IdMap& selection,ON_UUID layer,const ON_3dVector& delta) {
     if (modelScale!=1||!delta.IsValid()) return false;
@@ -905,6 +919,7 @@ extern "C" int import_layout_views(void* document,int count,int outputVersion) {
     return task.import(ids)?1:-1;
 }
 
+#ifndef TRACA_LAYOUT_BYTES_ONLY
 static bool linked_source_archive(LinkedDocument& linked,uint32_t length) {
     if (length<32||length>64*1024*1024) return false;
     std::vector<unsigned char> bytes(length);
@@ -996,3 +1011,5 @@ extern "C" int paste_named_section_objects(void* document,int count) {
     return -1;
 #endif
 }
+
+#endif

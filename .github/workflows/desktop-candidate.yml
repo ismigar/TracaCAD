@@ -1,7 +1,7 @@
 name: Candidata d’escriptori multiplataforma
 on:
   push:
-    branches: [codex/traca-multiplataforma, codex/windows-3dm-layouts]
+    branches: [codex/traca-multiplataforma, codex/windows-3dm-layouts, codex/portable-advanced-layouts]
   workflow_dispatch:
 permissions:
   contents: read
