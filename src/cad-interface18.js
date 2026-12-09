@@ -23,7 +23,7 @@ export const interfaceCommands={
   SystemInfo:spec('Mostra la informació del sistema i del renderitzador'),Commands:spec('Llista les ordres disponibles'),
   CommandHelp:spec('Consulta l’ajuda de les ordres'),Toolbar:spec('Tria una barra d’eines'),PackageManager:spec('Gestiona els connectors instal·lats'),
   GrasshopperPlugInList:spec('Consulta els connectors de Grasshopper instal·lats'),
-  GrasshopperPlayer:spec('Obre i executa un graf de Grasshopper'),ModelOptions:spec('Edita els ajustos de modelatge i l’idioma'),Language:spec('Canvia l’idioma de la interfície (ca, es, en, fr, de, it)'),DocProperties:spec('Propietats i toleràncies del document'),
+  GrasshopperPlayer:spec('Reproductor de grafs · calcula sense obrir l’editor'),ModelOptions:spec('Edita els ajustos de modelatge i l’idioma'),Language:spec('Canvia l’idioma de la interfície (ca, es, en, fr, de, it)'),DocProperties:spec('Propietats i toleràncies del document'),
   UIZoomIn:spec('Amplia l’escala de la interfície'),UIZoomOut:spec('Redueix l’escala de la interfície'),UIZoomReset:spec('Restableix l’escala de la interfície al 100%'),
   KeyboardCursor:spec('Activa o desactiva el cursor 3D de teclat'),KeyboardShortcuts:spec('Mostra les dreceres de teclat i accessibilitat'),
   NotesCommandFile:spec('Desa l’historial d’ordres'),NamedSelectionLayerState:spec('Desa i restaura estats de les capes'),
@@ -192,7 +192,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
   if(cmd==='Commands'||cmd==='CommandHelp'){ui.catalog();return {}}
   if(['UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(cmd)){ui.action?.(cmd);return {}}
   if(cmd==='PackageManager'||cmd==='GrasshopperPlugInList'){ui.studio.manager();return {}}
-  if(cmd==='GrasshopperPlayer'){ui.studio.pick('graph');return {}}
+  if(cmd==='GrasshopperPlayer'){ui.studio.playGraph();return {}}
   if(cmd==='Toolbar'){const bar=document.querySelector('#toolbar-select, #toolbar-browser, #toolbar-picker, [data-action="toolbars"]');if(!bar)throw Error('La barra per seleccionar eines no és visible.');const selector=document.querySelector('[data-tab="Rhino"]');selector?.click();bar.hidden=false;bar.focus();try{bar.showPicker?.()}catch{}return {}}
   if(cmd==='DocProperties'){return form18(ui,'Propietats del document',[['Tolerància absoluta ('+m.units+')','number',m.settings.modelAbsoluteTolerance],['Tolerància angular (graus)','number',m.settings.modelAngleToleranceDegrees],['Tolerància relativa','number',m.settings.modelRelativeTolerance]],
     (dist,angle,rel)=>{if(![dist,angle,rel].every(x=>Number.isFinite(x)&&x>0)||angle>180)throw Error('Revisa les toleràncies.');m.change(()=>{m.settings.modelAbsoluteTolerance=dist;m.settings.modelAngleToleranceDegrees=angle;m.settings.modelRelativeTolerance=rel});refresh()})}
