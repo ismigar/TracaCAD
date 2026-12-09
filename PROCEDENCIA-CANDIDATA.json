@@ -611,7 +611,7 @@
     "tools/desktop-packaging/build.mjs": "1fb957b73511524d1d6448bf38279825ff3c450b6519e4b71440c4596f6470c2",
     "tools/desktop-packaging/package-lock.json": "cba6864fbfc140a7fe1986e4d258bbbcedc200bf77b171f11c02d0025de6826f",
     "tools/desktop-packaging/package.json": "b55c8b939d2de524974f77ffee2c2376c6d2b10b65edec3ed242e1d9b57c0969",
-    "tools/desktop-packaging/verify-fuse-debian.sh": "1b621a847f390a98a35682a9a22e4d048d5a6ce38ae66c7cd6a7697c94e15564",
+    "tools/desktop-packaging/verify-fuse-debian.sh": "5f9c9ca10446a2a7120d3067ebcc5024929d815d02cecc92d48a3676f50cb129",
     "tools/desktop-packaging/verify-fuse-launch.sh": "d2ceecc9d81d6c81da11d85b08f99f12f862fb487e05c58420e636d379cb2da3",
     "tools/desktop-packaging/verify-fuse-normal.mjs": "4cdc21274190444e323f79c878843558e56061031ae5c53c3fc3329a26c7f475",
     "tools/desktop-packaging/verify-source.mjs": "8eb7d0a4ffcfc18f6fdd913af9eb209387e239ee834696eb2c914b72efdfb9e9",
