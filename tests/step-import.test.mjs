@@ -88,6 +88,42 @@ test('Independent OCCT inch STEP with analytic planes imports as actual millimet
   save('synthetic-analytic-inch.step',data)
 })
 
+for(const [name,direction,min,max,centroid] of [
+  ['standard',[0,0,1],[8,5,7],[16,13,17],[12,9,12]],
+  ['tilted',[0,.6,.8],[8,5.8,4.6],[16,18.2,17.4],[12,12,11]],
+])test('Exact '+name+' analytic STEP cylinder retains volume and orientation',async t=>{
+  const radius=4,height=10, center=[12,9,7]
+  const data=await ocStep('MM',(o,keep)=>{
+    const axes=keep(new o.gp_Ax2(keep(new o.gp_Pnt(...center)),keep(new o.gp_Dir(...direction))))
+    return [[primitive(o,keep,'BRepPrimAPI_MakeCylinder',[axes,radius,height]),solidMode]]
+  })
+  assert.match(decoder.decode(data),/CYLINDRICAL_SURFACE/)
+  const result=await importFabricationSTEP(r,data)
+  const doc=model(t)
+  doc.load(result.bytes);doc.subdKernel=await getKernel()
+  const id=doc.entries()[0].id
+  doc.withObject(id,(g,_,keep)=>{
+    assert.ok(g instanceof r.Brep && g.isValid && g.isSolid && g.isManifold)
+    const b=keep(g.getTightBoundingBox())
+    for(let i=0;i<3;i++){near(b.min[i],min[i]);near(b.max[i],max[i])}
+    const faces=keep(g.faces())
+    assert.equal(faces.count,3)
+    let cylinders=0, planes=0
+    for(let i=0;i<faces.count;i++) {
+      const face=keep(faces.get(i))
+      if(face.isCylinder(1e-9))cylinders++
+      if(face.isPlanar(1e-9))planes++
+    }
+    assert.equal(cylinders,1)
+    assert.equal(planes,2)
+  })
+  const measure=massProperties(doc,[id],true)
+  near(measure.mass,Math.PI*radius*radius*height,1e-2)
+  measure.centroid.forEach((v,i)=>near(v,centroid[i],1e-3))
+  save('synthetic-'+name+'-analytic-cylinder.step',data)
+  save('synthetic-'+name+'-analytic-cylinder.3dm',result.bytes)
+})
+
 test('STEP rejects a truncated file, missing units, and a valid but unsupported curved analytic solid atomically',async t=>{
   await assert.rejects(importFabricationSTEP(r,encoder.encode('ISO-10303-21;')),/Part 21/)
   const doc=model(t), box=doc.make('Box',[[0,0,0],[3,4,0],5])
@@ -95,7 +131,7 @@ test('STEP rejects a truncated file, missing units, and a valid but unsupported 
   await assert.rejects(importFabricationSTEP(r,encoder.encode(valid.replace('GLOBAL_UNIT_ASSIGNED_CONTEXT','UNDECLARED_CONTEXT'))),/unitat de longitud/)
   const mixed=await ocStep('MM',(o,keep)=>[
     [primitive(o,keep,'BRepPrimAPI_MakeBox',[3,4,5]),solidMode],
-    [primitive(o,keep,'BRepPrimAPI_MakeCylinder',[2,5]),solidMode],
+    [primitive(o,keep,'BRepPrimAPI_MakeCylinder',[2,5,Math.PI]),solidMode],
   ])
   await assert.rejects(importFabricationSTEP(r,mixed),/no transferible sense aproximar/)
   assert.equal(doc.entries().length,1)
