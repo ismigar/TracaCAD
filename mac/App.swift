@@ -861,7 +861,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         if !sound.play() { call("notify", ["Alerter · El fitxer d’àudio no s’ha pogut reproduir."]) }
     }
     func exportFile(_ body:[String:Any]) {
-        guard !fileBusy, let suffix = body["suffix"] as? String, ["obj","stl","tgraph","gh","ghx","ghz","png","3dm","txt","zip","rui","csv","rhsettings","pat"].contains(suffix),
+        guard !fileBusy, let suffix = body["suffix"] as? String, ["obj","stl","dxf","step","tgraph","gh","ghx","ghz","png","3dm","txt","zip","rui","csv","rhsettings","pat"].contains(suffix),
               let payload = body["bytes"] as? String, let data = Data(base64Encoded:payload) else { return }
         let name = body["name"] as? String ?? "Model."+suffix
         fileBusy = true

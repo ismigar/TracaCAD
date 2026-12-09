@@ -1950,6 +1950,7 @@ async function boot() {
       registry: studio.registry.list(),
     }),
     exportMesh: (f, scope) => encode(studio.downloadMesh(f, scope)),
+    exportFabrication: async (f, scope) => encode(await studio.downloadFabrication(f, scope)),
     command: submit,
     openBase64: (s, n) => safely(() => openBytes(decode(s), n)),
     openIndependentCopy:async(bytes,name)=>{
