@@ -273,7 +273,7 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   const { readyGraph,asFile }=await import('./helpers/graph-player.mjs')
   const { encodeGraphGHX }=await import('../src/ghx-write.js')
   const oldEditor=await ui('traca.graphState().graph')
-  const before=await ui('traca.copyDocumentBytes()')
+  const beforePlayer=await ui('traca.copyDocumentBytes()')
   await ui('traca.command("GrasshopperPlayer")')
   assert.equal(await ui('document.querySelector("#dialogtitle").textContent'),'Reproductor de grafs')
   const load=(bytes,name)=>ui(`(()=>{
@@ -301,12 +301,12 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     document.querySelector('#graph-player form').requestSubmit();
   })()`)
   assert.match(await status(),/1 objectes geomètrics/)
-  assert.equal(await ui('traca.copyDocumentBytes()'),before)
+  assert.equal(await ui('traca.copyDocumentBytes()'),beforePlayer)
   assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
   await ui('document.querySelector("#graph-player section button").click()')
   assert.match(await status(),/afegit 1 objectes/)
   const after=await ui('traca.copyDocumentBytes()')
-  assert.notEqual(after,before)
+  assert.notEqual(after,beforePlayer)
   const verification=r.File3dm.fromByteArray(Buffer.from(after,'base64'))
   assert.ok(verification)
   const table=verification.objects()

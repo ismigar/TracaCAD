@@ -608,7 +608,7 @@
     "src/workbench.js": "b57cc9be1fdbf79933f85adfd0845da6121096d0eaae2d3fcd8bb363f47b2576",
     "src/yak-files.js": "fc607d543495c22652aa560924994b95d776b8bc4a41321c4610e5151e593dbb",
     "tests/accessibility.test.mjs": "214c01862b0799bdf06de2451857dfc4f3b56a689c332fe9dce9a637ab1849fb",
-    "tests/fabrication-browser.test.mjs": "4a0644333044013876c7032de4d098344532a423cecce669d0ef6b5d4ea8f60e",
+    "tests/fabrication-browser.test.mjs": "a0f58c528f77049be66932715097d5ac43020f8c9a945333862900d7719af952",
     "tests/fabrication-import.test.mjs": "33778ef5e98e0c0b5167c7d03591f85d6fbc6d2577b18185ea04af4cadbeffa8",
     "tests/fabrication-workflows.test.mjs": "85a996034bea64d49e8c61a8ac7d98cf189b5b321633e10663c0797bc8a345bf",
     "tests/gdt-provenance.test.mjs": "54cfbb0131e05bd55c7adaab5a4a3ef43548f4ec91d45039577c7f763b939b17",
