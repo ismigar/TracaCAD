@@ -1604,15 +1604,21 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
             if editNamedStyle {
                 guard let id = body["id"] as? String, UUID(uuidString:id) != nil,
                       let width = body["width"] as? Double, width.isFinite,
-                      (0.01...100).contains(width), let color = body["color"] as? String,
-                      color.utf8.count == 7, color.first == "#",
-                      let rgb = UInt32(color.dropFirst(),radix:16), rgb <= 0xffffff else {
+                      (0.01...100).contains(width) else {
                     replyHandler(nil,"L’estil, el color o el gruix no és vàlid."); return
                 }
                 faceBytes = Data(id.utf8)
                 var value = width.bitPattern.littleEndian
                 withUnsafeBytes(of:&value) { faceBytes.append(contentsOf:$0) }
-                faceBytes.append(contentsOf:[UInt8(rgb >> 16),UInt8((rgb >> 8) & 255),UInt8(rgb & 255)])
+                if body["color"] is NSNull {
+                    faceBytes.append(contentsOf:[0,0,0,0])
+                } else {
+                    guard let color = body["color"] as? String, color.utf8.count == 7, color.first == "#",
+                          let rgb = UInt32(color.dropFirst(),radix:16), rgb <= 0xffffff else {
+                        replyHandler(nil,"El color de vora no és vàlid."); return
+                    }
+                    faceBytes.append(contentsOf:[1,UInt8(rgb >> 16),UInt8((rgb >> 8) & 255),UInt8(rgb & 255)])
+                }
             }
         } else if namedSections {
             guard version == 90, bytes.prefix(32) == Data("3D Geometry File Format       90".utf8) else {

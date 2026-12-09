@@ -784,11 +784,18 @@ async function openNamedSectionStyles(model,ui) {
   for (const [label,control] of fields) {
     const row=element('label',label+' ');row.append(control);form.append(row)
   }
+  const inherited=element('label','Fixa un color de vora '), explicit=element('input')
+  explicit.type='checkbox';explicit.dataset.namedStyleExplicitColor=''
+  inherited.append(explicit);form.append(inherited)
+  explicit.onchange=()=>{color.disabled=!explicit.checked}
   const submit=element('button','Aplica al document')
   form.append(element('p','Els canvis de color i gruix s’apliquen a tots els elements que fan servir aquest estil.'),submit)
   picker.onchange=()=>{
     const row=styles.find(style=>style.id===picker.value)
     width.value=row.style.width;color.value=row.style.color??'#000000'
+    inherited.hidden=row.style.color!==null
+    explicit.checked=row.style.color!==null
+    explicit.onchange()
   }
   picker.onchange()
   const dialog=ui.dialog('Estils de secció amb nom',form)
@@ -798,7 +805,7 @@ async function openNamedSectionStyles(model,ui) {
     submit.disabled=true
     try {
       if (source!==model.namedSectionStyles) throw Error('El document o l’estil ha canviat.')
-      await ui.changeNamedStyle(picker.value,width.valueAsNumber,color.value)
+      await ui.changeNamedStyle(picker.value,width.valueAsNumber,explicit.checked?color.value:null)
       if (form.isConnected) dialog.close()
     } catch (e) {ui.notice(e.message,true)}
     finally {submit.disabled=false}

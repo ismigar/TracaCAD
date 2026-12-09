@@ -308,7 +308,7 @@ async function verifyNamedStyles() {
       const width=document.querySelector('#dialog[open] [data-named-style-width]')
       const color=document.querySelector('#dialog[open] [data-named-style-color]')
       if (width && color) {
-        width.value='3.75';color.value='#915213';width.form.requestSubmit()
+        width.value='3.75';if(!color.disabled)color.value='#915213';width.form.requestSubmit()
         return true
       }
       await new Promise(resolve=>setTimeout(resolve,25))
@@ -333,7 +333,7 @@ async function verifyNamedStyles() {
   if (!(await saved)) throw Error('No s’ha desat el 3DM v9 editat.')
   saveProof=null
   const written=(await readArchive(output)).bytes
-  const expected={...styles[0],style:{...styles[0].style,width:3.75,color:'#915213'}}
+  const expected={...styles[0],style:{...styles[0].style,width:3.75,color:styles[0].style.color===null?null:'#915213'}}
   const report=await boundaries(written)
   const before=await boundaries(original.bytes)
   if (JSON.stringify((await list(written)).styles)!==JSON.stringify([expected]) ||

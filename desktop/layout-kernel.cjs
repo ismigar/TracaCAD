@@ -64,12 +64,12 @@ function requestForNamedStyles(request) {
     const { id, width, color } = request
     if (typeof id !== 'string' || !new RegExp('^'+uuid+'$','i').test(id) ||
         !Number.isFinite(width) || width<0.01 || width>100 ||
-        typeof color !== 'string' || !/^#[a-f0-9]{6}$/i.test(color))
+        color !== null && (typeof color !== 'string' || !/^#[a-f0-9]{6}$/i.test(color)))
       throw Error('Tria un estil, color i gruix de vora vàlids.')
     const bytes = Buffer.alloc(8)
     bytes.writeDoubleLE(width)
     count = 1
-    payload = Buffer.concat([Buffer.from(id,'ascii'), bytes, Buffer.from(color.slice(1),'hex')])
+    payload = Buffer.concat([Buffer.from(id,'ascii'), bytes, color===null?Buffer.alloc(4):Buffer.from('01'+color.slice(1),'hex')])
   } else if (operation === 'section-styles-attach') {
     const copies = request.copies ?? ''
     if (typeof copies !== 'string' || copies.length % 72 || copies.length > 72*65536 ||
