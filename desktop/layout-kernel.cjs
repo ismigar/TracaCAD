@@ -4,7 +4,7 @@ const path = require('node:path')
 const { decodeArchive, validateArchive } = require('./document.cjs')
 
 const limits = new Map([
-  ['layout-write', 128], ['layout-import', 128], ['layout-change-space', 1024],
+  ['layout-write', 128], ['layout-import', 128], ['layout-export', 128], ['layout-change-space', 1024],
   ['section-views-write', 8192], ['section-clip-write', 8192],
 ])
 const commands = new Set(['layout-read', 'layout-signatures', ...limits.keys()])
@@ -33,9 +33,11 @@ function requestForLayouts(request) {
   if (operation === 'layout-change-space' &&
       (payload.length !== 73 + 72*count || !new RegExp('^[PM](?:'+uuid+')+$','i').test(payload.toString('latin1'))))
     throw Error('Les dades de canvi d’espai no són vàlides.')
-  if (operation === 'layout-import') {
+  if (operation === 'layout-import' || operation === 'layout-export') {
     if (payload.length !== 36*count || !new RegExp('^(?:'+uuid+')+$','i').test(payload.toString('latin1')))
       throw Error('La selecció de plànols no és vàlida.')
+  }
+  if (operation === 'layout-import') {
     if (typeof request.source !== 'string' || request.source.length > 4*Math.ceil(64*1024*1024/3))
       throw Error('La plantilla ha de ser un 3DM v8 de fins a 64 MiB.')
     const source = decodeArchive(request.source)

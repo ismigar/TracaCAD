@@ -11,7 +11,7 @@ test('Linux layout accepts only fixed operations, actual 3DM v8 and bounded bina
   assert.deepEqual(Object.keys(request),['operation','archive','count','payload'])
   assert.deepEqual(request.archive,fixture(80))
   assert.equal(request.count,0)
-  assert.throws(()=>requestForLayouts({operation:'layout-export',geometry:geometry()}), /no forma part/)
+  assert.throws(()=>requestForLayouts({operation:'layout-purge',geometry:geometry()}), /no forma part/)
   assert.throws(()=>requestForLayouts({operation:'layout-read',geometry:geometry(90)}), /3DM v8/)
   assert.throws(()=>requestForLayouts({operation:'layout-read',geometry:geometry(),namedSectionStyles:true}), /no forma part/)
   assert.throws(()=>requestForLayouts({operation:'layout-write',geometry:geometry(),count:129,payload:'AAAA'}), /no són vàlides/)
@@ -48,6 +48,7 @@ test('advanced layouts accept only v8 templates and exact UUID packets', () => {
   assert.equal(parsed.payload.subarray(4,40).toString('ascii'), page)
   assert.throws(()=>requestForLayouts({...template,source:geometry(90).data}),/plantilla/)
   assert.throws(()=>requestForLayouts({...template,count:2}),/selecció/)
+  assert.equal(requestForLayouts({...template,operation:'layout-export'}).payload.toString('ascii'),page)
   const move = {operation:'layout-change-space',geometry:geometry(),count:1,payload:packet('P'+page.repeat(4))}
   assert.equal(requestForLayouts(move).payload.length,145)
   assert.throws(()=>requestForLayouts({...move,payload:packet('X'+page.repeat(4))}),/canvi d’espai/)

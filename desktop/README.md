@@ -30,7 +30,10 @@ L’executable empaquetat accepta els mateixos dos fitxers amb `--verify`. Aques
 
 L’ajudant d’OpenNURBS de Linux x64 i Windows x64 rep fitxers com a bytes, no rutes.
 «ImportLayout» selecciona pàgines amb detalls d’una plantilla 3DM v8 existent;
-no en copia la geometria de l’espai de model no referenciada. Els recursos
+no en copia la geometria de l’espai de model no referenciada. «ExportLayout»
+desa els plànols seleccionats en un sol 3DM v8 reutilitzable que **sí conté
+la geometria del model** i els seus recursos; comprova el contingut abans
+de compartir-lo. Els recursos
 que requeririen obrir fitxers externs es rebutgen en comptes d’intentar
 localitzar-los. «ChangeSpace» permet moure o copiar objectes compatibles pel
 detall escollit; un tipus que no admet la projecció es rebutja. La projecció

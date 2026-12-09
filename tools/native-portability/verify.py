@@ -58,9 +58,11 @@ with tempfile.TemporaryDirectory(prefix="traca-native-proof-") as directory:
     signatures = json.loads(invoke("layout-signatures", updated))
     assert len(signatures["pages"]) == 1 and re.fullmatch(r"[a-f0-9]{64}", signatures["pages"][0])
     assert signatures == json.loads(invoke("layout-signatures", updated))
+    exported = invoke("layout-export", updated, page_id.encode("ascii"), 1)
+    assert json.loads(invoke("layout-signatures", exported)) == signatures
     # Template import is fail-closed on missing selected pages; no output on rejection.
-    imported = invoke("layout-import", original, struct.pack("<I", len(updated)) +
-                      page_id.encode("ascii") + updated, 1)
+    imported = invoke("layout-import", original, struct.pack("<I", len(exported)) +
+                      page_id.encode("ascii") + exported, 1)
     result.write_bytes(imported)
     subprocess.run([fixture, "verify", result], check=True)
     imported_pages = json.loads(invoke("layout-read", imported))["pages"]

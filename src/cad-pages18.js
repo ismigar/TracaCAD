@@ -729,13 +729,16 @@ function openLayoutExport(m,ui) {
   none.onclick=()=>{for(const {check} of rows) check.checked=false}
   const format=element('select'), formatLabel=element('label','Format ')
   format.dataset.layoutExportVersion=''
-  format.add(new Option('3DM v8','8'));format.add(new Option('3DM v9','9'))
+  format.add(new Option('3DM v8','8'))
+  if (!ui.portableLayoutExport) format.add(new Option('3DM v9','9'))
   format.value=ui.layoutExportVersion?.()??'8';formatLabel.append(format)
   const separate=element('input'), separateLabel=element('label')
   separate.type='checkbox';separate.dataset.layoutExportSeparate=''
   separateLabel.append(separate,document.createTextNode('Un fitxer per plànol'))
   const submit=element('button','Exporta')
-  form.append(search,list,all,none,formatLabel,separateLabel,submit)
+  form.append(search,list,all,none,formatLabel)
+  if (!ui.portableLayoutExport) form.append(separateLabel)
+  form.append(element('p','La còpia conserva la geometria del model, a més dels plànols triats.'),submit)
   const dialog=ui.dialog('Exporta plànols',form), doc=m.doc
   form.onsubmit=async event=>{
     event.preventDefault()
@@ -782,7 +785,7 @@ export function executePages(m,cmd,ids,args,axes0,opts,view,h){
     return {}
   }
   if (cmd==='ExportLayout') {
-    if (!ui.exportLayouts) throw Error('L’exportació de plànols necessita l’app de macOS.')
+    if (!ui.exportLayouts) throw Error('L’exportació de plànols necessita l’ajudant natiu de l’app.')
     const doc=m.doc
     Promise.resolve(ui.loadLayouts?.()).then(()=>{
       if (doc===m.doc) openLayoutExport(m,ui)

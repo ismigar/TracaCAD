@@ -442,6 +442,57 @@ async function verify() {
                        !traca.state().items.some(item=>item.id===${pointId})`)))
       throw Error('No s’ha pogut copiar al model el punt desat a l’espai de paper.')
     console.log('PASS OpenNURBS · plantilla importada · punt mogut al paper, desat i reobert · còpia del paper al model')
+    await evaluate("document.querySelector('#dialog[open]')?.close()")
+    await call('command', 'ExportLayout')
+    const selected = advanced.report.pages[0]
+    const templateOutput = checkedPath(path.join(proofDirectory, 'Plantilla-reutilitzable.3dm'))
+    const download = new Promise((resolve, reject) => {
+      const session = window.webContents.session
+      const expire = setTimeout(()=>{session.removeListener('will-download', saveLayout);reject(Error('No s’ha iniciat l’exportació de la plantilla.'))},15000)
+      function saveLayout(_event,item) {
+        clearTimeout(expire)
+        item.setSavePath(templateOutput)
+        item.once('done', (_done, status)=>status==='completed'?resolve():reject(Error('La plantilla no s’ha pogut descarregar.')))
+      }
+      session.once('will-download',saveLayout)
+    })
+    // Handle a potential timeout while the export form is being located.
+    void download.catch(()=>{})
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-layout-export-page]')")))
+      throw Error('No s’ha obert el formulari d’exportació de la plantilla.')
+    await advance(`(()=> {
+      const checks = [...document.querySelectorAll('#dialog[open] [data-layout-export-page]')]
+      for (const check of checks) check.checked=check.dataset.layoutExportPage===${JSON.stringify(selected.id)}
+      if(checks.filter(check=>check.checked).length!==1) return false
+      checks[0].form.requestSubmit()
+      return true
+    })()`)
+    await download
+    const exported = await readNative(templateOutput)
+    if (exported.report.skipped || exported.report.pages.length!==1 ||
+        JSON.stringify(exported.report.pages[0])!==JSON.stringify(selected) ||
+        exported.signatures.pages[0]!==advanced.signatures.pages[0] ||
+        Object.entries(exported.signatures.details).length!==1 ||
+        Object.entries(exported.signatures.details).some(([id, signature])=>advanced.signatures.details[id]!==signature))
+      throw Error('La plantilla exportada no ha conservat la pàgina, el detall i l’escala.')
+    await openFile(templateOutput)
+    if ((await state()).count!==reopened.count+1)
+      throw Error('La plantilla exportada no ha conservat la geometria de model.')
+    // Re-import into the original synthetic archive, not over the one just exported.
+    const reimported = await layoutKernel.request({
+      operation:'layout-import', geometry:{archive3dm:80, opennurbs:0, data:bytes.toString('base64')},
+      source:exported.bytes.toString('base64'), count:1, payload:Buffer.from(selected.id,'ascii').toString('base64'),
+    })
+    const restored = await layoutKernel.request({
+      operation:'layout-read', geometry:{archive3dm:80, opennurbs:0, data:reimported},
+    })
+    if (restored.skipped || restored.pages.length!==2 ||
+        !restored.pages.some(page=>page.id!==report.pages[0].id&&page.width===selected.width&&page.height===selected.height&&
+          page.details.length===1&&JSON.stringify(page.details[0].rect)===JSON.stringify(selected.details[0].rect)&&
+          page.details[0].pose?.span===selected.details[0].pose?.span))
+      throw Error('La plantilla exportada no es pot reutilitzar sense perdre el detall i l’escala.')
+    console.log('PASS OpenNURBS · plantilla exportada pel formulari · 3DM reobert i reimportat · pàgina, detall i model conservats')
+
 
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,

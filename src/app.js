@@ -1034,8 +1034,10 @@ async function boot() {
     commitLayoutDocument(result,previous,report,page,toPaper?[]:newIds)
   }
   async function exportLayouts(chosen,version,separate) {
-    if (!layoutBridge) throw Error('L’exportació de plànols necessita l’app de macOS.')
-    if (chosen.length>128) throw Error('Selecciona un màxim de 128 plànols.')
+    if (!layoutRequest) throw Error('L’exportació de plànols necessita l’ajudant natiu de l’app.')
+    if (portableLayouts && (source9 || version!=='8' || separate))
+      throw Error('En aquesta edició s’exporten els plànols en un únic fitxer 3DM v8.')
+    if (!chosen.length || chosen.length>128) throw Error('Selecciona entre 1 i 128 plànols.')
     const namedStyleSource=model.namedSectionStyles
     if (namedStyleSource && version!=='9') throw Error('Tria 3DM v9 per exportar els estils de secció amb nom.')
     const doc=model.doc, baseName=filename.replace(/\.3dm$/i,'')+' - Plànols'
@@ -1045,7 +1047,7 @@ async function boot() {
     let total=0
     for (const batch of separate?chosen.map(page=>[page]):[chosen]) {
       const text=batch.map(page=>page.id).join('')
-      const data=await layoutBridge.postMessage({
+      const data=await layoutRequest({
         operation:'layout-export',geometry,count:batch.length,payload:encode(new TextEncoder().encode(text)),
       })
       if (doc!==model.doc) throw Error('El document ha canviat.')
@@ -1494,7 +1496,8 @@ async function boot() {
       pasteNamedSectionObjects:layoutBridge?pasteNamedSectionObjects:undefined,
       purgeArchive:layoutBridge?purgeArchive:undefined,
       changeLayoutSpace:layoutRequest?changeLayoutSpace:undefined,
-      exportLayouts,layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
+      exportLayouts:layoutRequest?exportLayouts:undefined,portableLayoutExport:!!portableLayouts,
+      layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
       reloadNamedViews:async()=>{namedRead=loadNamedViews(model,archiveKernel,nativeLayoutsReady);await namedRead;namedTabs(true)},
       highlightLayers:ids=>{workspace.pickPanel('layers');layerUI.highlightObjects(ids)},
       linkedBlocks20:async()=>{await linkedReady20;return linkedModels20},

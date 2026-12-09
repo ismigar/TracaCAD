@@ -22,7 +22,7 @@ const api = {
 }
 if (ipcRenderer.sendSync('traca:layouts-available') === true) {
   const limits = new Map([
-    ['layout-write',128],['layout-import',128],['layout-change-space',1024],
+    ['layout-write',128],['layout-import',128],['layout-export',128],['layout-change-space',1024],
     ['section-views-write',8192],['section-clip-write',8192],
   ])
   const operations = new Set(['layout-read','layout-signatures',...limits.keys()])
