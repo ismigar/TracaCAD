@@ -573,7 +573,7 @@
     "tests/traca-jewelry.test.mjs": "e873c765fc5edf800d8609d3a449930cae48670650c297ab404bfdd3f1968d69",
     "docs/estat-candidata.md": "4fb0988c3bc25ef07b8f04e337970c40692e70b7fab5b27cad92dbae62f0b578",
     "docs/compatibilitat-gh2-publica.md": "74e6b38e52676344966c7a8006644d06b21e1a8b98062ce925ea79c7040cd297",
-    "docs/compatibilitat-operacions.md": "e04cea5d6a0713f96207175c1e25f87ae560f7861f48176dcc98ce3170b80258",
+    "docs/compatibilitat-operacions.md": "4ea4077dd37d8735b84c8bee2dcea7c67ef0d840d898d0ff2c03601d9508067b",
     "tests/gh2-public-controls.test.mjs": "b7652bc62d287b562759466aa5a8e0254fd5afd2237c7340d8618df8a350d8d5",
     "tests/native-render-harness.swift": "c344b4106d10c2be2740368ea8f5b778795b56c71555ac8773b91152b1f59e37",
     "tests/operation-matrix.test.mjs": "0bf66af073a7c664f0c3d1b559af258cb4fe5096ad1c261891fd682d79a3aacf",
