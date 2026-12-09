@@ -1,0 +1,50 @@
+name: Prova Windows amb D3DCompiler de sistema
+on:
+  push:
+    branches: [codex/windows-system-d3d-proof]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm --prefix desktop ci --ignore-scripts --no-fund --no-audit
+      - run: npm --prefix tools/desktop-packaging ci --ignore-scripts --no-fund --no-audit
+      - name: Compila els plànols natius
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'native'
+          ./tools/native-portability/build-windows-x64.ps1 -Output $output
+          $dest = New-Item -ItemType Directory -Path dist-native-windows/traca-native -Force
+          foreach ($file in @('TracaGeometry.exe', 'OpenNURBS-LICENSE.txt', 'OpenNURBS-zlib-notice.txt')) {
+            Copy-Item -LiteralPath (Join-Path $output $file) -Destination $dest.FullName
+          }
+      - name: Construeix i prova un instal·lador diferent, sense publicar-lo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:TRACA_PROVE_WINDOWS_SYSTEM_D3D = '1'
+          $pkg = Join-Path $env:RUNNER_TEMP 'packages'
+          node tools/desktop-packaging/build.mjs $pkg
+          $env:TRACA_TEST_NSIS = '1'
+          node tools/desktop-packaging/verify.mjs $pkg
+          Get-Item "$env:SystemRoot/System32/d3dcompiler_47.dll" | ForEach-Object { Write-Output $_.VersionInfo.FileVersion }
+          Get-ComputerInfo -Property WindowsProductName,OsVersion
+          $env:TRACA_P = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'direct-probe')).FullName
+          $env:TRACA_WIN_APP = Join-Path $env:TRACA_P 'installed'
+          $file = Get-ChildItem -LiteralPath $pkg -Filter 'Traca-CAD-Desktop-*.exe'
+          if ($file.Count -ne 1) { throw 'Cal un instal·lador únic' }
+          Get-FileHash $file.FullName -Algorithm SHA256
+          $p = Start-Process -FilePath $file.FullName -ArgumentList "/S /D=$env:TRACA_WIN_APP" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'No s’ha instal·lat correctament' }
+          node scripts/make-rhino8-loft-proof.mjs (Join-Path $env:TRACA_P 'fixtures')
+          node tools/desktop-packaging/verify-windows-system-d3d.mjs

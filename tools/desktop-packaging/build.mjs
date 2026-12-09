@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
@@ -65,6 +65,7 @@ if(nativeVariants[key]){
   resources.push({from:native,to:'traca-native',filter:files})
 }
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
+const proofWindows=key==='win32-x64'&&process.env.TRACA_PROVE_WINDOWS_SYSTEM_D3D==='1'
 const previousToolset=process.env.APPIMAGE_TOOLS_PATH
 const appImage=key==='linux-x64'?prepareLinuxAppImageToolset():null
 if(appImage)process.env.APPIMAGE_TOOLS_PATH=appImage.toolset
@@ -88,7 +89,14 @@ try {
       mac:{identity:'-',hardenedRuntime:false,notarize:false},
       dmg:{sign:false},
       win:{signAndEditExecutable:false},
-      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
+      afterPack:proofWindows?({appOutDir})=>{
+        const file=resolve(appOutDir,'d3dcompiler_47.dll')
+        const hash=createHash('sha256').update(readFileSync(file)).digest('hex')
+        if(hash!=='f5c95e919b4ffa1ac71049cd45b9f986d2965e6888395ca2806337985334fa56')
+          throw new Error('Canvi de d3dcompiler; revisa els bytes abans de provar el DLL del sistema.')
+        unlinkSync(file)
+      }:undefined,
+      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false,packElevateHelper:!proofWindows},
       linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
     },
   })
