@@ -16,6 +16,7 @@ La biblioteca Rhino3dm 8.6.0 és la de NuGet, amb font declarada al .nuspec:
 https://www.nuget.org/packages/Rhino3dm/8.6.0
 https://github.com/mcneel/rhino3dm/tree/8124dbaec6022814404d978f10953db541b0669f
 
-L’inventari del repositori identifica les sis biblioteques del toolset copiades
-a usr/lib. Encara cal lligar cada binari de usr/lib a les fonts i els avisos exactes:
+L’inventari de la .3 identifica sis biblioteques històriques copiades a usr/lib.
+Aquesta nova recepta en copia zero; només usa el runtime verificat i les eines
+d’empaquetament del toolset, que no formen part de la instal·lació:
 https://github.com/ismigar/TracaCAD/blob/main/docs/inventari-distribucio-preview.3.md
