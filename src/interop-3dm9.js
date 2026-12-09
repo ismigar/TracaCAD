@@ -159,6 +159,10 @@ const xml = new XMLParser({
 const sortKeys = (_, v) => v && typeof v === 'object' && !Array.isArray(v)
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v
 
+// AppKit dictionaries do not guarantee insertion order; table order and values still matter.
+export const sameNamedStyles = (left,right) =>
+  JSON.stringify(left,sortKeys) === JSON.stringify(right,sortKeys)
+
 function equalRenderData(a, b) {
   // RDK v4 stores UTF-8 XML followed by embedded image data. The writer may reorder
   // XML attributes. Preserve child order, attribute values and the remaining binary bytes.
