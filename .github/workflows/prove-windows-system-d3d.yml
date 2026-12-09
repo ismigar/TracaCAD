@@ -45,6 +45,6 @@ jobs:
           if ($file.Count -ne 1) { throw 'Cal un instal·lador únic' }
           Get-FileHash $file.FullName -Algorithm SHA256
           $p = Start-Process -FilePath $file.FullName -ArgumentList "/S /D=$env:TRACA_WIN_APP" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw 'No s’ha instal·lat correctament' }
+          if ($p.ExitCode -ne 0) { throw 'Install failed' }
           node scripts/make-rhino8-loft-proof.mjs (Join-Path $env:TRACA_P 'fixtures')
           node tools/desktop-packaging/verify-windows-system-d3d.mjs
