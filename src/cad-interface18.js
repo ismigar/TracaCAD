@@ -2,6 +2,9 @@ import {Box3,Vector3} from 'three'
 import {owned} from './model.js'
 import {selectionArchive,pasteArchive} from './cad-clipboard18.js'
 import {importMeshFile} from './mesh-files.js'
+import {insertFabricationDXF,readFabricationDXF} from './cad-dxf-import.js'
+import {importFabricationSTEP} from './cad-step-import.js'
+import {insertFabricationSTEP} from './cad-step-merge.js'
 import {rememberViewport} from './cad-viewport.js'
 import {pages,changePages,executePages} from './cad-pages18.js'
 import {V} from './math.js'
@@ -20,7 +23,7 @@ export const interfaceCommands={
   SystemInfo:spec('Mostra la informació del sistema i del renderitzador'),Commands:spec('Llista les ordres disponibles'),
   CommandHelp:spec('Consulta l’ajuda de les ordres'),Toolbar:spec('Tria una barra d’eines'),PackageManager:spec('Gestiona els connectors instal·lats'),
   GrasshopperPlugInList:spec('Consulta els connectors de Grasshopper instal·lats'),
-  GrasshopperPlayer:spec('Obre i executa un graf de Grasshopper'),ModelOptions:spec('Edita els ajustos de modelatge i l’idioma'),Language:spec('Canvia l’idioma de la interfície (ca, es, en, fr, de, it)'),DocProperties:spec('Propietats i toleràncies del document'),
+  GrasshopperPlayer:spec('Reproductor de grafs · calcula sense obrir l’editor'),ModelOptions:spec('Edita els ajustos de modelatge i l’idioma'),Language:spec('Canvia l’idioma de la interfície (ca, es, en, fr, de, it)'),DocProperties:spec('Propietats i toleràncies del document'),
   UIZoomIn:spec('Amplia l’escala de la interfície'),UIZoomOut:spec('Redueix l’escala de la interfície'),UIZoomReset:spec('Restableix l’escala de la interfície al 100%'),
   KeyboardCursor:spec('Activa o desactiva el cursor 3D de teclat'),KeyboardShortcuts:spec('Mostra les dreceres de teclat i accessibilitat'),
   NotesCommandFile:spec('Desa l’historial d’ordres'),NamedSelectionLayerState:spec('Desa i restaura estats de les capes'),
@@ -80,8 +83,22 @@ export function form18(ui,title,fields,commit){
   form.onsubmit=e=>{e.preventDefault();try{const values=controls.map(([i,t])=>t==='checkbox'?i.checked:t==='number'?Number(i.value):i.value);const result=commit(...values);if(result!==false)d.close()}catch(err){ui.notice(err.message,true)}}
   return {}
 }
-function rawFile(ui,accept,onfile){
-  const input=dom('input');input.type='file';input.accept=accept;input.onchange=async()=>{try{const file=input.files[0];if(file)await onfile(new Uint8Array(await file.arrayBuffer()),file.name)}catch(e){ui.notice(e.message,true)}};input.click()
+function rawFile(ui,accept,onfile,{selector,maxBytesFor}={}){
+  const input=dom('input');input.type='file';input.accept=accept
+  if(selector)input.dataset[selector]=''
+  input.onchange=async()=>{
+    input.remove()
+    try{
+      const file=input.files[0]
+      if(!file)return
+      const max=maxBytesFor?.(file.name)
+      if(max&&file.size>max)throw Error('El fitxer supera la mida màxima admesa.')
+      await onfile(new Uint8Array(await file.arrayBuffer()),file.name)
+    }catch(e){ui.notice(e.message,true)}
+  }
+  input.addEventListener('cancel',()=>input.remove(),{once:true})
+  if(selector)document.body.append(input)
+  input.click()
 }
 function smallFile(m,geometryOnly){
   if(!m.subdKernel)throw Error('Cal carregar el nucli d’exportació 3DM.')
@@ -137,12 +154,36 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
     return {}
   }
   if(cmd==='ModelExport'||cmd==='ExportWithOrigin'){save(selectionArchive(m,ids,args[0]),basename()+'-selecció.3dm','3dm');return {}}
-  if(cmd==='ModelImport'){rawFile(ui,'.3dm,.stl,.obj',(bytes,name)=>{
-    if(!name.toLowerCase().endsWith('.3dm'))return h.changed(m.change(()=>importMeshFile(m,bytes,name)))
-    const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
-    try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
-    h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))})
-    return {}}
+  if(cmd==='ModelImport'){
+    const original=m.doc,revision=m.revision
+    const ensureSame=()=>{if(m.doc!==original||m.revision!==revision)throw Error('El model actiu ha canviat durant la importació. Torna-ho a provar.')}
+    const report=(kind,items)=>{h.changed(items);ui.notice(items.length+' objecte(s) '+kind+' importats al model.')}
+    document.querySelectorAll('input[data-model-import-file]').forEach(n=>n.remove())
+    rawFile(ui,'.3dm,.stl,.obj,.dxf,.step,.stp',async(bytes,name)=>{
+      ensureSame()
+      const lower=name.toLowerCase()
+      if(lower.endsWith('.dxf')){
+        const parsed=readFabricationDXF(bytes)
+        const apply=units=>{ensureSame();report('DXF',insertFabricationDXF(m,parsed,units))}
+        if(parsed.units)apply(parsed.units)
+        else form18(ui,'Unitats del DXF',[['El fitxer no indica unitats. Tria les de la geometria.','', 'Millimeters',[
+          ['Millimeters','Mil·límetres'],['Centimeters','Centímetres'],['Meters','Metres'],['Inches','Polzades'],['Feet','Peus'],
+        ]]],apply)
+        return
+      }
+      if(/\.ste?p$/i.test(lower)){
+        const result=await importFabricationSTEP(m.r,bytes)
+        ensureSame()
+        report('STEP',insertFabricationSTEP(m,result,name))
+        return
+      }
+      if(!lower.endsWith('.3dm'))return h.changed(m.change(()=>importMeshFile(m,bytes,name)))
+      const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
+      try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
+      h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))
+    },{selector:'modelImportFile',maxBytesFor:name=>/\.ste?p$/i.test(name)?16*1024*1024:/\.dxf$/i.test(name)?20*1024*1024:null})
+    return {}
+  }
   if(['SaveACopy','SaveAsTemplate','SaveSmall','GeometryOnly3dm'].includes(cmd)){save(cmd==='SaveSmall'||cmd==='GeometryOnly3dm'?smallFile(m,cmd==='GeometryOnly3dm'):m.bytes(),basename()+(cmd==='SaveAsTemplate'?'-plantilla':'-còpia')+'.3dm','3dm');return {}}
   if(cmd==='NotesCommandFile'){save(new TextEncoder().encode((ui.history?.()||[]).join('\n')),'Historial.txt','txt');return {}}
   if(cmd==='Notes'){return form18(ui,'Notes del document',[['Notes','textarea',m.documentText('tracacad.notes')]],value=>{m.change(()=>m.documentText('tracacad.notes',value));refresh()})}
@@ -151,7 +192,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
   if(cmd==='Commands'||cmd==='CommandHelp'){ui.catalog();return {}}
   if(['UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(cmd)){ui.action?.(cmd);return {}}
   if(cmd==='PackageManager'||cmd==='GrasshopperPlugInList'){ui.studio.manager();return {}}
-  if(cmd==='GrasshopperPlayer'){ui.studio.pick('graph');return {}}
+  if(cmd==='GrasshopperPlayer'){ui.studio.playGraph();return {}}
   if(cmd==='Toolbar'){const bar=document.querySelector('#toolbar-select, #toolbar-browser, #toolbar-picker, [data-action="toolbars"]');if(!bar)throw Error('La barra per seleccionar eines no és visible.');const selector=document.querySelector('[data-tab="Rhino"]');selector?.click();bar.hidden=false;bar.focus();try{bar.showPicker?.()}catch{}return {}}
   if(cmd==='DocProperties'){return form18(ui,'Propietats del document',[['Tolerància absoluta ('+m.units+')','number',m.settings.modelAbsoluteTolerance],['Tolerància angular (graus)','number',m.settings.modelAngleToleranceDegrees],['Tolerància relativa','number',m.settings.modelRelativeTolerance]],
     (dist,angle,rel)=>{if(![dist,angle,rel].every(x=>Number.isFinite(x)&&x>0)||angle>180)throw Error('Revisa les toleràncies.');m.change(()=>{m.settings.modelAbsoluteTolerance=dist;m.settings.modelAngleToleranceDegrees=angle;m.settings.modelRelativeTolerance=rel});refresh()})}

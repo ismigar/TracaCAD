@@ -787,6 +787,7 @@ async function boot() {
     if(report.warnings.length)notice(report.warnings.map(w=>w.name+' · '+w.message+' '+w.path).join(' '),true)
   }
   let source9
+  let pendingSavePromotion
   const layoutBridge=globalThis.webkit?.messageHandlers?.geometryKernel
   const portableLayouts=!layoutBridge && globalThis.tracaDesktop?.layout
   const layoutRequest = layoutBridge?.postMessage.bind(layoutBridge) ?? portableLayouts
@@ -1139,6 +1140,7 @@ async function boot() {
     nativeLayoutsReady=loadNativeLayouts(nativeBytes)
     clearLinked20(promotedToken)
     source9 = undefined
+    pendingSavePromotion = undefined
     namedRead=loadNamedViews(model,archiveKernel,nativeLayoutsReady).catch(e=>notice(e.message,true))
     closeGoldDetail(views);views.stopGoldPick?.();views.meshConstraint=null
     edges17.reset();overlay.modes.clear();overlay.edgeIds=[];overlay.invalidate();views.draft=null;selected.clear();changedIds=[];previousIds=[];selectionHistory.clear();cancelVisibleSelection?.();cancelVisibleSelection=null
@@ -1223,6 +1225,7 @@ async function boot() {
     closeBlockEditor()
     clearLinked20()
     source9 = undefined
+    pendingSavePromotion = undefined
     openedNativeHistory=undefined
     sculpt.close(false)
     book.stop()
@@ -1261,23 +1264,80 @@ async function boot() {
     if(source9 || namedStyleSource) return Promise.resolve(bytes).then(data=>writeDocument9(data,namedStyleSource,copies)).then(verify)
     return bytes instanceof Promise?bytes.then(verify):verify(bytes)
   }
-  async function save(as) {
+  const documentVersion = () => source9 || model.namedSectionStyles ? 9 : 8
+  function saveAsDialog() {
+    const opened=model.doc, generation=desktopDocumentGeneration, current=documentVersion()
+    const form=node('form','formrow'), label=node('label','','Format del model')
+    const select=node('select'), help=node('p'), submit=node('button','primary','Continua…')
+    select.id='save-as-format'
+    help.id='save-as-format-help'
+    help.setAttribute('role','status')
+    select.setAttribute('aria-describedby',help.id)
+    select.add(new Option('3DM v8 (Rhino 8 o posterior)','8'))
+    select.add(new Option('3DM v9 (Rhino 9)','9'))
+    select.options[0].disabled=current===9
+    select.value=String(current)
+    const describe=()=>{
+      help.textContent=current===9
+        ? 'El model actiu és v9. No es pot desar en v8 sense arriscar la pèrdua de dades exclusives de v9.'
+        : select.value==='9'
+          ? 'Desa en un fitxer nou. Els desaments següents mantindran la versió v9; Rhino 8 no el podrà obrir.'
+          : 'El fitxer nou mantindrà el format v8.'
+    }
+    label.append(select)
+    form.append(label,help,submit)
+    const panel=dialog('Desa com a…',form)
+    select.onchange=describe
+    describe()
+    select.focus()
+    form.onsubmit=event=>{
+      event.preventDefault()
+      const version=Number(select.value)
+      if(![8,9].includes(version) || (version===8 && documentVersion()===9)){
+        help.textContent='Tria una versió compatible. No s’ha desat cap fitxer.'
+        return
+      }
+      panel.close()
+      if(opened!==model.doc || generation!==desktopDocumentGeneration || current!==documentVersion()){
+        notice('El model actiu ha canviat. No s’ha desat cap fitxer.',true)
+        return
+      }
+      void save(true,version)
+    }
+  }
+  async function save(as, version=documentVersion()) {
     const revision = model.revision, opened = model.doc, generation = desktopDocumentGeneration
+    const promote = version===9 && documentVersion()===8
+    const protectedHistory=openedNativeHistory
+    const saveName=promote ? filename.replace(/\.3dm$/i,'')+'-v9.3dm' : filename
     let data
     try {
-      data = documentBytes()
-      if (data instanceof Promise) data = await data
+      if (version===8 && documentVersion()===9)
+        throw Error('No es pot desar aquest model v9 com a 3DM v8.')
+      data = await documentBytes()
+      if (promote) data=assertPreservedNativeHistory(protectedHistory,await writeDocument9(data,null,new Map()))
+      if (layoutArchiveVersion(data)!==version*10)
+        throw Error('La versió del fitxer no coincideix amb la triada. No s’ha desat cap fitxer.')
     } catch (e) { notice(e.message,true); return }
-    if (opened !== model.doc) return
-    if (post('save', { bytes: encode(data), name: filename, saveAs: as, revision, generation })) return
+    if (opened!==model.doc || generation!==desktopDocumentGeneration || (promote && revision!==model.revision)) {
+      notice('El model ha canviat durant la preparació. No s’ha desat cap fitxer.',true)
+      return
+    }
+    if (promote) pendingSavePromotion={data,revision,generation}
+    if (post('save', { bytes: encode(data), name: saveName, saveAs: as, revision, generation, promote })) return
     const a = node('a')
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
-    a.download = filename
+    a.download = saveName
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-    saved(filename, revision)
+    saved(saveName, revision, promote)
   }
-  function saved(name, revision) {
+  function saved(name, revision, promote=false) {
+    if (promote && pendingSavePromotion?.revision===revision &&
+        pendingSavePromotion.generation===desktopDocumentGeneration) {
+      source9={bytes:pendingSavePromotion.data,revision}
+      pendingSavePromotion=undefined
+    }
     filename = nameOf(name)
     model.savedRevision = revision
     workspace?.setSaved(Date.now())
@@ -1506,10 +1566,8 @@ async function boot() {
         )
           $('#filepick').click()
         return
-      case 'Save':
-      case 'SaveAs':
-        save(cmd === 'SaveAs')
-        return
+      case 'Save': return void save(false)
+      case 'SaveAs': return saveAsDialog()
       case 'Help':
         catalog()
         return
@@ -2042,7 +2100,7 @@ async function boot() {
     copyDocumentBytes: async () => encode(await documentBytes()),
     bytes: () => encode(model.bytes()),
     state: () => ({
-      archiveVersion: source9 || model.namedSectionStyles ? 9 : 8,
+      archiveVersion: documentVersion(),
       name: filename,
       dirty: model.dirty,
       revision: model.revision,

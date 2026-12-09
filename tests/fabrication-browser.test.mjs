@@ -25,7 +25,7 @@ async function until(fn,label,count=100){
   throw Error(label)
 }
 
-test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft and opens a GH2 mesh through real UI',{
+test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 and keeps one-file Loft and opens a GH2 mesh through real UI',{
   skip:!chrome&&'Defineix TRACA_CHROME després de npm run build',timeout:145000,
 }, async t=>{
   const r=await rhino()
@@ -78,7 +78,12 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
     return result.result.value
   }
   const open=(bytes,name)=>ui('traca.openNativeFile('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
-  const downloaded=name=>until(()=>readFile(path.join(downloads,name)).catch(()=>null),'Cap descàrrega '+name)
+  const downloaded=name=>until(async()=>{
+    const bytes=await readFile(path.join(downloads,name)).catch(()=>null)
+    if(!bytes?.length)return null
+    if(/\.step$/i.test(name)&&!bytes.subarray(-128).includes('END-ISO-10303-21;'))return null
+    return bytes
+  },'Cap descàrrega '+name)
   const select=id=>ui('traca.selectById(['+JSON.stringify(id)+'])')
   const exportUi=format=>ui(`(()=>{
     traca.command('Export');
@@ -136,9 +141,94 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const dxf=await downloaded('Fabricacio.dxf')
   assert.deepEqual(dxf,Buffer.from(exportFabricationDXF(model,[line])))
   await select(box);await exportUi('step')
-  const step=(await downloaded('Fabricacio.step')).toString('utf8')
+  const stepBytes=await downloaded('Fabricacio.step')
+  const step=stepBytes.toString('utf8')
   assert.match(step,/MANIFOLD_SOLID_BREP/)
   assert.match(step,/SI_UNIT\(\.MILLI\.,\.METRE\.\)/)
+  const countBeforeDXF=await ui('traca.state().items.length')
+  const browserDxf=Buffer.from(exportFabricationDXF(model,[line])).toString('base64')
+  const importWithMenu=(base,name)=>ui(`(()=>{
+    traca.command('ModelImport');
+    const field=document.querySelector('[data-model-import-file]');
+    if(!field)return false;
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(atob(${JSON.stringify(base)}),c=>c.charCodeAt(0))],${JSON.stringify(name)}));
+    field.files=transfer.files;
+    field.dispatchEvent(new Event('change'));
+    return true;
+  })()`)
+  assert.ok(await importWithMenu(browserDxf,'Tall-prova.dxf'))
+  await until(async()=>await ui('traca.state().items.length')===countBeforeDXF+1,'Fitxer → Importa no ha afegit el DXF')
+  assert.equal(await ui('traca.state().name'),'Fabricacio.3dm')
+  assert.ok(await importWithMenu(stepBytes.toString('base64'),'Separador-prova.stp'))
+  await until(async()=>await ui('traca.state().items.length')===countBeforeDXF+2,'Fitxer → Importa no ha afegit el STEP')
+  assert.equal(await ui('traca.state().name'),'Fabricacio.3dm')
+
+  // The actual Save As command opens the selector before generating/downloading a file.
+  const saveBytes=await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    if(!select || select.value!=='8' || select.options[0].disabled) throw Error('Format v8 inicial incorrecte.')
+    document.querySelector('#dialog').close()
+    return traca.state().archiveVersion
+  })()`)
+  assert.equal(saveBytes,8)
+  await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    select.form.requestSubmit()
+  })()`)
+  const v8=await downloaded('Fabricacio.3dm')
+  assert.equal(v8.subarray(24,32).toString().trim(),'80')
+  assert.equal(await open(v8,'Versio.3dm'),'document')
+  await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    select.value='9'
+    select.dispatchEvent(new Event('change'))
+    if(!document.querySelector('#save-as-format-help').textContent.includes('Rhino 8 no el podrà obrir'))
+      throw Error('Falta l’avís de compatibilitat.')
+    select.form.requestSubmit()
+  })()`)
+  const v9=await downloaded('Versio-v9.3dm')
+  assert.equal(v9.subarray(24,32).toString().trim(),'90')
+  const persisted=await until(async()=>{
+    const s=await ui('traca.state()')
+    return s.archiveVersion===9 && !s.dirty && s
+  },'El desament v9 no ha fixat la versió del document')
+  assert.ok(persisted.items.some(item=>item.id===line))
+  assert.ok(persisted.items.some(item=>item.id===box))
+  assert.deepEqual(Buffer.from(await ui('traca.copyDocumentBytes()'),'base64'),v9)
+  const before=await ui(`(() => {
+    traca.command('SaveAs')
+    const select=document.querySelector('#dialog[open] #save-as-format')
+    if(select.value!=='9'||!select.options[0].disabled) throw Error('El 3DM v9 permet triar v8.')
+    select.value='8'
+    select.form.requestSubmit()
+    if(!document.querySelector('#dialog[open]') ||
+       !document.querySelector('#save-as-format-help').textContent.includes('No s’ha desat'))
+      throw Error('No s’ha rebutjat el pas de v9 a v8.')
+    document.querySelector('#dialog').close()
+    traca.command('Point 3,4,5')
+    return traca.state()
+  })()`)
+  assert.equal(before.archiveVersion,9)
+  assert.ok(before.dirty)
+  // Ordinary Save after another edit still writes 90, not the v8 working model.
+  await ui('traca.command("Save")')
+  const later=await until(async()=>{
+    for(const name of ['Versio-v9 (1).3dm','Versio-v9.3dm']){
+      const candidate=await readFile(path.join(downloads,name)).catch(()=>null)
+      if(candidate&&!candidate.equals(v9)) return candidate
+    }
+  },'Desa no ha escrit els canvis en un 3DM v9')
+  assert.equal(later.subarray(24,32).toString().trim(),'90')
+  await open(later,'Versio-confirmada.3dm')
+  const reopened=await ui('traca.state()')
+  assert.equal(reopened.archiveVersion,9)
+  assert.ok(reopened.items.length>persisted.items.length)
+  assert.ok(reopened.items.some(item=>item.id===line))
+  assert.ok(reopened.items.some(item=>item.id===box))
   const native=loft.model.bytes()
   await open(native,'Historial-unic.3dm')
   await select(loft.inputs[1]);await ui('traca.command("Move 0,0,0 0,0,3")')
@@ -179,4 +269,68 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const reloaded=await ui('traca.graphState()')
   assert.ok(reloaded.graph.links.some(l=>l.to===gh2MeshIds.unknown))
   await showMesh()
+  // The player is the actual user command, separate from the graph editor.
+  const { readyGraph,asFile }=await import('./helpers/graph-player.mjs')
+  const { encodeGraphGHX }=await import('../src/ghx-write.js')
+  const oldEditor=await ui('traca.graphState().graph')
+  const beforePlayer=await ui('traca.copyDocumentBytes()')
+  await ui('traca.command("GrasshopperPlayer")')
+  assert.equal(await ui('document.querySelector("#dialogtitle").textContent'),'Reproductor de grafs')
+  const load=(bytes,name)=>ui(`(()=>{
+    const input=document.querySelector('#graph-player input[type=file]');
+    const dt=new DataTransfer();
+    dt.items.add(new File([Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString('base64'))}),ch=>ch.charCodeAt(0))],${JSON.stringify(name)}));
+    input.files=dt.files;
+    input.dispatchEvent(new Event('change'));
+  })()`)
+  const status=()=>ui('document.querySelector("#graph-player [role=status]").textContent')
+  const ready=async()=>{
+    await until(async()=>!(await ui('document.querySelector("#graph-player").hasAttribute("aria-busy")')),'Reproductor ocupat')
+    const warning=await ui('document.querySelector("#graph-player [role=alert]").textContent')
+    assert.equal(warning,'')
+    assert.match(await status(),/Plantilla de cercle/)
+  }
+  await load(asFile(),'Plantilla.tgraph')
+  await ready()
+  assert.match(await ui('document.querySelector("#graph-player label.ge-field").textContent'),/Radi del cercle/)
+  assert.equal(await ui('document.querySelector("#graph-player section").hidden'),true)
+  await ui(`(()=>{
+    const item=document.querySelector('#graph-player input[type=number]');
+    item.value=13;
+    item.dispatchEvent(new Event('input'));
+    document.querySelector('#graph-player form').requestSubmit();
+  })()`)
+  assert.match(await status(),/1 objectes geomètrics/)
+  assert.equal(await ui('traca.copyDocumentBytes()'),beforePlayer)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
+  await ui('document.querySelector("#graph-player section button").click()')
+  assert.match(await status(),/afegit 1 objectes/)
+  const after=await ui('traca.copyDocumentBytes()')
+  assert.notEqual(after,beforePlayer)
+  const verification=r.File3dm.fromByteArray(Buffer.from(after,'base64'))
+  assert.ok(verification)
+  const table=verification.objects()
+  let radius
+  try{
+    for(let i=0;i<table.count;i++){
+      const entry=table.get(i), geom=entry.geometry()
+      try{
+        if(geom instanceof r.Curve&&geom.isCircle()){
+          const b=geom.getBoundingBox()
+          try{radius=(b.max[0]-b.min[0])/2}finally{b.delete()}
+        }
+      }finally{geom.delete();entry.delete()}
+    }
+  }finally{verification.delete.call(table);verification.delete()}
+  assert.equal(radius,13)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
+  await load(encodeGraphGHX(readyGraph),'Plantilla.ghx')
+  await ready()
+  await ui('document.querySelector("#graph-player form").requestSubmit()')
+  assert.match(await status(),/1 objectes geomètrics/)
+  await load(asFile({...readyGraph,nodes:[...readyGraph.nodes,{id:'x',type:'unknown-script',x:200,y:200}]}),'No-jugar.tgraph')
+  await until(async()=>/reproductor/.test(await ui('document.querySelector("#graph-player [role=alert]").textContent')),'Falta avís de bloc incompatible')
+  assert.equal(await ui('document.querySelector("#graph-player section button").hidden'),true)
+  assert.equal(await ui('traca.copyDocumentBytes()'),after)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
 })
