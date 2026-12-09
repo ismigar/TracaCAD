@@ -9,8 +9,8 @@ Objectiu: continuar el treball amb **un únic 3DM v8**, sense barrejar els nivel
 | **Symmetry**, corba oberta i continuïtat de posició | Sí. La meitat reflectida segueix la font. | Sí: després d’editar a Rhino, la corba passa a `[0,3,2] → [-6,7,2]`; el retorn recalcula i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractIsoCurve**, superfície d’una cara i domini complet | Sí. La corba conserva el paràmetre relatiu en moure la superfície. | Sí: després d’editar a Rhino, els extrems són `[0,1,2] → [8,1,2]`; Traça torna a editar i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractClippingSlices**, tall pla d’una esfera | Sí. En moure l’esfera 1 mm en X, el tall es mou 1 mm en X; conserva la identitat. | Rhino obre geometria i detecta el registre. El tall **no** ha seguit l’edició en la prova de Rhino executada; no s’ha verificat el recàlcul en Rhino. | Pendent de provar amb l’app. |
-| **Mirror**, còpia d’una línia, polilínia oberta, NURBS oberta o caixa B-rep amb pla fix | Sí, a partir d’un registre natiu de Rhino v8 reconegut. | Sí, inclòs un pla desplaçat. El sòlid manté el volum de 27 unitats cúbiques i l’orientació cap enfora. | Pendent de provar. |
-| **ExtrudeCrv**, direcció +Z amb una polilínia horitzontal, un cercle o una NURBS tancada no periòdica | Sí, per als registres natius verificats, amb o sense tapes en els casos indicats. | Sí: la polilínia tancada i la NURBS mantenen les dues tapes, i l’extrusió circular de dos costats passa de Z=−2–6 a Z=0–8. | Pendent de provar. |
+| **Mirror**, còpia d’una línia, polilínia oberta, NURBS oberta o periòdica, o caixa B-rep amb pla fix | Sí, a partir d’un registre natiu de Rhino v8 reconegut. | Sí, inclòs un pla desplaçat. El sòlid manté el volum de 27 unitats cúbiques i l’orientació cap enfora. | Pendent de provar. |
+| **ExtrudeCrv**, direcció +Z amb una polilínia horitzontal, un cercle o una NURBS tancada, també periòdica | Sí, per als registres natius verificats, amb o sense tapes en els casos indicats. | Sí: la polilínia tancada i la NURBS mantenen les dues tapes, i l’extrusió circular de dos costats passa de Z=−2–6 a Z=0–8. | Pendent de provar. |
 | Registre desconegut o amb una peça d’origen absent | **Preservat, no recalculable**. Es bloqueja desar si la sortida perd el registre. | Es conserva el registre, no es promet el recàlcul. | Mateix límit. |
 | 3DM sense historial natiu | **Només geometria** pel que fa a Rhino. Pot contenir historial propi de Traça. | L’extrusió bessona generada a Rhino 8 sense gravar historial s’obre com a geometria sola. | Mateix límit. |
 
@@ -132,13 +132,20 @@ altre objecte.
 L’extrusió exigeix un perfil horitzontal únic i els camps verificats
 (distància positiva en direcció +Z). En un cercle, la paret conserva
 la representació NURBS racional exacta, sense poligonització. També
-s’ha provat una NURBS de grau 3, tancada i no periòdica. En canvi, la
-sonda amb perfil **periòdic** va detectar que Rhino canvia els nusos
-a la costura, mentre que el nucli de Traça conserva la distribució
-periòdica. No es dona per equivalent només perquè visualment coincideixi:
-es manté el registre sense recàlcul. S’aplica la mateixa protecció a
-direcció obliqua, distància negativa, conicitat, dos costats sense
-tapes i perfils múltiples.
+s’ha provat una NURBS de grau 3 tancada, no periòdica i periòdica.
+En el cas periòdic, Rhino i Traça mantenen la **font periòdica** i
+fixen els nusos dels extrems només en una còpia del perfil de paret.
+No es modifica el domini ni es torna a ajustar la corba. A la prova
+d’anada i tornada s’han comparat 41 punts als mateixos paràmetres,
+l’estat de la costura, les dues tapes i els identificadors del registre
+i dels objectes. Al mirall, font i còpia continuen sent periòdiques.
+
+En cas d’una altra representació nativa que no coincideixi amb la
+geometria prevista, es manté el registre sense recàlcul. El mateix
+s’aplica a direcció obliqua, distància negativa, conicitat, dos costats
+sense tapes i perfils múltiples. El recàlcul dels casos periòdics s’ha
+verificat amb Rhino 8.37 i Traça nativa a macOS, no amb Rhino 9, Windows
+o Linux.
 
 La implementació és pròpia, a partir de fitxers sintètics creats amb Rhino
 8.37 i de les referències públiques de McNeel:
@@ -180,7 +187,13 @@ executar el test amb `TRACA_RHINO8_SIMPLE_VARIANTS_RETURN` apuntant-hi.
 Les variants de l’ampliació verifiquen el recompte de tapes, els UUID,
 els límits geomètrics en els tres eixos i els bytes del registre natiu.
 
-Per provar també el sòlid, el cercle, la NURBS amb tapes i el control
-periòdic, indica el mateix directori d’entrada amb
+Per provar també el sòlid, el cercle i la NURBS amb tapes, indica el mateix directori d’entrada amb
 `TRACA_RHINO8_SIMPLE_SOLIDS` i el directori dels fitxers que retorna Rhino
 amb `TRACA_RHINO8_SIMPLE_SOLIDS_RETURN`.
+
+
+Per a les dues operacions amb una NURBS periòdica, fes servir
+`TRACA_RHINO8_SIMPLE_PERIODIC` per al directori de fitxers originals
+i `TRACA_RHINO8_SIMPLE_PERIODIC_RETURN` per als 3DM retornats per Rhino.
+La prova local de nusos i geometria paramètrica s’executa sempre, fins i
+tot sense tenir Rhino instal·lat.

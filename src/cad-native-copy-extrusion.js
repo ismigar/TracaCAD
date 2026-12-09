@@ -28,7 +28,7 @@ export function validNativeSimpleArgs(r) {
 
 function isMirrorCurve(k,g) {
   return g instanceof k.LineCurve || g instanceof k.PolylineCurve && !g.isClosed ||
-    g instanceof k.NurbsCurve && !g.isClosed
+    g instanceof k.NurbsCurve && (!g.isClosed || g.isPeriodic)
 }
 
 function near(a,b) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b)<1e-8 }
@@ -103,6 +103,19 @@ function curvedProfile(k,a,b,keep) {
   return sameCurve(k,keep(a.toNurbsCurve()),keep(b.toNurbsCurve()),keep)
 }
 
+function periodicWallProfile(curve,keep) {
+  // OpenNURBS endpoint insertion clamps the end knots in the
+  // duplicate, preserving the original domain and rational geometry.
+  // Keep the editable input periodic; Rhino only clamps the wall profile.
+  const profile=keep(curve.duplicate()), knots=keep(profile.knots())
+  const [start,end]=curve.domain, degree=curve.degree
+  if (!Number.isFinite(start) || !Number.isFinite(end) || !(start<end) || degree<2 || !knots.insertKnot(start,degree) ||
+      !knots.insertKnot(end,degree) || !knots.isClampedStart || !knots.isClampedEnd ||
+      profile.isPeriodic || !profile.isClosed || !profile.isValid ||
+      profile.domain[0]!==start || profile.domain[1]!==end) return null
+  return profile
+}
+
 function shape(model,r,parent,keep) {
   const k=model.r
   if (!parent?.isValid) return null
@@ -117,12 +130,14 @@ function shape(model,r,parent,keep) {
   }
   const [height,cap=false,both=false]=r.args
   const curved=parent instanceof k.ArcCurve && parent.isCompleteCircle ||
-    parent instanceof k.NurbsCurve && parent.isClosed && !parent.isPeriodic
+    parent instanceof k.NurbsCurve && parent.isClosed
   if (!(parent instanceof k.PolylineCurve || curved) || cap && !parent.isClosed) return null
   const box=keep(parent.getBoundingBox(true))
   if (Math.abs(box.max[2]-box.min[2])>1e-9) return null
   // Rhino archives the circular wall profile as an exact rational NURBS.
-  const profile=parent instanceof k.ArcCurve ? keep(parent.toNurbsCurve()) : parent
+  const profile=parent instanceof k.ArcCurve ? keep(parent.toNurbsCurve()) :
+    parent.isPeriodic && parent instanceof k.NurbsCurve ? periodicWallProfile(parent,keep) : parent
+  if (!profile) return null
   const result=keep(k.Extrusion.createWithPlane(profile,{
     origin:parent.pointAtStart, xAxis:[1,0,0], yAxis:[0,1,0], zAxis:[0,0,1]
   },both ? 2*height : height,cap))
