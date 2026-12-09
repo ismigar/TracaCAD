@@ -108,15 +108,15 @@ bool emit_detail(const ONX_Model& model, const Detail& detail, const HiddenDetai
     for (int row=0;row<4;row++)for(int col=0;col<4;col++)
         std::printf("%s%.17g",row||col?",":"",clip[row][col]);
     std::putchar(']');
-    double left,right,bottom,top,near,far;
+    double left,right,bottom,top,nearPlane,farPlane;
     const double distance=camera.TargetDistance(true);
-    if (camera.IsValidCamera() && camera.GetFrustum(&left,&right,&bottom,&top,&near,&far) &&
-        distance>0 && std::isfinite(distance) && right>left && top>bottom && near>0) {
+    if (camera.IsValidCamera() && camera.GetFrustum(&left,&right,&bottom,&top,&nearPlane,&farPlane) &&
+        distance>0 && std::isfinite(distance) && right>left && top>bottom && nearPlane>0) {
         const auto x=camera.CameraX(), y=camera.CameraY(), z=camera.CameraZ();
         const auto center=camera.CameraLocation()-z*distance;
         const bool perspective=camera.IsPerspectiveProjection();
-        const double span=(top-bottom)*(perspective?distance/near:1.0);
-        const double fov=perspective?2*std::atan((top-bottom)/(2*near))*180/ON_PI:36.0;
+        const double span=(top-bottom)*(perspective?distance/nearPlane:1.0);
+        const double fov=perspective?2*std::atan((top-bottom)/(2*nearPlane))*180/ON_PI:36.0;
         if (center.IsValid() && x.IsValid() && y.IsValid() && z.IsValid() && std::isfinite(span) && std::isfinite(fov)) {
             std::printf(",\"pose\":{\"center\":[%.17g,%.17g,%.17g],\"distance\":%.17g,\"axes\":{\"x\":[%.17g,%.17g,%.17g],\"y\":[%.17g,%.17g,%.17g],\"n\":[%.17g,%.17g,%.17g]},\"perspective\":%s,\"span\":%.17g,\"fov\":%.17g,\"shift\":[%.17g,%.17g]}",
                 center.x,center.y,center.z,distance,x.x,x.y,x.z,y.x,y.y,y.z,z.x,z.y,z.z,

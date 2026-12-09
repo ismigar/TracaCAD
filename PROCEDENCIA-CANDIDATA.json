@@ -146,7 +146,7 @@
     "mac/geometry_kernel.c": "7683e54d2bc7cf0e58c9d682685f17ec180c69d810ef9354e10f087c8f069991",
     "mac/hatch_patterns.h": "4e4221c4a1b87a835d85da029e35b56c25b3918fe6250c2f651d73a2928d856e",
     "mac/layout_import.cpp": "fdc2be78f07282cc99c71bb2709cef231fb513acf61dd0404560b46cd46733e1",
-    "mac/layout_views.cpp": "7ae792fbae45e9e0193e71ea5a9a3c5bbbc10cc8ceecbcac7eeb9a8c337086e7",
+    "mac/layout_views.cpp": "455a75f7ad9426744a5ab797c60540786207acd460daf584b150d9bca25d86a5",
     "mac/layout_write.cpp": "dda63d06a623e4ef47ecf53bdb4e74d2d21e0ac5a05ac0b9c4e2dce63f08c4ee",
     "mac/main.swift": "69fe372254e3a7b666525fd5af2c5a6aeb9733b376c43be381da7919cd0a9102",
     "mac/make-icon.swift": "9f3ef27d1412734de738b704d3dff3546db2bacbff5bbcf53f489974028dcda2",
