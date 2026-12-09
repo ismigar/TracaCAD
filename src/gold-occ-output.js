@@ -63,7 +63,27 @@ function trimCurve2d(o, adaptor, r, keep) {
   }
 }
 
-export function exportBody(o,api,solid,r,k,tol,keep,trimGap=tol*.1) {
+// A plane is exactly affine in its native parameters. Preserve those UV
+// coordinates so the original p-curves need no reprojection or fitting.
+function fromOCPlane(o,face,r,keep) {
+ const sa=keep(new o.BRepAdaptor_Surface(face,true)),
+   uv=[sa.FirstUParameter(),sa.LastUParameter(),sa.FirstVParameter(),sa.LastVParameter()]
+ if(!uv.every(Number.isFinite)||!(uv[0]<uv[1]&&uv[2]<uv[3]))throw Error('La cara plana té un domini il·limitat.')
+ const surface=keep(r.NurbsSurface.create(3,false,2,2,2,2)),
+   ku=keep(surface.knotsU()),kv=keep(surface.knotsV()),p=keep(surface.points())
+ for(let i=0;i<2;i++) {
+  ku.set(i,uv[i]);kv.set(i,uv[i+2])
+  for(let j=0;j<2;j++) {
+   const point=xyz(keep(sa.Value(uv[i],uv[j+2])))
+   if(!point.every(Number.isFinite))throw Error('La cara plana conté coordenades no vàlides.')
+   p.set(i,j,[...point,1])
+  }
+ }
+ if(!surface.isValid)throw Error('La cara plana no es pot representar exactament.')
+ return surface
+}
+
+export function exportBody(o,api,solid,r,k,tol,keep,trimGap=tol*.1,strict=false) {
  const take=keep,newK=g=>take(k.CommonObject.decode(g.encode())),T=o.TopAbs_ShapeEnum,F=o.TopAbs_Orientation.TopAbs_FORWARD,R=o.TopAbs_Orientation.TopAbs_REVERSED
  const out=take(new k.Brep()), vs=take(out.vertices),es=take(out.edges),fs=take(out.faces),ls=take(out.loops),ts=take(out.trims),vertices=[],edges=[]
  function vertex(raw) {
@@ -85,8 +105,11 @@ export function exportBody(o,api,solid,r,k,tol,keep,trimGap=tol*.1) {
  }
  for(const raw of api.explore(solid,T.TopAbs_FACE)){
   const f=api.cast(take(raw.Oriented(F)),'Face'),sa=take(new o.BRepAdaptor_Surface(f,false))
-  if(sa.GetType()!=='GeomAbs_BSplineSurface')throw Error('Superfície de resultat no transferible: '+sa.GetType())
-  const surf=newK(fromOCSurface(take(sa.BSpline()),r,take)),fi=take(fs.add(out.addSurface(surf)));fi.orientationIsReversed=raw.Orientation()===R
+  const type=sa.GetType()
+  const exact=type==='GeomAbs_BSplineSurface' ? fromOCSurface(take(sa.BSpline()),r,take) :
+   strict && type==='GeomAbs_Plane' ? fromOCPlane(o,f,r,take) : null
+  if(!exact)throw Error('Superfície de resultat no transferible sense aproximar: '+type)
+  const surf=newK(exact),fi=take(fs.add(out.addSurface(surf)));fi.orientationIsReversed=raw.Orientation()===R
   const outer=take(o.BRepTools.OuterWire(f))
   for(const wr of api.explore(f,T.TopAbs_WIRE)){
    const wire=api.cast(wr,'Wire'),outermost=wire.IsSame(outer),loop=take(ls.add(outermost?k.BrepLoopType.Outer:k.BrepLoopType.Inner,fi)), order=[]
@@ -109,6 +132,7 @@ export function exportBody(o,api,solid,r,k,tol,keep,trimGap=tol*.1) {
     const current=sequence[i], next=sequence[(i+1)%sequence.length]
     const gap=dist(current.end,next.start)
     if(!gap)continue
+    if(strict)continue // Never move a trim endpoint during STEP import. Validate below.
     const p=surf.pointAt(current.end[0],current.end[1]), q=surf.pointAt(next.start[0],next.start[1])
     const distance=Math.hypot(p.X-q.X,p.Y-q.Y,p.Z-q.Z)
     if(gap>trimGap || distance>tol || !next.uv.setStartPoint(current.end))

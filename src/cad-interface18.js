@@ -3,6 +3,8 @@ import {owned} from './model.js'
 import {selectionArchive,pasteArchive} from './cad-clipboard18.js'
 import {importMeshFile} from './mesh-files.js'
 import {insertFabricationDXF,readFabricationDXF} from './cad-dxf-import.js'
+import {importFabricationSTEP} from './cad-step-import.js'
+import {insertFabricationSTEP} from './cad-step-merge.js'
 import {rememberViewport} from './cad-viewport.js'
 import {pages,changePages,executePages} from './cad-pages18.js'
 import {V} from './math.js'
@@ -157,7 +159,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
     const ensureSame=()=>{if(m.doc!==original||m.revision!==revision)throw Error('El model actiu ha canviat durant la importació. Torna-ho a provar.')}
     const report=(kind,items)=>{h.changed(items);ui.notice(items.length+' objecte(s) '+kind+' importats al model.')}
     document.querySelectorAll('input[data-model-import-file]').forEach(n=>n.remove())
-    rawFile(ui,'.3dm,.stl,.obj,.dxf',async(bytes,name)=>{
+    rawFile(ui,'.3dm,.stl,.obj,.dxf,.step,.stp',async(bytes,name)=>{
       ensureSame()
       const lower=name.toLowerCase()
       if(lower.endsWith('.dxf')){
@@ -169,11 +171,17 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
         ]]],apply)
         return
       }
+      if(/\.ste?p$/i.test(lower)){
+        const result=await importFabricationSTEP(m.r,bytes)
+        ensureSame()
+        report('STEP',insertFabricationSTEP(m,result,name))
+        return
+      }
       if(!lower.endsWith('.3dm'))return h.changed(m.change(()=>importMeshFile(m,bytes,name)))
       const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
       try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
       h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))
-    },{selector:'modelImportFile',maxBytesFor:name=>/\.dxf$/i.test(name)?20*1024*1024:null})
+    },{selector:'modelImportFile',maxBytesFor:name=>/\.(?:dxf|step|stp)$/i.test(name)?20*1024*1024:null})
     return {}
   }
   if(['SaveACopy','SaveAsTemplate','SaveSmall','GeometryOnly3dm'].includes(cmd)){save(cmd==='SaveSmall'||cmd==='GeometryOnly3dm'?smallFile(m,cmd==='GeometryOnly3dm'):m.bytes(),basename()+(cmd==='SaveAsTemplate'?'-plantilla':'-còpia')+'.3dm','3dm');return {}}
