@@ -1,0 +1,21 @@
+Traça CAD Desktop — fonts i avisos específics d’AppImage Linux x64
+El codi propi de Traça i cada component de tercers tenen llicències separades.
+Això no és una declaració de redistribució resolta per al conjunt del paquet.
+
+AppImage runtime: AppImageKit effcebc1d81c5e174a48b870cb420f490fb5fb4d
+https://github.com/AppImage/AppImageKit/tree/effcebc1d81c5e174a48b870cb420f490fb5fb4d
+Inclou squashfuse 0.1.100: https://github.com/vasi/squashfuse/tree/0.1.100
+Runtime i launcher empaquetats pel toolset appimage-12.0.1:
+https://github.com/electron-userland/electron-builder-binaries/releases/tag/appimage-12.0.1
+Suma de l’arxiu oficial:
+d12ff7eb8f1d1ec4652ca5237a7fbdca33acc0c758045636feca62dc6ecb8ec4
+
+El helper usa el libcrypto.so.3 del sistema (no forma part del paquet).
+https://openssl-library.org/source/license/
+La biblioteca Rhino3dm 8.6.0 és la de NuGet, amb font declarada al .nuspec:
+https://www.nuget.org/packages/Rhino3dm/8.6.0
+https://github.com/mcneel/rhino3dm/tree/8124dbaec6022814404d978f10953db541b0669f
+
+L’inventari del repositori identifica les sis biblioteques del toolset copiades
+a usr/lib. Encara cal lligar cada binari de usr/lib a les fonts i els avisos exactes:
+https://github.com/ismigar/TracaCAD/blob/main/docs/inventari-distribucio-preview.3.md
