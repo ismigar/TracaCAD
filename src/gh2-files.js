@@ -12,7 +12,7 @@ import {
 } from './gh2-archive.js'
 import { mapperFunctions } from './gh2-functions.js'
 import { readDrawing } from './gh2-views.js'
-import { documentedIndexTypes, gh2Types } from './gh2-types.js'
+import { documentedImportTypes, gh2Types } from './gh2-types.js'
 import { readEmbeddedGeometry } from './gh2-geometry.js'
 export { prepareGrasshopper2Geometry } from './gh2-geometry.js'
 import {
@@ -289,23 +289,23 @@ function readGraph(root, fileName, boundaries, depth = 0, mirroredOutputs = new 
       )
         disable('La signatura de ports difereix de la versió coneguda.')
     }
-    const indexed = documentedIndexTypes.get(guid)
-    if (indexed) {
+    const documented = documentedImportTypes.get(guid)
+    if (documented) {
       // A label alone is never used to recognise a component. Some GH2
       // versions change port layouts; retain those rather than guessing.
       const matches = (ports, signature) =>
         ports.length === signature.length && ports.every((port, i) =>
           item(child(port, 'Nomen'), 'Name') === signature[i][0] &&
           item(port, 'Access') === signature[i][1])
-      if (floating || !matches(inputs, indexed.inputs) || !matches(outs, indexed.outputs)) {
+      if (floating || !matches(inputs, documented.inputs) || !matches(outs, documented.outputs)) {
         disable('La signatura de ports difereix de la versió pública coneguda.')
       } else {
-        const indexPort = indexed.type === 'gh2ReverseList' ? null : inputs[1]
+        const indexPort = inputs[documented.indexPort]
         const mode = item(indexPort, 'Indexing')
         if (mode !== undefined && (![0, 1, 2, 3].includes(mode) || item(indexPort, 'IsIndex') !== true))
           disable('Mode d’indexació GH2 desconegut.')
         else
-          type = indexed.type
+          type = documented.type
       }
     }
     const boundary = boundaries?.get(id)
