@@ -259,6 +259,66 @@ bool restore(ONX_Model& edited, ONX_Model& original, const CopyMap& copies) {
 }
 #endif
 
+// A minimal independent editor. Only section boundary color and width change;
+// logical style identity, links, hatch, fill and other properties are untouched.
+extern "C" int named_section_styles(void* document, bool edit) {
+#ifdef TCODE_SECTION_STYLE_TABLE
+    auto& model = *static_cast<ONX_Model*>(document);
+    using Type = ON_ModelComponent::Type;
+    if (edit) {
+        char id[37]{};
+        double width;
+        unsigned char color[4];
+        if (std::fread(id,1,36,stdin)!=36 || std::fread(&width,sizeof(width),1,stdin)!=1 ||
+            std::fread(color,1,4,stdin)!=4 || color[0]>1 ||
+            (!color[0] && (color[1] || color[2] || color[3])) || std::fgetc(stdin)!=EOF ||
+            !std::isfinite(width) || width<0.01 || width>100) return -1;
+        const auto uuid=ON_UuidFromString(id);
+        if (ON_UuidIsNil(uuid)) return -1;
+        ON__UINT64 serial;
+        {
+            const auto ref=model.ComponentFromId(Type::SectionStyle,uuid);
+            if (ref.IsEmpty()) return -1;
+            serial=ref.ModelComponent()->RuntimeSerialNumber();
+        }
+        const auto& ref=model.ComponentFromRuntimeSerialNumber(serial);
+        auto* style=ON_SectionStyle::Cast(ref.ExclusiveModelComponent());
+        if (!style || style->Id()!=uuid) return -1;
+        style->SetBoundaryWidthScale(width);
+        if (color[0]) style->SetBoundaryColor(ON_Color(color[1],color[2],color[3]),false);
+        return 1;
+    }
+    if (std::fgetc(stdin)!=EOF) return -1;
+    std::printf("{\"styles\":[");
+    bool comma=false;
+    std::set<int> patterns;
+    ONX_ModelComponentIterator styles(model,Type::SectionStyle);
+    for (auto item=styles.FirstComponent(); item; item=styles.NextComponent()) {
+        auto* style=ON_SectionStyle::Cast(item);
+        if (!style) return -1;
+        char id[37]{};
+        ON_UuidToString(style->Id(),id);
+        std::printf("%s{\"id\":\"%s\",\"name\":\"",comma?",":"",id);
+        const ON_String text(style->Name());
+        for (const auto* c=reinterpret_cast<const unsigned char*>(text.Array()); c&&*c; ++c) {
+            if (*c=='"' || *c=='\\') std::putchar('\\');
+            if (*c<32) std::printf("\\u%04x",static_cast<unsigned int>(*c));
+            else std::putchar(*c);
+        }
+        std::printf("\",\"style\":");
+        boundary_json(style,patterns);
+        std::putchar('}');
+        comma=true;
+    }
+    std::printf("]}");
+    return std::ferror(stdout)?-1:0;
+#else
+    (void)document;
+    (void)edit;
+    return -1;
+#endif
+}
+
 extern "C" int transfer_named_section_styles(void* document, bool attach, int copyCount) {
 #ifdef TCODE_SECTION_STYLE_TABLE
     auto& model = *static_cast<ONX_Model*>(document);

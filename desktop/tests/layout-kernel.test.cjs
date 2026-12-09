@@ -54,3 +54,17 @@ test('advanced layouts accept only v8 templates and exact UUID packets', () => {
   assert.throws(()=>requestForLayouts({...move,payload:packet('X'+page.repeat(4))}),/canvi d’espai/)
   assert.throws(()=>requestForLayouts({...move,operation:'refresh-embedded-block'}),/no forma part/)
 })
+
+test('named style request preserves inherited color, and refuses malformed explicit color', () => {
+  const {requestForNamedStyles} = require('../layout-kernel.cjs')
+  const id='15cb40ac-3316-443a-bda0-6a36fa4cc001'
+  const sample={operation:'section-styles-edit', geometry:{archive3dm:90,opennurbs:0,
+    data:fixture(90).toString('base64')},id,width:3.75,color:null}
+  const uncolored=requestForNamedStyles(sample)
+  assert.equal(uncolored.payload.readDoubleLE(36),3.75)
+  assert.deepEqual(uncolored.payload.subarray(44),Buffer.from([0,0,0,0]))
+  const explicit=requestForNamedStyles({...sample,color:'#915213'})
+  assert.deepEqual(explicit.payload.subarray(44),Buffer.from([1,0x91,0x52,0x13]))
+  assert.throws(()=>requestForNamedStyles({...sample,color:'#invalid'}),/color/)
+  assert.throws(()=>requestForNamedStyles({...sample,color:undefined}),/color/)
+})

@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import rhino from 'rhino3dm'
 import {Model} from '../src/model.js'
 import {at} from '../src/cad-nurbs-archive.js'
-import {planeReflection} from '../src/cad-native-copy-extrusion.js'
+import {planeReflection,regenerateNativeSimple} from '../src/cad-native-copy-extrusion.js'
 import {nativeHistoryStatus,nativeNurbsRecords,assertPreservedNativeHistory} from '../src/cad-nurbs-history3dm.js'
 
 test('Mirror recognition accepts an offset plane reflection, not an inversion, shear or glide',()=>{
@@ -23,7 +23,8 @@ const input=process.env.TRACA_RHINO8_SIMPLE_INPUT
 const exchange=process.env.TRACA_RHINO8_SIMPLE_EXCHANGE
 const variants=process.env.TRACA_RHINO8_SIMPLE_VARIANTS
 const solids=process.env.TRACA_RHINO8_SIMPLE_SOLIDS
-const k= input || variants || solids ? await rhino() : null
+const periodic=process.env.TRACA_RHINO8_SIMPLE_PERIODIC
+const k=await rhino()
 function near(actual,expected){actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-8))}
 function bbox(model,id){
   return model.withObject(id,(g,_,keep)=>{
@@ -53,6 +54,8 @@ for(const [name,cmd,dir,file,before,caps] of [
   ['MirrorBrep','Mirror',solids,'MirrorBrep-native.3dm',[-3,1,0,0,4,3]],
   ['ExtrudeCircle','ExtrudeCrv',solids,'ExtrudeCircle-native.3dm',[-3,-3,-4,3,3,4],2],
   ['ExtrudeNurbsClamped','ExtrudeCrv',solids,'ExtrudeNurbsClamped-native.3dm',[-1,0,0,4.5,13/3,4],2],
+  ['MirrorPeriodic','Mirror',periodic,'MirrorPeriodic-native.3dm',[-2,0,0,2,3,0]],
+  ['ExtrudePeriodic','ExtrudeCrv',periodic,'ExtrudePeriodic-native.3dm',[0,0,-4,4,8/3,4],2],
 ]){
   test(name+' real Rhino v8 sample recalculates through Traça, preserves the exact row and reopens',
        {skip:!dir},t=>{
@@ -63,14 +66,18 @@ for(const [name,cmd,dir,file,before,caps] of [
     assert.equal(link.cmd,cmd)
     model.load(bytes)
     assert.equal(nativeHistoryStatus(model,bytes).recalculable,1)
-    const checkShape=()=>model.withObject(link.output,g=>{
-      if(caps!==undefined) assert.equal(g.capCount,caps)
-      if(name==='MirrorBrep') {
-        assert.ok(g instanceof k.Brep && g.isSolid && g.isManifold)
-        const edges=g.edges()
-        try { assert.equal(edges.count,12) } finally { edges.delete() }
-      }
-    })
+    const checkShape=()=>{
+      if(name.endsWith('Periodic')) model.withObject(link.inputs[0],g=>assert.ok(g.isPeriodic && g.isClosed))
+      model.withObject(link.output,g=>{
+        if(caps!==undefined) assert.equal(g.capCount,caps)
+        if(name==='MirrorBrep') {
+          assert.ok(g instanceof k.Brep && g.isSolid && g.isManifold)
+          const edges=g.edges()
+          try { assert.equal(edges.count,12) } finally { edges.delete() }
+        }
+        if(name==='MirrorPeriodic') assert.ok(g.isPeriodic && g.isClosed)
+      })
+    }
     near(bbox(model,link.output),before)
     checkShape()
     const move=()=>model.change(()=>model.modify('Move',link.inputs,[[0,0,0],[0,0,2]],link.axes))
@@ -88,7 +95,10 @@ for(const [name,cmd,dir,file,before,caps] of [
       writeFileSync(join(exchange,name+'.3dm'),saved,{flag:'wx'})
       writeFileSync(join(exchange,name+'.json'),JSON.stringify(link),{flag:'wx'})
     }
-    const returned=dir===solids ? process.env.TRACA_RHINO8_SIMPLE_SOLIDS_RETURN : dir===variants ? process.env.TRACA_RHINO8_SIMPLE_VARIANTS_RETURN : process.env.TRACA_RHINO8_SIMPLE_RETURN
+    const family=name.endsWith('Periodic') ? 'PERIODIC_' :
+      ['MirrorBrep','ExtrudeCircle','ExtrudeNurbsClamped'].includes(name) ? 'SOLIDS_' :
+        ['Mirror','ExtrudeCrv'].includes(name) ? '' : 'VARIANTS_'
+    const returned=process.env['TRACA_RHINO8_SIMPLE_'+family+'RETURN']
     if(returned){
       const out=readFileSync(join(returned,name+'-rhino.3dm'))
       const [next]=nativeNurbsRecords(out)
@@ -117,16 +127,32 @@ for(const [name,cmd,dir,file,before,caps] of [
   })
 }
 
-test('A true periodic Rhino profile stays preserved, even when its native record fields are recognized',
-  {skip:!solids}, t=>{
-    const model=new Model(k)
-    t.after(()=>model.dispose())
-    const original=readFileSync(join(solids,'ExtrudeNurbs-native.3dm'))
-    model.load(original)
-    assert.equal(nativeNurbsRecords(original)[0].record.cmd,'ExtrudeCrv')
-    const report=nativeHistoryStatus(model,original)
-    assert.equal(report.recalculable,0)
-    assert.equal(report.preservedOnly,1)
-    model.make('Line',[[0,0,10],[4,4,10]])
-    assertPreservedNativeHistory(report,model.bytes())
-  })
+test('Periodic extrusion preserves source knots and exact parameterization while clamping only the capped wall',t=>{
+  const model=new Model(k)
+  t.after(()=>model.dispose())
+  const parent=k.NurbsCurve.create(true,3,[[0,0,0],[4,0,0],[4,3,0],[0,2,0]])
+  const placeholder=k.Extrusion.create(parent,1,true)
+  const attrs=new k.ObjectAttributes()
+  try {
+    assert.ok(parent.isPeriodic)
+    const source=model.checkId(model.objects.add(parent,attrs))
+    const output=model.checkId(model.objects.add(placeholder,attrs))
+    const r={cmd:'ExtrudeCrv',output,inputs:[source],args:[4,true,true]}
+    assert.equal(regenerateNativeSimple(model,r),output)
+    model.withObject(source,(g,_,keep)=>{
+      assert.ok(g.isPeriodic)
+      assert.deepEqual(keep(g.knots()).toList(),[-2,-1,0,1,2,3,4,5,6])
+      model.withObject(output,(solid,_,own)=>{
+        assert.equal(solid.capCount,2)
+        const profile=own(own(solid.profile3d(0,0)).toNurbsCurve())
+        const [start,end]=g.domain
+        assert.deepEqual(profile.domain,g.domain)
+        assert.deepEqual(own(profile.knots()).toList(),[0,0,0,1,2,3,4,4,4])
+        for(let i=0;i<=80;i++) {
+          const u=start+(end-start)*i/80, point=g.pointAt(u)
+          near(profile.pointAt(u),[point[0],point[1],point[2]-4])
+        }
+      })
+    })
+  }finally{attrs.delete();placeholder.delete();parent.delete()}
+})

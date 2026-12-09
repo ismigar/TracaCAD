@@ -20,8 +20,10 @@ const nativePath = nativePlatform
       'traca-native', process.platform === 'win32' ? 'TracaGeometry.exe' : 'TracaGeometry')
   : null
 const layoutKernel = createLayoutKernel(nativePath)
+const namedStyleKernel = createLayoutKernel(nativePath && path.join(path.dirname(nativePath), 'geometry9',
+  process.platform === 'win32' ? 'TracaGeometry9.exe' : 'TracaGeometry9'), true)
 const args = process.argv.slice(process.defaultApp ? 2 : 1)
-const verifying = args[0] === '--verify'
+const verifying = args[0] === '--verify' || args[0] === '--verify-styles-v9'
 let proofDirectory
 if (verifying) {
   proofDirectory = mkdtempSync(path.join(os.tmpdir(), 'traca-desktop-verify-'))
@@ -259,6 +261,11 @@ ipcMain.handle('traca:layout', (event, request) => {
   if (!editorFrame(event)) throw Error('Origen de plànol no autoritzat.')
   return layoutKernel.request(request)
 })
+ipcMain.on('traca:named-styles-available', event => { event.returnValue = editorFrame(event) && namedStyleKernel.available })
+ipcMain.handle('traca:named-styles', (event, request) => {
+  if (!editorFrame(event)) throw Error('Origen d’estils de secció no autoritzat.')
+  return namedStyleKernel.request(request)
+})
 ipcMain.on('traca:document-action', (event, action, data) => {
   if (!editorFrame(event)) return
   switch (action) {
@@ -282,12 +289,70 @@ ipcMain.on('traca:document-action', (event, action, data) => {
   }
 })
 
+async function verifyNamedStyles() {
+  const input=checkedPath(path.resolve(args[1])), output=checkedPath(path.resolve(args[2]))
+  if (!namedStyleKernel.available || input===output || await currentIdentity(output))
+    throw Error('Cal l’ajudant d’estils v9 i una destinació nova.')
+  await whenEditorReady()
+  const original=await readArchive(input)
+  const geometry=bytes=>({archive3dm:90,opennurbs:0,data:bytes.toString('base64')})
+  const read=request=>namedStyleKernel.request(request)
+  const list=bytes=>read({operation:'section-styles-read',geometry:geometry(bytes)})
+  const boundaries=async bytes=>(await read({operation:'layout-read',geometry:geometry(bytes)})).sectionBoundaries
+  const {styles}=await list(original.bytes)
+  if (styles.length!==1 || (await openFile(input)).result!=='document' || (await state()).archiveVersion!==9)
+    throw Error('El 3DM v9 amb estils no s’ha pogut obrir en mode editable.')
+  await call('command','SectionStyles')
+  const ok=await evaluate(`(async()=>{
+    for(let i=0;i<200;i++){
+      const width=document.querySelector('#dialog[open] [data-named-style-width]')
+      const color=document.querySelector('#dialog[open] [data-named-style-color]')
+      if (width && color) {
+        width.value='3.75';if(!color.disabled)color.value='#915213';width.form.requestSubmit()
+        return true
+      }
+      await new Promise(resolve=>setTimeout(resolve,25))
+    }
+    return false
+  })()`)
+  if (!ok) throw Error('No s’ha obert el formulari dels estils v9.')
+  if (!(await evaluate(`(async()=>{
+    for(let i=0;i<400;i++){
+      if (traca.state().dirty && !document.querySelector('#dialog[open] [data-named-style-width]')) return true
+      await new Promise(resolve=>setTimeout(resolve,25))
+    }
+    return false
+  })()`))) throw Error('L’edició nativa de l’estil v9 no s’ha completat.')
+  // Exercise an independent geometry edit before normal Save; style records must be reattached.
+  await call('command','Point 9,8,7')
+  const dirty=await state()
+  if (!dirty.dirty || dirty.count!==2) throw Error('El punt de prova no s’ha afegit.')
+  verifySaveTo=output
+  const saved=new Promise((resolve,reject)=>{saveProof={resolve,reject}})
+  await call('command','SaveAs')
+  if (!(await saved)) throw Error('No s’ha desat el 3DM v9 editat.')
+  saveProof=null
+  const written=(await readArchive(output)).bytes
+  const expected={...styles[0],style:{...styles[0].style,width:3.75,color:styles[0].style.color===null?null:'#915213'}}
+  const report=await boundaries(written)
+  const before=await boundaries(original.bytes)
+  if (JSON.stringify((await list(written)).styles)!==JSON.stringify([expected]) ||
+      Object.keys(report.layers).join()!==Object.keys(before.layers).join() ||
+      Object.keys(report.objects).length!==Object.keys(before.objects).length ||
+      !Object.values(report.objects).every(row=>JSON.stringify(row.style)===JSON.stringify(expected.style)) ||
+      !(await readArchive(input)).bytes.equals(original.bytes) ||
+      (await openFile(output)).result!=='document' || (await state()).count!==2)
+    throw Error('El 3DM reobert no conserva la geometria, els estils i els vincles originals.')
+  console.log('PASS 3DM v9 · formulari d’estils · geometria editada · desat i reobert · estil i vincles conservats')
+  app.exit(0)
+}
+
 async function verify() {
   if (args.length !== 3) throw Error('Ús: Traça CAD --verify ENTRADA.3dm SORTIDA.3dm')
   const input = checkedPath(path.resolve(args[1])), output = checkedPath(path.resolve(args[2]))
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
-  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout')")
+  const isolation = await evaluate("typeof require==='undefined'&&typeof process==='undefined'&&typeof tracaDesktop.post==='function'&&Object.keys(tracaDesktop).every(k=>k==='post'||k==='layout'||k==='namedStyles')")
   if (app.isPackaged && nativePlatform && !layoutKernel.available)
     throw Error('El paquet no conté l’ajudant de plànols.')
   if (!isolation) throw Error('S’ha perdut l’aïllament d’Electron.')
@@ -532,7 +597,7 @@ app.whenReady().then(async () => {
   app.on('activate', () => { if (!window) createWindow(ses) })
   if (verifying) {
     const deadline = setTimeout(() => { console.error('Temps d’espera de la prova d’Electron.'); app.exit(1) }, 90_000)
-    await verify().finally(() => clearTimeout(deadline))
+    await (args[0]==='--verify-styles-v9'?verifyNamedStyles():verify()).finally(() => clearTimeout(deadline))
   }
 }).catch(e => {
   console.error(messageOf(e))

@@ -23,6 +23,7 @@ export const pageCommands={
   Layouts:spec('Gestiona les pàgines'),LayoutProperties:spec('Edita el paper i el títol'),CopyLayout:spec('Duplica la pàgina'),
   ExportLayout:spec('Exporta plànols seleccionats en 3DM'),
   ImportLayout:spec('Importa plànols des d’un 3DM'),
+  SectionStyles:spec('Edita els estils de secció amb nom del 3DM v9'),
   ChangeSpace:spec('Mou o copia objectes entre el model i el paper'),
   CopyViewportToDetail:spec('Copia o mou una vista del model a un detall nou'),
   CopyDetailToViewport:spec('Copia la càmera d’un detall a una vista del model'),
@@ -769,8 +770,53 @@ function pageForm(m,ui,existing){
   form.onsubmit=e=>{e.preventDefault();try{const [n,w,h,count]=inputs.map(f=>f.value);const edited=newPage(n,+w,+h,+(count??0))
     changePages(m,s=>{if(!existing)return appendPage(s,edited);const page=active(s);for(const d of page.details){const resize=(v,i)=>v*(i%2?edited.height/page.height:edited.width/page.width);d.rect=d.rect.map(resize);if(d.boundary)d.boundary=d.boundary.map(q=>q.map(resize))}Object.assign(page,{name:n,width:+w,height:+h})});ui.changed();dlg.close();openPages(m,ui)}catch(err){ui.notice(err.message,true)}}
 }
+async function openNamedSectionStyles(model,ui) {
+  if (!ui.namedStyles || !ui.changeNamedStyle) throw Error('Aquesta edició no pot editar els estils de secció amb nom del 3DM v9.')
+  const source=model.namedSectionStyles, styles=await ui.namedStyles()
+  if (source!==model.namedSectionStyles) return
+  if (!styles.length) throw Error('No hi ha estils de secció amb nom al document.')
+  const form=element('form'), picker=element('select'), width=element('input'), color=element('input')
+  form.className='formrow';picker.dataset.namedStyle=''
+  for (const style of styles) picker.add(new Option(style.name,style.id))
+  width.type='number';width.min='.01';width.max='100';width.step='any';width.required=true;width.dataset.namedStyleWidth=''
+  color.type='color';color.dataset.namedStyleColor=''
+  const fields=[['Estil',picker],['Factor de gruix de vora',width],['Color de vora',color]]
+  for (const [label,control] of fields) {
+    const row=element('label',label+' ');row.append(control);form.append(row)
+  }
+  const inherited=element('label','Fixa un color de vora '), explicit=element('input')
+  explicit.type='checkbox';explicit.dataset.namedStyleExplicitColor=''
+  inherited.append(explicit);form.append(inherited)
+  explicit.onchange=()=>{color.disabled=!explicit.checked}
+  const submit=element('button','Aplica al document')
+  form.append(element('p','Els canvis de color i gruix s’apliquen a tots els elements que fan servir aquest estil.'),submit)
+  picker.onchange=()=>{
+    const row=styles.find(style=>style.id===picker.value)
+    width.value=row.style.width;color.value=row.style.color??'#000000'
+    inherited.hidden=row.style.color!==null
+    explicit.checked=row.style.color!==null
+    explicit.onchange()
+  }
+  picker.onchange()
+  const dialog=ui.dialog('Estils de secció amb nom',form)
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    if (submit.disabled) return
+    submit.disabled=true
+    try {
+      if (source!==model.namedSectionStyles) throw Error('El document o l’estil ha canviat.')
+      await ui.changeNamedStyle(picker.value,width.valueAsNumber,explicit.checked?color.value:null)
+      if (form.isConnected) dialog.close()
+    } catch (e) {ui.notice(e.message,true)}
+    finally {submit.disabled=false}
+  }
+}
 export function executePages(m,cmd,ids,args,axes0,opts,view,h){
   const ui=h.rui18?.()??{}
+  if (cmd==='SectionStyles') {
+    openNamedSectionStyles(m,ui).catch(error=>ui.notice(error.message,true))
+    return {}
+  }
   if (cmd==='ChangeSpace') {
     if (!ui.changeLayoutSpace) throw Error('Canvia d’espai necessita l’ajudant natiu de l’app.')
     const doc=m.doc

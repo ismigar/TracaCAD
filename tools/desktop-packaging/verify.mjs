@@ -95,6 +95,10 @@ try {
   const source=resolve(fixture,'Traça - Loft editat.3dm')
   const output=resolve(fixture,'Sortida.3dm')
   run(executable,['--verify',source,output])
+  if (!env.TRACA_V9_FIXTURE) throw Error('Cal la prova sintètica 3DM v9 per validar el paquet.')
+  run(executable,['--verify-styles-v9',resolve(env.TRACA_V9_FIXTURE),resolve(fixture,'Estils-editats-v9.3dm')])
+  run(executable,['--verify-styles-v9',resolve(dirname(env.TRACA_V9_FIXTURE),'Seccio-heretada-v9.3dm'),
+    resolve(fixture,'Estil-heretat-editat-v9.3dm')])
   const sourceBytes=readFileSync(source), outputBytes=readFileSync(output)
   const a=nativeNurbsRecords(sourceBytes), b=nativeNurbsRecords(outputBytes)
   assert.equal(a.length,1)

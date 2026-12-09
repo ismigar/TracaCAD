@@ -1374,7 +1374,7 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
             return
         }
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.standardizedFileURL == resources.appendingPathComponent("index.html").standardizedFileURL,
-              let body = message.body as? [String: Any], let operation = body["operation"] as? String, ["read-custom-meshes","extract-custom-mapping","match-mapping","apply-custom-mapping","apply-ocs-mapping","apply-surface-mapping","remove-mapping-channel","remove-render-contents","brep-invalid-faces","surface-seam","divide-surface-creases","rebuild-brep-edges","layout-read","layout-signatures","layout-write","section-views-write","section-clip-write","section-styles-detach","section-styles-attach","paste-named-section-objects","layout-export","layout-import","layout-change-space","purge-unused","hatch-read-lines","hatch-write-lines","mesh-to-subd","refine-subd","crease-subd","smooth-subd","subd-edge-weights","subd-repair","subd-expand-strip","subd-knife","subd-corner-vertices","subd-bevel-net","subd-reflect-net","subd-pack-grid","mesh-add-ngons","mesh-delete-ngons","subd-color-packs","refresh-embedded-block"].contains(operation),
+              let body = message.body as? [String: Any], let operation = body["operation"] as? String, ["read-custom-meshes","extract-custom-mapping","match-mapping","apply-custom-mapping","apply-ocs-mapping","apply-surface-mapping","remove-mapping-channel","remove-render-contents","brep-invalid-faces","surface-seam","divide-surface-creases","rebuild-brep-edges","layout-read","layout-signatures","layout-write","section-views-write","section-clip-write","section-styles-detach","section-styles-attach","section-styles-read","section-styles-edit","paste-named-section-objects","layout-export","layout-import","layout-change-space","purge-unused","hatch-read-lines","hatch-write-lines","mesh-to-subd","refine-subd","crease-subd","smooth-subd","subd-edge-weights","subd-repair","subd-expand-strip","subd-knife","subd-corner-vertices","subd-bevel-net","subd-reflect-net","subd-pack-grid","mesh-add-ngons","mesh-delete-ngons","subd-color-packs","refresh-embedded-block"].contains(operation),
               let archive = body["geometry"] as? [String: Any], let version = archive["archive3dm"] as? Int, (2...90).contains(version),
               let library = archive["opennurbs"] as? Int, Int(Int32.min)...Int(UInt32.max) ~= library,
               let encoded = archive["data"] as? String, encoded.utf8.count <= 178956972,
@@ -1385,8 +1385,10 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
         var faceBytes = Data()
         var mappingMeshIDs: [String] = []
         let namedSections = operation == "section-styles-detach" || operation == "section-styles-attach"
+        let editNamedStyle = operation == "section-styles-edit"
+        let listNamedStyles = operation == "section-styles-read"
         let readNamedBoundaries = operation == "layout-read" && body["namedSectionStyles"] as? Bool == true
-        let useGeometry9 = namedSections || (version == 90 && (readNamedBoundaries ||
+        let useGeometry9 = namedSections || editNamedStyle || listNamedStyles || (version == 90 && (readNamedBoundaries ||
             ["layout-import","purge-unused","paste-named-section-objects","refresh-embedded-block","rebuild-brep-edges","divide-surface-creases"].contains(operation)))
         if useGeometry9 {
             guard #available(macOS 14, *) else {
@@ -1594,6 +1596,30 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
             }
             faceBytes+=Data(ids.utf8)
             faceBytes+=source
+        } else if editNamedStyle || listNamedStyles {
+            guard version == 90, bytes.prefix(32) == Data("3D Geometry File Format       90".utf8) else {
+                replyHandler(nil,"Cal un fitxer 3DM v9 per editar els estils de secció."); return
+            }
+            parameter = editNamedStyle ? 1 : 0
+            if editNamedStyle {
+                guard let id = body["id"] as? String, UUID(uuidString:id) != nil,
+                      let width = body["width"] as? Double, width.isFinite,
+                      (0.01...100).contains(width) else {
+                    replyHandler(nil,"L’estil, el color o el gruix no és vàlid."); return
+                }
+                faceBytes = Data(id.utf8)
+                var value = width.bitPattern.littleEndian
+                withUnsafeBytes(of:&value) { faceBytes.append(contentsOf:$0) }
+                if body["color"] is NSNull {
+                    faceBytes.append(contentsOf:[0,0,0,0])
+                } else {
+                    guard let color = body["color"] as? String, color.utf8.count == 7, color.first == "#",
+                          let rgb = UInt32(color.dropFirst(),radix:16), rgb <= 0xffffff else {
+                        replyHandler(nil,"El color de vora no és vàlid."); return
+                    }
+                    faceBytes.append(contentsOf:[1,UInt8(rgb >> 16),UInt8((rgb >> 8) & 255),UInt8(rgb & 255)])
+                }
+            }
         } else if namedSections {
             guard version == 90, bytes.prefix(32) == Data("3D Geometry File Format       90".utf8) else {
                 replyHandler(nil,"Cal un fitxer 3DM v9 per traspassar els estils de secció."); return
@@ -1803,7 +1829,7 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
                     DispatchQueue.main.async { replyHandler("",nil) }
                     return
                 }
-                if mappingEdit || namedSections || operation == "remove-render-contents" || operation == "purge-unused" || operation == "layout-write" || operation == "section-views-write" || operation == "section-clip-write" || operation == "layout-export" || operation == "layout-import" || operation == "layout-change-space" || operation == "paste-named-section-objects" || operation == "refresh-embedded-block" || operation == "rebuild-brep-edges" {
+                if mappingEdit || namedSections || editNamedStyle || operation == "remove-render-contents" || operation == "purge-unused" || operation == "layout-write" || operation == "section-views-write" || operation == "section-clip-write" || operation == "layout-export" || operation == "layout-import" || operation == "layout-change-space" || operation == "paste-named-section-objects" || operation == "refresh-embedded-block" || operation == "rebuild-brep-edges" {
                     guard data.starts(with:Data("3D Geometry File Format ".utf8)) else {throw CocoaError(.fileReadCorruptFile)}
                     DispatchQueue.main.async { replyHandler(data.base64EncodedString(),nil) }
                     return
@@ -1813,6 +1839,12 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
                           signatures["pages"] is [String], signatures["details"] is [String:String]
                     else { throw CocoaError(.fileReadCorruptFile) }
                     DispatchQueue.main.async { replyHandler(signatures,nil) }
+                    return
+                }
+                if listNamedStyles {
+                    guard let output=try JSONSerialization.jsonObject(with:data) as? [String:Any],
+                          output["styles"] is [[String:Any]] else { throw CocoaError(.fileReadCorruptFile) }
+                    DispatchQueue.main.async { replyHandler(output,nil) }
                     return
                 }
                 if operation == "layout-read" {

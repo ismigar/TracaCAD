@@ -8,6 +8,9 @@ const limits = new Map([
   ['section-views-write', 8192], ['section-clip-write', 8192],
 ])
 const commands = new Set(['layout-read', 'layout-signatures', ...limits.keys()])
+const namedOperations = new Set(['layout-read', 'layout-signatures', 'section-styles-read',
+  'section-styles-edit', 'section-styles-detach', 'section-styles-attach'])
+const namedWrites = new Set(['section-styles-edit', 'section-styles-detach', 'section-styles-attach'])
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const modelLimit = 128 * 1024 * 1024
 const payloadLimit = 8 * 1024 * 1024
@@ -49,7 +52,55 @@ function requestForLayouts(request) {
   }
   return { operation, archive, count, payload }
 }
-function resultForLayouts(operation, bytes) {
+function requestForNamedStyles(request) {
+  const operation = request?.operation, version = request.geometry?.archive3dm
+  if (!namedOperations.has(operation) || request.geometry?.opennurbs !== 0 ||
+      !(version === 90 || version === 80 && operation === 'layout-signatures'))
+    throw Error('Aquesta operació no forma part dels estils de secció del 3DM v9.')
+  const archive = decodeArchive(request.geometry.data)
+  if (header(archive) !== version) throw Error('La versió 3DM indicada no coincideix amb l’arxiu.')
+  let payload = null, count = 0
+  if (operation === 'section-styles-edit') {
+    const { id, width, color } = request
+    if (typeof id !== 'string' || !new RegExp('^'+uuid+'$','i').test(id) ||
+        !Number.isFinite(width) || width<0.01 || width>100 ||
+        color !== null && (typeof color !== 'string' || !/^#[a-f0-9]{6}$/i.test(color)))
+      throw Error('Tria un estil, color i gruix de vora vàlids.')
+    const bytes = Buffer.alloc(8)
+    bytes.writeDoubleLE(width)
+    count = 1
+    payload = Buffer.concat([Buffer.from(id,'ascii'), bytes, color===null?Buffer.alloc(4):Buffer.from('01'+color.slice(1),'hex')])
+  } else if (operation === 'section-styles-attach') {
+    const copies = request.copies ?? ''
+    if (typeof copies !== 'string' || copies.length % 72 || copies.length > 72*65536 ||
+        copies.length && !new RegExp('^(?:'+uuid+')+$','i').test(copies))
+      throw Error('Les referències dels estils de secció no són vàlides.')
+    if (typeof request.source !== 'string' || request.source.length > 4*Math.ceil(64*1024*1024/3))
+      throw Error('L’origen dels estils ha de ser un 3DM v9 de fins a 64 MiB.')
+    const source = decodeArchive(request.source)
+    if (source.length > 64*1024*1024 || header(source)!==90)
+      throw Error('L’origen dels estils ha de ser un 3DM v9 de fins a 64 MiB.')
+    const prefix = Buffer.alloc(4)
+    prefix.writeUInt32LE(source.length)
+    count = copies.length/72
+    payload = Buffer.concat([prefix,source,Buffer.from(copies,'ascii')])
+  }
+  return {operation,version,archive,count,payload}
+}
+
+function resultForLayouts(operation, bytes, version=80) {
+  if (namedWrites.has(operation)) {
+    if (header(validateArchive(bytes)) !== 90) throw Error('No s’ha pogut conservar el format 3DM v9.')
+    return bytes.toString('base64')
+  }
+  if (operation === 'section-styles-read') {
+    const {styles} = JSON.parse(bytes.toString('utf8'))
+    if (!Array.isArray(styles) || styles.length > 8192 ||
+        !styles.every(row=>row && new RegExp('^'+uuid+'$','i').test(row.id) &&
+          typeof row.name==='string' && Number.isFinite(row.style?.width)))
+      throw Error('La resposta d’estils de secció no és vàlida.')
+    return {styles}
+  }
   if (limits.has(operation)) {
     if (header(validateArchive(bytes)) !== 80) throw Error('El plànol no s’ha pogut desar en 3DM v8.')
     return bytes.toString('base64')
@@ -63,10 +114,10 @@ function resultForLayouts(operation, bytes) {
       !value.pages.every(p => typeof p === 'string')) throw Error('Les signatures dels plànols no són vàlides.')
   return value
 }
-function run(helper, { operation, archive, count, payload }) {
-  const outputLimit = limits.has(operation) ? modelLimit : 8 * 1024 * 1024
+function run(helper, { operation, archive, count, payload, version=80 }) {
+  const outputLimit = (limits.has(operation) || namedWrites.has(operation)) ? modelLimit : 8 * 1024 * 1024
   return new Promise((resolve, reject) => {
-    const child = spawn(helper, [operation, '80', '0', String(count), String(archive.length)], {
+    const child = spawn(helper, [operation, String(version), '0', String(count), String(archive.length)], {
       cwd: path.dirname(helper),
       env: process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, PATH: path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32') }
@@ -94,7 +145,7 @@ function run(helper, { operation, archive, count, payload }) {
     child.stdin.end(payload || archive)
   })
 }
-function createLayoutKernel(helper) {
+function createLayoutKernel(helper, named=false) {
   let available = false, waiting = 0, pendingBytes = 0, tail = Promise.resolve()
   if (helper) {
     try { accessSync(helper, constants.X_OK); available = true } catch {}
@@ -103,7 +154,7 @@ function createLayoutKernel(helper) {
     available,
     async request(request) {
       if (!available) throw Error('No hi ha ajudant de plànols en aquesta edició.')
-      const input = requestForLayouts(request)
+      const input = named ? requestForNamedStyles(request) : requestForLayouts(request)
       const size = input.archive.length + (input.payload?.length || 0)
       if (waiting >= 4 || pendingBytes + size > 192 * 1024 * 1024)
         throw Error('Hi ha massa plànols pendents de comprovar.')
@@ -112,7 +163,7 @@ function createLayoutKernel(helper) {
       const result = tail.then(async () => {
         const bytes = await run(helper, input)
         return resultForLayouts(input.operation, limits.has(input.operation) && !bytes.length &&
-          (input.operation === 'layout-write' || input.operation === 'section-clip-write') ? input.archive : bytes)
+          (input.operation === 'layout-write' || input.operation === 'section-clip-write') ? input.archive : bytes, input.version)
       })
       tail = result.catch(() => {})
       try { return await result }
@@ -121,4 +172,4 @@ function createLayoutKernel(helper) {
   }
 }
 
-module.exports = { createLayoutKernel, requestForLayouts, resultForLayouts }
+module.exports = { createLayoutKernel, requestForLayouts, requestForNamedStyles, resultForLayouts }

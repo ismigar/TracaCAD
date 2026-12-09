@@ -55,6 +55,11 @@ const nativeVariants={
 if(nativeVariants[key]){
   const [os,files]=nativeVariants[key]
   const native=resolve(root,'dist-native-'+os,'traca-native')
+  const styles=['geometry9/OpenNURBS-LICENSE.txt','geometry9/OpenNURBS-zlib-notice.txt']
+  if(os==='windows') styles.push('geometry9/TracaGeometry9.exe')
+  else styles.push('geometry9/TracaGeometry9',os==='macos'?'geometry9/lib/librhino3dm_native.dylib':'geometry9/lib/librhino3dm_native.so')
+  if(os==='linux') styles.push('geometry9/OpenNURBS-android_uuid-BSD.txt')
+  files.push(...styles)
   for(const name of files)
     if(!existsSync(resolve(native,name)))throw new Error('Falta el nucli verificat de '+os+': '+name)
   resources.push({from:native,to:'traca-native',filter:files})

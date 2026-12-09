@@ -159,6 +159,10 @@ const xml = new XMLParser({
 const sortKeys = (_, v) => v && typeof v === 'object' && !Array.isArray(v)
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v
 
+// AppKit dictionaries do not guarantee insertion order; table order and values still matter.
+export const sameNamedStyles = (left,right) =>
+  JSON.stringify(left,sortKeys) === JSON.stringify(right,sortKeys)
+
 function equalRenderData(a, b) {
   // RDK v4 stores UTF-8 XML followed by embedded image data. The writer may reorder
   // XML attributes. Preserve child order, attribute values and the remaining binary bytes.
@@ -434,6 +438,20 @@ export async function attachNamedSectionStyles(input, original, transfer, copies
   after.tables.delete(namedSectionStyleRecord)
   verifyArchive(before, after)
   return result
+}
+
+// A named-style edit cannot alter the rest of the model or the native layouts.
+export async function verifyNamedStyleEdit(beforeBytes, afterBytes, nativeSignatures) {
+  const before=scan(beforeBytes,9), after=scan(afterBytes,9)
+  verifyArchive(before,after)
+  const r=await getKernel(), implicit=!before.tables.has('10000020/20008075')
+  const snapshot=(bytes,archive)=>owned(r.File3dm.fromByteArray(bytes),doc=>{
+    if(!doc) invalid()
+    return signature(doc,implicit,r,archive,true)
+  })
+  const a=snapshot(beforeBytes,before), b=snapshot(afterBytes,after)
+  verifyModel(a,b)
+  await verifyLayouts(a,b,beforeBytes,afterBytes,nativeSignatures)
 }
 
 // The legacy editor may normalize or drop records that the v9 reader itself

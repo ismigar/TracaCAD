@@ -10,6 +10,7 @@ import rhino from 'rhino3dm'
 import { Model } from '../src/model.js'
 import { nativeNurbsRecords } from '../src/cad-nurbs-history3dm.js'
 import { exportFabricationDXF } from '../src/cad-fabrication-export.js'
+import { gh2MeshFixture, ids as gh2MeshIds } from './helpers/gh2-mesh.mjs'
 import { newLoft } from './helpers/loft-3dm.mjs'
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url))
@@ -24,7 +25,7 @@ async function until(fn,label,count=100){
   throw Error(label)
 }
 
-test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft through real UI',{
+test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft and opens a GH2 mesh through real UI',{
   skip:!chrome&&'Defineix TRACA_CHROME després de npm run build',timeout:145000,
 }, async t=>{
   const r=await rhino()
@@ -109,4 +110,38 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const exported=Buffer.from(await ui('traca.copyDocumentBytes()'),'base64')
   assert.notDeepEqual(exported,Buffer.from(native))
   assert.deepEqual(nativeNurbsRecords(exported),nativeNurbsRecords(native))
+  const graphFixture=gh2MeshFixture({unknown:true})
+  const graphOpen=(bytes,name)=>ui('traca.openAux('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
+  assert.equal(await graphOpen(graphFixture,'Malla-prova.ghz'),true)
+  const state=await ui('traca.graphState()')
+  const byId=new Map(state.values.map(({id,outputs})=>[id,outputs]))
+  assert.deepEqual(byId.get(gh2MeshIds.counts).map(t=>t.branches.flatMap(b=>b.items)),[[5],[2],[6]])
+  assert.equal(state.graph.nodes.find(n=>n.id===gh2MeshIds.unknown).type,'unsupported')
+  assert.ok(state.graph.links.some(l=>l.to===gh2MeshIds.unknown))
+  const showMesh=async()=>{
+    assert.equal(await ui(`(()=>{
+      const node=document.querySelector('[data-id="${gh2MeshIds.mesh}"]');
+      if(!node)return false;
+      node.click();
+      return true;
+    })()`),true)
+    await until(()=>ui('traca.graphState().preview>0'),'La malla calculada no apareix a la vista.')
+  }
+  await showMesh()
+  async function graphDownload(option) {
+    await ui(`(()=>{
+      const menu=[...document.querySelectorAll('#graph-workbench select')]
+        .find(e=>e.querySelector('option[value="ghz"]'));
+      if(!menu)throw Error('Falta el menú de documents del graf.');
+      menu.value=${JSON.stringify(option)};
+      menu.dispatchEvent(new Event('change'));
+    })()`)
+  }
+  await graphDownload('ghz')
+  assert.deepEqual(await downloaded('Malla-prova.ghz'),Buffer.from(graphFixture))
+  await graphDownload('save')
+  assert.equal(await graphOpen(await downloaded('Malla-prova.tgraph'),'Malla-prova.tgraph'),true)
+  const reloaded=await ui('traca.graphState()')
+  assert.ok(reloaded.graph.links.some(l=>l.to===gh2MeshIds.unknown))
+  await showMesh()
 })
