@@ -40,6 +40,7 @@ for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'
 const [platform,arch,targets]=variant
 const resources=[{from:web,to:'traca-web',filter:['**/*']}]
 const nativeVariants={
+  'darwin-arm64':['macos',['TracaGeometry','lib/librhino3dm_native.dylib','OpenNURBS-LICENSE.txt']],
   'linux-x64':['linux',['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']],
   'win32-x64':['windows',['TracaGeometry.exe','OpenNURBS-LICENSE.txt','OpenNURBS-zlib-notice.txt']],
 }
