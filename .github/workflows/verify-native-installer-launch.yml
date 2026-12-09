@@ -1,0 +1,109 @@
+name: Validació directa dels paquets publicats
+on:
+  push:
+    branches: [codex/verify-native-installer-launch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            fuse: libfuse2
+          - runner: ubuntu-24.04
+            fuse: libfuse2t64
+    runs-on: ${{ matrix.runner }}
+    name: Arrencada AppImage FUSE (${{ matrix.runner }})
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - name: Prepara els requisits del sistema amfitrió
+        shell: bash
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get install -y --no-install-recommends ${{ matrix.fuse }} xvfb xauth
+          ls -l /dev/fuse
+          command -v gio
+          command -v xvfb-run
+      - name: Executa el fitxer AppImage des d’un llançador local
+        shell: bash
+        env:
+          TRACA_VERIFY_NORMAL: ${{ matrix.runner == 'ubuntu-24.04' && '1' || '0' }}
+        run: bash tools/desktop-packaging/verify-fuse-launch.sh
+  mac:
+    runs-on: macos-15
+    name: Diagnòstic de signatura Mac Apple Silicon
+    timeout-minutes: 8
+    steps:
+      - name: Verifica la signatura i consulta Gatekeeper sense canviar-lo
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --retry 2 -fsSL --proto '=https' https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.3/Traca-CAD-Desktop-2.160.3-mac-arm64.dmg -o traca.dmg
+          echo '297cb291254d84a824a720e77a9d63387425df0e933c78443cd8bfcf34cc41b0  traca.dmg' | shasum -a 256 -c
+          mkdir mount-traca
+          hdiutil attach -quiet -readonly -nobrowse -mountpoint "$PWD/mount-traca" traca.dmg
+          trap 'hdiutil detach "$PWD/mount-traca"' EXIT
+          bundles=("$PWD"/mount-traca/*.app)
+          test "${#bundles[@]}" -eq 1
+          codesign --verify --deep --strict "${bundles[0]}"
+          codesign -dv --verbose=2 "${bundles[0]}" 2>&1 | grep -E '^Signature=|^TeamIdentifier='
+          if spctl --assess --type execute --verbose=3 "${bundles[0]}"; then
+            echo 'Gatekeeper assessment accepted'
+          else
+            echo 'Gatekeeper assessment rejected (observació, no s’ha canviat cap protecció)'
+          fi
+          if xcrun stapler validate -v traca.dmg; then
+            echo 'DMG notarization ticket stapled'
+          else
+            echo 'No s’ha validat cap tiquet de notarització adjunt'
+          fi
+  windows:
+    runs-on: windows-latest
+    name: Diagnòstic Authenticode Windows x64
+    timeout-minutes: 10
+    steps:
+      - name: Verifica signatura de l’instal·lador i l’executable instal·lat
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $download = Join-Path $env:RUNNER_TEMP 'Traca-preview3.exe'
+          Invoke-WebRequest 'https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.3/Traca-CAD-Desktop-2.160.3-win-x64.exe' -OutFile $download
+          if ((Get-FileHash $download -Algorithm SHA256).Hash -ne '45e89f080a20c8e3f62d86d5317417ffe011731d569f89ca1a0795e6a08f28e2') { throw 'Error de checksum del paquet' }
+          Get-AuthenticodeSignature $download | ForEach-Object { Write-Output "Installer Authenticode: $($_.Status)" }
+          $location = Join-Path $env:RUNNER_TEMP 'Traca signature proof'
+          $p = Start-Process -FilePath $download -ArgumentList "/S /D=$location" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'La instal·lacio de prova ha fallat' }
+          $exe = Join-Path $location 'traca-cad-desktop.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No hi ha executable instal·lat' }
+          Get-AuthenticodeSignature $exe | ForEach-Object { Write-Output "Installed app Authenticode: $($_.Status)" }
+          Write-Output 'SmartScreen no modificat ni simulat.'
+  debian:
+    runs-on: ubuntu-24.04
+    name: Arrencada AppImage FUSE (Debian 12 en VM nova)
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - name: Prepara la VM de mesura
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils openssh-client
+      - name: Prova la preestrena dins de Debian
+        run: bash tools/desktop-packaging/verify-fuse-debian.sh
