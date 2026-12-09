@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -22,6 +24,13 @@ if (!variant || !arg || process.argv.length!==3) {
 const output=resolve(arg)
 if(existsSync(output))throw new Error('La carpeta de sortida ja existeix.')
 const desktop=resolve(root,'desktop'), web=resolve(root,'dist')
+function revision() {
+  execFileSync('git',['diff','--quiet','HEAD','--'],{cwd:root})
+  return execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim()
+}
+const commit=revision()
+execFileSync(process.execPath,[resolve(root,'scripts/build-web.mjs')],{cwd:root,stdio:'inherit'})
+if(revision()!==commit)throw new Error('El codi ha canviat durant la compilació.')
 const lock=JSON.parse(readFileSync(resolve(desktop,'package-lock.json'),'utf8'))
 const electronVersion=lock.packages?.['node_modules/electron']?.version
 if(!/^\d+\.\d+\.\d+$/.test(electronVersion??''))throw new Error('Cal fixar la versió d’Electron al lockfile.')
@@ -53,3 +62,7 @@ await build({
     linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
   },
 })
+
+if(revision()!==commit)throw new Error('El codi ha canviat durant l’empaquetament.')
+const webSha256=createHash('sha256').update(readFileSync(resolve(web,'app.js'))).digest('hex')
+writeFileSync(resolve(output,'build-source.json'),JSON.stringify({commit,webSha256,electronVersion},null,2)+'\n')

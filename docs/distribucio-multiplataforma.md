@@ -29,7 +29,7 @@ node tools/desktop-packaging/build.mjs ./dist-desktop
 node tools/desktop-packaging/verify.mjs ./dist-desktop
 ```
 
-La ruta de sortida ha de ser nova. El programa de proves no instal·la l’app
+La ruta de sortida ha de ser nova i el codi seguit per Git ha d’estar net. El programa de proves no instal·la l’app
 ni canvia el gestor predeterminat de fitxers. A Linux sense pantalla, posa
 `xvfb-run -a` davant de l’última ordre.
 

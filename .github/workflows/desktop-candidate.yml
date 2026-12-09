@@ -47,6 +47,7 @@ jobs:
         shell: bash
         run: |
           npm test
+          npm --prefix desktop test
           npm run audit:release
           npm run build
           npm run verify:occ
@@ -77,3 +78,4 @@ jobs:
             ${{ runner.temp }}/traca-desktop-packages/Traca-CAD-Desktop-*.dmg
             ${{ runner.temp }}/traca-desktop-packages/SHA256SUMS.txt
             ${{ runner.temp }}/traca-desktop-packages/acceptance.json
+            ${{ runner.temp }}/traca-desktop-packages/build-source.json
