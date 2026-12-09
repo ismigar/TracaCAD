@@ -13,16 +13,16 @@ if ($env:TRACA_OPENNURBS_8_ARCHIVE) {
 }
 $Expected = '97a6ca77b2defd9b6b68f66552c7fa7ea133b524132c898d06f82fd69b1c7c8f'
 if ((Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash -ne $Expected) {
-  throw 'L’empremta del codi font OpenNURBS no coincideix.'
+  throw 'Empremta incorrecta del codi font OpenNURBS.'
 }
 tar -xzf $Archive -C $Output
-if ($LASTEXITCODE) { throw 'No s’ha pogut extreure OpenNURBS.' }
+if ($LASTEXITCODE) { throw 'Error en extreure OpenNURBS.' }
 $Source = Join-Path $Output "opennurbs-$Revision"
 $Build = Join-Path $Output 'build'
 cmake -S (Join-Path $PSScriptRoot 'windows') -B $Build -A x64 "-DTRACA_OPENNURBS_SOURCE=$Source"
-if ($LASTEXITCODE) { throw 'No s’ha pogut preparar la compilació x64.' }
+if ($LASTEXITCODE) { throw 'Error en preparar la compilació x64.' }
 cmake --build $Build --config Release --target TracaGeometry fixture --parallel 3
-if ($LASTEXITCODE) { throw 'No s’ha pogut compilar l’ajudant de plànols.' }
+if ($LASTEXITCODE) { throw 'Error en compilar el nucli de plànols.' }
 Copy-Item -LiteralPath (Join-Path $Build 'Release/TracaGeometry.exe') -Destination $Output
 Copy-Item -LiteralPath (Join-Path $Build 'Release/fixture.exe') -Destination $Output
 Copy-Item -LiteralPath (Join-Path $Source 'LICENSE') -Destination (Join-Path $Output 'OpenNURBS-LICENSE.txt')
