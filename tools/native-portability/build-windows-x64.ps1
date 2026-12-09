@@ -24,6 +24,16 @@ if ((Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash -ne $Expected) {
 tar -xzf $Archive -C $Output
 if ($LASTEXITCODE) { throw 'Error en extreure OpenNURBS.' }
 $Source = Join-Path $Output "opennurbs-$Revision"
+if ($NamedStyles) {
+  # The public archive references a proprietary-tree debug visualizer that is absent.
+  # This is an optional CMake IDE/linker item, not runtime code. Guard only that exact block.
+  $CMakeFile = Join-Path $Source 'CMakeLists.txt'
+  $CMake = [System.IO.File]::ReadAllText($CMakeFile)
+  $Guard = '(?m)^if \(MSVC\)(?=\r?\n  target_sources\(OpenNURBS PRIVATE\r?\n    \$\{CMAKE_CURRENT_SOURCE_DIR\}/\.\./rhino4/SDK/Visualizers/opennurbs\.natvis)'
+  if ([regex]::Matches($CMake,$Guard).Count -ne 1) { throw 'El bloc públic natvis no coincideix amb el pin OpenNURBS v9.' }
+  $CMake = $CMake -replace $Guard,'if (MSVC AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../rhino4/SDK/Visualizers/opennurbs.natvis")'
+  [System.IO.File]::WriteAllText($CMakeFile,$CMake)
+}
 $Build = Join-Path $Output 'build'
 cmake -S (Join-Path $PSScriptRoot 'windows') -B $Build -A x64 "-DTRACA_OPENNURBS_SOURCE=$Source" "-DTRACA_V9_STYLES=$($NamedStyles.IsPresent)"
 if ($LASTEXITCODE) { throw 'Error en preparar la compilació x64.' }

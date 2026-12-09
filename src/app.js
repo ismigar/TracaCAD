@@ -32,7 +32,7 @@ import {
 import {form18} from './cad-interface18.js'
 import {Worksession,worksessionPanel} from './cad-worksession.js'
 import { getKernel, readModel9, writeModel9, verifyEditable9, hasNamedSectionStyles,
-  detachNamedSectionStyles, attachNamedSectionStyles, verifyNamedStyleEdit } from './interop-3dm9.js'
+  detachNamedSectionStyles, attachNamedSectionStyles, verifyNamedStyleEdit, sameNamedStyles } from './interop-3dm9.js'
 import { preserveArchiveFileName, readArchiveFileName } from './cad-3dm-file-name.js'
 import { clipStylesInArchive, preserveClipStyles } from './cad-clip-style-archive.js'
 import {prepareHatchLines} from './hatch-patterns.js'
@@ -873,7 +873,7 @@ async function boot() {
     await verifyNamedStyleEdit(source,bytes,nativeLayoutSignatures)
     const expected=styles.map(row=>row.id===id?{...row,style:{...row.style,width,color}}:row)
     const current=await namedStyles(bytes)
-    if (JSON.stringify(expected)!==JSON.stringify(current))
+    if (!sameNamedStyles(expected,current))
       throw Error('L’edició no ha conservat tots els estils de secció.')
     if (doc!==model.doc || revision!==model.revision || source!==model.namedSectionStyles)
       throw Error('El document ha canviat mentre s’editava l’estil.')
