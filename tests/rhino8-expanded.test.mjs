@@ -147,7 +147,7 @@ test('Smooth Symmetry at the start of an open curve: the smooth reflected join f
   })
 })
 
-// Optional live control: Rhino creates and replays Mirror; Traça only preserves it.
+// Optional live control: Rhino creates and replays Mirror; Traça recognizes a supported reflection.
 const mirror=process.env.TRACA_RHINO8_PROOF_MIRROR
 if(out){
   const seed=new Model(r)
@@ -157,7 +157,7 @@ if(out){
     writeFileSync(join(out,'MirrorSeed.json'),JSON.stringify({parent}),{flag:'wx'})
   }finally{seed.dispose()}
 }
-if(mirror)test('A native Rhino Mirror remains opaque and byte-identical through the packaged app, then recalculates in Rhino',t=>{
+if(mirror)test('A native Rhino Mirror remains byte-identical through the packaged app, then recalculates in Rhino',t=>{
   const m=new Model(r)
   t.after(()=>m.dispose())
   const bytes=name=>readFileSync(join(mirror,name))
@@ -170,15 +170,15 @@ if(mirror)test('A native Rhino Mirror remains opaque and byte-identical through 
   assert.ok(receipt.rhino.startsWith('8.'))
   m.load(before)
   const report=nativeHistoryStatus(m,before)
-  assert.equal(report.recalculable,0)
-  assert.equal(report.preservedOnly,1)
+  assert.equal(report.recalculable,1)
+  assert.equal(report.preservedOnly,0)
   assert.equal(m.entries().length,2)
   near(measure(m,original.child,'curve'),[[-2,1,0],[-3.5,2.5,0],[-5,4,0]])
   assertPreservedNativeHistory(report,packed)
   m.load(packed)
   assert.equal(m.entries().length,3)
-  assert.equal(nativeHistoryStatus(m,packed).recalculable,0)
-  assert.equal(nativeHistoryStatus(m,packed).preservedOnly,1)
+  assert.equal(nativeHistoryStatus(m,packed).recalculable,1)
+  assert.equal(nativeHistoryStatus(m,packed).preservedOnly,0)
   near(measure(m,original.child,'curve'),[[-2,1,0],[-3.5,2.5,0],[-5,4,0]])
   m.load(after)
   assert.equal(m.entries().length,3)

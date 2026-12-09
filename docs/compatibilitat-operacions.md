@@ -9,7 +9,9 @@ Objectiu: continuar el treball amb **un únic 3DM v8**, sense barrejar els nivel
 | **Symmetry**, corba oberta i continuïtat de posició | Sí. La meitat reflectida segueix la font. | Sí: després d’editar a Rhino, la corba passa a `[0,3,2] → [-6,7,2]`; el retorn recalcula i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractIsoCurve**, superfície d’una cara i domini complet | Sí. La corba conserva el paràmetre relatiu en moure la superfície. | Sí: després d’editar a Rhino, els extrems són `[0,1,2] → [8,1,2]`; Traça torna a editar i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractClippingSlices**, tall pla d’una esfera | Sí. En moure l’esfera 1 mm en X, el tall es mou 1 mm en X; conserva la identitat. | Rhino obre geometria i detecta el registre. El tall **no** ha seguit l’edició en la prova de Rhino executada; no s’ha verificat el recàlcul en Rhino. | Pendent de provar amb l’app. |
-| Registre desconegut o amb una peça d’origen absent | **Preservat, no recalculable**. Es bloqueja desar si la sortida perd el registre. | Amb una extrusió nativa de Rhino 8 (`ExtrudeCrv`): Traça conserva el registre intacte després d’afegir una línia independent, però no el recalcula. | Mateix límit. |
+| **Mirror**, còpia d’una línia amb pla fix | Sí, a partir d’un registre natiu de Rhino v8 reconegut. | Sí: la línia segueix l’entrada de Z=2 a Z=4. | Pendent de provar. |
+| **ExtrudeCrv**, un rectangle horitzontal tancat, direcció +Z i sense tapes | Sí, a partir d’un registre natiu de Rhino v8 amb les opcions del cas verificat. | Sí: l’extrusió passa de Z=2–6 a Z=4–8. | Pendent de provar. |
+| Registre desconegut o amb una peça d’origen absent | **Preservat, no recalculable**. Es bloqueja desar si la sortida perd el registre. | Es conserva el registre, no es promet el recàlcul. | Mateix límit. |
 | 3DM sense historial natiu | **Només geometria** pel que fa a Rhino. Pot contenir historial propi de Traça. | L’extrusió bessona generada a Rhino 8 sense gravar historial s’obre com a geometria sola. | Mateix límit. |
 
 Per passar entre Rhino 8, Rhino 9 i Traça, tria **3DM v8**. Fora dels casos anteriors, un registre visible o un fitxer que s’obre **no** demostra que l’altra app el pugui recalcular. Això no converteix la cronologia de Fusion ni els grafs de Grasshopper en historial natiu.
@@ -26,7 +28,7 @@ La primera prova genera els models de partida i desats de Traça i anota els UUI
 
 ### Controls de Rhino: ExtrudeCrv amb i sense historial
 
-S’han creat dues extrusions independents a Rhino 8.37 a partir d’un rectangle tancat, amb `DeleteInput=No`. En el primer fitxer s’ha gravat historial i Rhino confirma que el resultat té un registre. Traça el marca com a **preservat**; en afegir-hi una tercera línia sense relació amb l’extrusió i desar, el registre original es conserva byte a byte. El segon fitxer, amb la mateixa geometria i sense gravar historial, es marca com a **només geometria**. Fer servir aquest segon arxiu com a possible desat del primer activa correctament la protecció contra pèrdua. Cap dels fitxers sintètics inclou dades ni dissenys de l’usuari.
+S’han creat dues extrusions independents a Rhino 8.37 a partir d’un rectangle tancat, amb `DeleteInput=No`. En el primer fitxer s’ha gravat historial i Rhino confirma que el resultat té un registre. La versió d’aquell control encara el marcava com a **preservat**; en afegir-hi una tercera línia sense relació amb l’extrusió i desar, el registre original es conserva byte a byte. El segon fitxer, amb la mateixa geometria i sense gravar historial, es marca com a **només geometria**. Fer servir aquest segon arxiu com a possible desat del primer activa correctament la protecció contra pèrdua. Cap dels fitxers sintètics inclou dades ni dissenys de l’usuari.
 
 ## Ampliació amb Rhino 8.37 (9 de desembre de 2026)
 
@@ -92,7 +94,7 @@ anterior d’`ExtractClippingSlices` a Rhino continua sense recàlcul verificat.
 Rhino 8 va crear una còpia reflectida d’una línia i en va gravar l’historial
 natiu. El DMG de Traça va obrir aquest 3DM, hi va afegir una caixa independent
 i el va desar mantenint els **645 bytes** del registre originals. Traça el
-marca «per continuar a Rhino»: **no recalcula Mirror**. En reobrir la còpia
+marcava «per continuar a Rhino»: aquella versió encara **no recalculava Mirror**. En reobrir la còpia
 de Traça a Rhino, vam pujar la línia d’entrada 2 mm. La línia reflectida també
 va passar de Z=0 a Z=2, amb els mateixos extrems X/Y i l’historial encara actiu.
 
@@ -111,3 +113,42 @@ la còpia intacta en un directori amb `Mirror-Rhino8.3dm`,
 ```sh
 TRACA_RHINO8_PROOF_MIRROR=/tmp/traca-rhino8-prova-nova node --test tests/rhino8-expanded.test.mjs
 ```
+
+### Mirall i extrusió amb recàlcul a Traça
+
+El codi nou adopta dos casos limitats d’historial **creat a Rhino**. No
+genera registres natius nous per a aquestes dues ordres de Traça.
+Quan s’edita la font, desa la geometria i conserva el registre original
+byte a byte en el mateix **.3dm v8**. Els fitxers amb una variant no
+reconeguda, una referència absent o geometria que no concorda amb el
+registre es conserven sense prometre recàlcul. Per exemple, no es dona
+suport aquí a miralls de superfícies o subcorbes, ni a extrusions amb
+tapes, dos costats, conicitat, direcció obliqua o perfils múltiples.
+
+La implementació és pròpia, a partir de fitxers sintètics creats amb Rhino
+8.37 i de les referències públiques de McNeel:
+[Transform.Mirror](https://developer.rhino3d.com/api/rhinocommon/rhino.geometry.transform/mirror),
+[ExtrudeCrv](https://docs.mcneel.com/rhino/8/help/en-us/commands/extrudecrv.htm)
+i [Extrusion](https://developer.rhino3d.com/api/rhinocommon/type/rhino.geometry.extrusion/).
+No distribueix els executables de Rhino, els fitxers de prova generats
+per Rhino ni el seu codi.
+
+Per repetir la prova completa, prepara un 3DM v8 de mirall com en la secció
+anterior i un `ExtrudeCrv-native.3dm` amb historial activat, un rectangle
+tancat de dimensions 4 × 3 a XY, origen (0,0,0), i l’ordre
+`_-ExtrudeCrv _DeleteInput=_No _Solid=_No 4`. Fes servir només dades
+sintètiques. Executa:
+
+```sh
+TRACA_RHINO8_SIMPLE_INPUT=/ruta/entrades-sintetiques TRACA_RHINO8_SIMPLE_EXCHANGE=/ruta/intercanvi-nou node --test tests/rhino8-simple-history.test.mjs
+cp scripts/verify-rhino8-simple-history.py /ruta/intercanvi-nou/
+```
+
+Amb el recàlcul automàtic de l’historial activat, llança la sonda des del
+Rhino 8 ja obert amb `rhinocode script`. Obre els dos fitxers temporalment
+en documents sense finestra, mou les fonts, comprova els UUID i escriu
+fitxers diferents amb les mesures. No obre ni canvia el document de
+l’usuari. Després verifica el retorn amb les dues variables
+`TRACA_RHINO8_SIMPLE_INPUT` i `TRACA_RHINO8_SIMPLE_RETURN` (directori
+d’intercanvi) i el mateix test. El test també comprova que la desaparició
+de la font no s’anunciï com a recàlcul.
