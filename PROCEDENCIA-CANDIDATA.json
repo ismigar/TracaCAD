@@ -75,8 +75,9 @@
     }
   },
   "inventory": {
+    ".gitattributes": "e5d0cc91d3018605294491ca9c08ed341ae7a4fd489d957cd09af55bfc5eb329",
     ".github/workflows/ci.yml": "813a03c21d6f59be58827a5af38ee4ad3a9457ff6510d38b3246290379e8e6d8",
-    ".github/workflows/desktop-candidate.yml": "5b445f7c437c1b3a52c099038720223ea6c3a060a4cec42a0378d7d7e5d0d1dd",
+    ".github/workflows/desktop-candidate.yml": "c4d52ec759f9d9c2c244c6e3b71a09c55f2bec6e564c52a89f00c32cb9a173fc",
     ".gitignore": "285b089bbb9a316a11888319e939afe4ec758a943901767e4b4e0b7e1a85c390",
     "Exemples/Joieria-parametrica.md": "816bd0b700571783898679ba7e4832a565cef04dfaef5554dc5ca381d980f324",
     "Exemples/Joieria-parametrica.tgraph": "2d483cefc42d4980b66ad75476bf17233ec582490dc67fb88cfb12bceef97ae7",
@@ -95,7 +96,7 @@
     "desktop/tests/document.test.cjs": "ceae319daa3fde3ba2357ac54d22f57851db2daace879a7d4e63cd7110952fd2",
     "docs/app-nativa-mac.md": "e257541973bf097ca187280c18ea5b5a0d3bfcdc58b49ccd0d4aa2af8b01eee5",
     "docs/compatibilitat-3dm.md": "befe5942ef95d4e43830df72bc819c4d2068f4038c99b7ff214900f8ffedab90",
-    "docs/compatibilitat-fabricacio.md": "c7c5ff8e7905df4febacec95e0c12cbafa9fb79025be5bc419c7c15f60cf0ecb",
+    "docs/compatibilitat-fabricacio.md": "b585f1571c65e7c32a932ff5c1ae60c4a29406c8b33261cafaccb969c28c63a6",
     "docs/compatibilitat-gh2-publica.md": "74e6b38e52676344966c7a8006644d06b21e1a8b98062ce925ea79c7040cd297",
     "docs/compatibilitat-operacions.md": "4ea4077dd37d8735b84c8bee2dcea7c67ef0d840d898d0ff2c03601d9508067b",
     "docs/components-parametrics-portables.md": "c374b7ac545fc8419a76967f5ff3ff1370376376c7aecb6f5ef62d3dad3900c8",
@@ -601,6 +602,7 @@
     "tools/desktop-packaging/build.mjs": "5d4658c80072c7f1b88cffbeae1a1da974858d4014845b287c449a99173aebed",
     "tools/desktop-packaging/package-lock.json": "cba6864fbfc140a7fe1986e4d258bbbcedc200bf77b171f11c02d0025de6826f",
     "tools/desktop-packaging/package.json": "b55c8b939d2de524974f77ffee2c2376c6d2b10b65edec3ed242e1d9b57c0969",
+    "tools/desktop-packaging/verify-source.mjs": "8eb7d0a4ffcfc18f6fdd913af9eb209387e239ee834696eb2c914b72efdfb9e9",
     "tools/desktop-packaging/verify.mjs": "9203d58e51cc354780241aab9275ccd4741db4d533f06e01083d147dc400839b"
   },
   "verifiedKernelRelink": {

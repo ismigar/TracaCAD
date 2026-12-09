@@ -46,6 +46,7 @@ jobs:
       - name: Proves de codi i construcció web
         shell: bash
         run: |
+          node tools/desktop-packaging/verify-source.mjs
           npm test
           npm --prefix desktop test
           npm run audit:release
