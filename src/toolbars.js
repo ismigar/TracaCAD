@@ -227,6 +227,7 @@ export function makeToolbars(submit) {
     const canvas=document.createElement('canvas')
     canvas.setAttribute('aria-hidden','true')
     icon(canvas,cmd,toolbarColor(cmd,'#387a9a'))
+    b.append(canvas)
     cell.append(b);grid.append(cell)
     b.addEventListener('click',()=>close())
     if(!alt)continue

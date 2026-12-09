@@ -98,12 +98,13 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   })()`)
   await rpc('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
-  await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
+  await until(()=>ui('document.documentElement.dataset.ready==="true"'),'Traça no està preparada: '+await ui('document.querySelector("#prompt").textContent'))
   const tools=await ui(`(()=>{
     const rail=document.querySelector('#tools'),panel=document.querySelector('main > aside');
     const icons=[...document.querySelectorAll('#panel-tabs [data-rhino-panel-icon], #layer-tools [data-rhino-panel-icon]')]
       .every(el=>getComputedStyle(el).maskImage!=='none' && getComputedStyle(el).maskImage!=='');
     const canvas=rail.querySelector('canvas');
+    if(!canvas)throw Error('Falten les icones de la barra Principal');
     const pixels=canvas.getContext('2d').getImageData(0,0,48,48).data;
     const painted=pixels.some((v,i)=>i%4===3&&v>0);
     document.querySelector('#panel-tabs [data-panel="materials"]').click();
