@@ -1,0 +1,56 @@
+name: Prova d’actualització preestrena 2 a 3
+on:
+  push:
+    branches: [codex/verify-preview3-upgrade]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upgrade:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            name: macos-arm64
+            extension: dmg
+          - os: windows-latest
+            name: windows-x64
+            extension: exe
+          - os: ubuntu-22.04
+            name: linux-x64
+            extension: AppImage
+    runs-on: ${{ matrix.os }}
+    name: Upgrade (${{ matrix.name }})
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - name: Baixa els instal·ladors exactes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/ismigar/TracaCAD/actions/runs/48385770475 --jq '[.head_sha,.status,.conclusion]|join(" ")')" = '5484462599389b4d929fcf93564111e95770efeb completed success'
+          gh release download v2.160.3-preview.2 -R ismigar/TracaCAD -p 'Traca-CAD-Desktop-*.${{ matrix.extension }}' -p proves-paquets.json -D "$RUNNER_TEMP/preview2"
+          gh run download 48385770475 -R ismigar/TracaCAD -n traca-desktop-candidate-${{ matrix.name }} -D "$RUNNER_TEMP/preview3"
+      - name: Actualitza l’app conservant un projecte i el seu perfil
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = Linux ]; then
+            xvfb-run -a node tools/desktop-packaging/verify-upgrade.mjs "$RUNNER_TEMP/preview2" "$RUNNER_TEMP/preview3" "$RUNNER_TEMP/upgrade-proof.json"
+          else
+            node tools/desktop-packaging/verify-upgrade.mjs "$RUNNER_TEMP/preview2" "$RUNNER_TEMP/preview3" "$RUNNER_TEMP/upgrade-proof.json"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: preview3-upgrade-${{ matrix.name }}
+          path: ${{ runner.temp }}/upgrade-proof.json
+          if-no-files-found: error
+          retention-days: 7
