@@ -5,6 +5,9 @@ import { graphPaper } from './gh2-functions.js'
 import { registerGH2Views } from './gh2-views.js'
 import { owned } from './model.js'
 import { scalarAt } from './gh2-fields.js'
+import { applyAffine } from './gh2-affine.js'
+import { curveOperators } from './graph-gh2-curves.js'
+import { meshData, meshNormals, pointValue, vectorValue } from './gh2-mesh-data.js'
 import { plane, shape } from './graph-gh2-geometry.js'
 // Components whose GH2 input/output semantics differ from the installed GH1 graph operators.
 export function registerGrasshopper2Components(def) {
@@ -36,6 +39,29 @@ export function registerGrasshopper2Components(def) {
       return [shape('Circle', [pl.origin, radius], pl)]
     },
   )
+  def(
+    'gh2Move', 'Desplaça GH2', 'Grasshopper 2', ['Forma', 'Vector'], ['Forma', 'Transformació'], [],
+    ([shape, motion], params) => {
+      const delta = motion?.kind === 'vector' ? motion.v : null
+      if (!Array.isArray(delta) || delta.length !== 3 || !delta.every(Number.isFinite))
+        throw Error('Cal un vector de desplaçament finit.')
+      const matrix = [[1, 0, 0, delta[0]], [0, 1, 0, delta[1]], [0, 0, 1, delta[2]], [0, 0, 0, 1]]
+      return [applyAffine(shape, matrix, params), { kind: 'transform', matrix }]
+    }, { optional: [0] },
+  )
+  def('gh2EvaluateLength', 'Avalua a la longitud GH2', 'Grasshopper 2',
+    ['Corba', 'Longitud', 'Normalitzada'], ['Punt', 'Tangent', 'Posició'], [], curveOperators.gh2EvaluateLength)
+  def('gh2MeshVertices', 'Vèrtexs de malla GH2', 'Grasshopper 2',
+    ['Malla'], ['Vèrtexs', 'Normals', 'Colors'], [], ([mesh], params) => {
+      const data = meshData(mesh, params)
+      return [data.vertices.map(pointValue), meshNormals(data).map(vectorValue), data.colours ?? []]
+    }, { listOutputs: [0, 1, 2], separateIterations: true })
+  // These controls supply a single stored value, or an entire saved branch list.
+  def('gh2Control', 'Control GH2', 'Grasshopper 2', ['Valor'], ['Valor'], [], ([value]) => [value])
+  for (const [type, label] of [['gh2Preset', 'Selecció predefinida GH2'], ['gh2ValueList', 'Llista de valors GH2']])
+    def(type, label, 'Grasshopper 2', ['Valors'], ['Valors'], [], undefined, {
+      computeTree: ([values]) => [values],
+    })
   for (const [type, label] of [
     ['gh2Panel', 'Panell de dades GH2'],
     ['gh2Data', 'Paràmetre GH2'],

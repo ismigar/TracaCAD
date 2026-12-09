@@ -217,8 +217,9 @@ function renderMappingChannels(kernel, object, material, meshes) {
 }
 
 export function makeRenderScene(model, views, settings, viewName=views.active, solarOverride) {
-  const v = views.views.find((v) => v.name === viewName),
-    c = v.camera
+  const v = views.views.find((v) => v.name === viewName)
+  views.prepareCamera?.(v) // Use the current viewport even when the next animation frame has not run.
+  const c = v.camera
   const objects = [],
     lights = [],
     lo = [Infinity, Infinity, Infinity],

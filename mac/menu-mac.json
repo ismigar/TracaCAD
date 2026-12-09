@@ -28,6 +28,7 @@
     {"title":"Quatre vistes","command":"4View"},
     {"title":"Una vista","command":"OneView"},
     {"title":"Nova vista flotant","command":"NewFloatingViewport"},
+    {"title":"Renderitza amb Cycles…","command":"Render"},
     {"title":"Navegador auxiliar","script":"_-WebBrowser _Visible _Toggle _Enter"}]},
   {"title":"Finestra","children":[
     {"title":"Minimitza","native":"minimize","key":"m"},

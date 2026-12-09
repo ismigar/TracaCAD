@@ -1,5 +1,5 @@
 // Small interface map: component IDs, serialized types and ports corroborated against
-// https://www.rhino3d.com/docs/grasshopper2/ (36 documented identities).
+// Public component specs by GUID plus the GroupObject ID in the GH2 SDK.
 // No bundled sample graph, plugin code or extended compatibility catalog.
 // Latest port shapes can differ; the GHZ reader keeps unsupported variants unchanged.
 const data = [
@@ -641,5 +641,35 @@ const data = [
     ]
   ]
 ]
-export const gh2Types = new Map(data.map(([type, className, guid, name, plugin, library, inputs, outputs]) =>
+const grasshopper = '00000000-390c-4df5-8778-eca7227dc7cb'
+const control = (type, className, guid, name) =>
+  [type, 'Grasshopper2.Parameters.Special.' + className, guid, name, grasshopper, 'Grasshopper', [], []]
+// IDs, labels and access from the public component specifications; no example assets are bundled.
+// https://developer.rhino3d.com/api/gh2/type/grasshopper2.specialobjects.groupobject/
+const useful = [
+  ['group', 'Grasshopper2.SpecialObjects.GroupObject', '00000000-a510-4750-84a8-2494cf1a3b17',
+    'Group', grasshopper, 'Grasshopper', [], []],
+  // The SDK exposes these types; each document carries its own variable ports.
+  ['gh2Cluster', 'Grasshopper2.Components.Standard.Chain', '00000000-3baf-4e2d-8f59-4be3e23087bf',
+    'Chain', grasshopper, 'Grasshopper', [], []],
+  ['gh2Cluster', 'Grasshopper2.Components.Standard.Cluster', '00000000-5b8c-4ffa-b0d9-38e86ca1f51d',
+    'Cluster', grasshopper, 'Grasshopper', [], []],
+  control('gh2Data', 'Shout', '00000000-0f71-4e41-9379-bbc5c94e3bfb', 'Shout'),
+  control('gh2Data', 'Listen', '00000000-0400-48a6-95da-69f309009e06', 'Listen'),
+  control('gh2Preset', 'PresetPickerObject', '00000000-e0cf-4b05-8593-87c92b14d2c1', 'Preset Picker'),
+  control('gh2Control', 'ProtractorObject', '00000000-d535-44e2-8c42-bc955b7924a7', 'Protractor'),
+  control('gh2ValueList', 'ValueListObject', '00000000-58e4-43e4-970c-354ece1e30cd', 'Value List'),
+  control('gh2Control', 'ColourSwatchObject', '00000000-065a-44c8-9d5e-832f8e6e69a6', 'Colour Swatch'),
+  control('gh2Control', 'GradientEditorObject', '00000000-68a4-4c1a-a559-73f466031ec2', 'Gradient Editor'),
+  ['gh2Move', 'TransformComponents.Rigid.Move', '00000000-66ce-4411-a8c7-d145bc30fd36',
+    'Move', '00000000-7e83-41e4-b87b-d6b4014789d3', 'Transform',
+    [['Shape', null, 0], ['Motion', null, 0]], [['Moved Shape', null, 0], ['Transformation', null, 0]]],
+  ['gh2EvaluateLength', 'CurveComponents.Analysis.EvaluateLength', '00000000-8ade-46bb-a617-f82c63fe3926',
+    'Evaluate At Length', '00000000-cad3-4d9b-9200-fa69d1e03b09', 'Curve',
+    [['Curve', null, 0], ['Length', null, 0], ['Normalised', null, 0]], [['Point', null, 0], ['Tangent', null, 0], ['Locus', null, 0]]],
+  ['gh2MeshVertices', 'MeshComponents.Analysis.MeshVertices', '00000000-85fa-4416-8bf7-e9634a86a3a6',
+    'Mesh Vertices', '00000000-aef1-42fd-aa9b-cae05d3ede3d', 'Mesh',
+    [['Mesh', null, 0]], [['Vertices', null, 1], ['Normals', null, 1], ['Colours', null, 1]]],
+]
+export const gh2Types = new Map([...data, ...useful].map(([type, className, guid, name, plugin, library, inputs, outputs]) =>
   [guid, {type, className, guid, name, plugin, library, inputs, outputs}]))
