@@ -577,7 +577,8 @@
     "tests/gh2-public-controls.test.mjs": "b7652bc62d287b562759466aa5a8e0254fd5afd2237c7340d8618df8a350d8d5",
     "tests/native-render-harness.swift": "c344b4106d10c2be2740368ea8f5b778795b56c71555ac8773b91152b1f59e37",
     "tests/operation-matrix.test.mjs": "0bf66af073a7c664f0c3d1b559af258cb4fe5096ad1c261891fd682d79a3aacf",
-    "tests/run-native-render.sh": "fe179a640644a80b05ccfeae15b2fc9887cc6eba886a1899cebe0ad77c39c856"
+    "tests/run-native-render.sh": "fe179a640644a80b05ccfeae15b2fc9887cc6eba886a1899cebe0ad77c39c856",
+    ".github/workflows/ci.yml": "813a03c21d6f59be58827a5af38ee4ad3a9457ff6510d38b3246290379e8e6d8"
   },
   "verifiedKernelRelink": {
     "variant": "amd64 single-threaded, offline",

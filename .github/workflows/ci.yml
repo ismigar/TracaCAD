@@ -1,0 +1,82 @@
+name: CI Traça CAD
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: traca-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Proves i auditoria de fonts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - name: Verifica el manifest del codi font
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json, subprocess
+          manifest=Path("PROCEDENCIA-CANDIDATA.json")
+          expected=json.loads(manifest.read_bytes())["inventory"]
+          tracked=set(subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"))-{"",str(manifest)}
+          assert tracked == set(expected), (sorted(tracked-set(expected)), sorted(set(expected)-tracked))
+          for path, digest in sorted(expected.items()):
+              assert sha256(Path(path).read_bytes()).hexdigest() == digest, path
+          print(f"SHA-256 verified for {len(expected)} source files")
+          PY
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run audit:release
+      - run: npm run build
+      - run: npm run verify:occ
+
+  native:
+    name: macOS Apple Silicon
+    runs-on: macos-15
+    needs: quality
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Compila i prova l’app nativa
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          app="$RUNNER_TEMP/Traça CAD CI.app"
+          proof="$RUNNER_TEMP/traca-ci-loft"
+          node scripts/build-native-mac.mjs "$app"
+          codesign --verify --deep --strict "$app"
+          node scripts/make-rhino8-loft-proof.mjs "$proof"
+          "$app/Contents/MacOS/TracaCAD" --verify-native "$proof/Traça - Loft editat.3dm" "$proof/Sortida.3dm"
+          export TRACA_CI_PROOF="$proof"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          import { nativeNurbsRecords } from './src/cad-nurbs-history3dm.js'
+          const folder=process.env.TRACA_CI_PROOF
+          const a=nativeNurbsRecords(readFileSync(folder+'/Traça - Loft editat.3dm'))
+          const b=nativeNurbsRecords(readFileSync(folder+'/Sortida.3dm'))
+          assert.equal(a.length,1)
+          assert.deepEqual(b,a)
+          console.log('Native 3DM round-trip retained the complete Loft history.')
+          JS
