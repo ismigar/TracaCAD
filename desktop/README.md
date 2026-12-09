@@ -28,7 +28,7 @@ L’executable empaquetat accepta els mateixos dos fitxers amb `--verify`. Aques
 
 ### Plànols i seccions 3DM v8
 
-L’ajudant d’OpenNURBS de Linux x64 i Windows x64 rep fitxers com a bytes, no rutes.
+L’ajudant d’OpenNURBS de Linux x64, Windows x64 i macOS Apple Silicon rep fitxers com a bytes, no rutes.
 «ImportLayout» selecciona pàgines amb detalls d’una plantilla 3DM v8 existent;
 no en copia la geometria de l’espai de model no referenciada. «ExportLayout»
 desa els plànols seleccionats en un sol 3DM v8 reutilitzable que **sí conté

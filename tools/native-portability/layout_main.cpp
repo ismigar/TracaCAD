@@ -3,9 +3,11 @@
 #include <clocale>
 #include <cstdio>
 #include <cstring>
-#include <fcntl.h>
 #include <memory>
+#ifdef _WIN32
+#include <fcntl.h>
 #include <io.h>
+#endif
 #include <system_error>
 #include <vector>
 
@@ -52,8 +54,10 @@ int main(int argc, char** argv) {
     int count, size;
     if (!read_integer(argv[4], limit ? 1 : 0, limit, count) ||
         !read_integer(argv[5], 32, archive_limit, size)) return 2;
+    #ifdef _WIN32
     if (_setmode(_fileno(stdin), _O_BINARY) < 0 || _setmode(_fileno(stdout), _O_BINARY) < 0)
         return 3;
+    #endif
     std::setlocale(LC_NUMERIC, "C");
     ON::Begin();
     std::vector<unsigned char> bytes(static_cast<size_t>(size));

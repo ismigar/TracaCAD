@@ -72,6 +72,15 @@ jobs:
           foreach ($file in @('TracaGeometry.exe', 'OpenNURBS-LICENSE.txt', 'OpenNURBS-zlib-notice.txt')) {
             Copy-Item -LiteralPath (Join-Path $output $file) -Destination $dest.FullName
           }
+      - name: Compila i prova el nucli de plànols macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          tools/native-portability/build-macos-arm64.sh "$RUNNER_TEMP/traca-native-build"
+          mkdir -p dist-native-macos/traca-native/lib
+          install -m 755 "$RUNNER_TEMP/traca-native-build/TracaGeometry" dist-native-macos/traca-native/TracaGeometry
+          install -m 755 "$RUNNER_TEMP/traca-native-build/lib/librhino3dm_native.dylib" dist-native-macos/traca-native/lib/librhino3dm_native.dylib
+          install -m 644 "$RUNNER_TEMP/traca-native-build/OpenNURBS-LICENSE.txt" dist-native-macos/traca-native/OpenNURBS-LICENSE.txt
       - name: Empaqueta sense publicar
         shell: bash
         run: node tools/desktop-packaging/build.mjs "$RUNNER_TEMP/traca-desktop-packages"

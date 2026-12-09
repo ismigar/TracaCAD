@@ -21,3 +21,4 @@ dist/
 
 /dist-desktop/
 /dist-native-linux/
+/dist-native-macos/

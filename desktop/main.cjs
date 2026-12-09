@@ -13,7 +13,8 @@ const assets = new Set([
   'rhino3dm.min.js', 'kernels.js', 'kernel9.js', 'kernel-occ.js', 'kernel-occ-wasm.js', 'oeis-data.js',
 ])
 const { createLayoutKernel } = require('./layout-kernel.cjs')
-const nativePlatform = process.arch === 'x64' && ({linux:'linux',win32:'windows'})[process.platform]
+const nativePlatform = ({'linux-x64':'linux','win32-x64':'windows','darwin-arm64':'macos'})[
+  process.platform+'-'+process.arch]
 const nativePath = nativePlatform
   ? path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../dist-native-' + nativePlatform),
       'traca-native', process.platform === 'win32' ? 'TracaGeometry.exe' : 'TracaGeometry')
@@ -326,7 +327,7 @@ async function verify() {
         report.pages[0].width !== 297 || report.pages[0].height !== 210 || signatures.pages.length !== 1 ||
         Object.keys(signatures.details).length !== 1)
       throw Error('El 3DM desat no conté el plànol A4 i el detall natius.')
-    console.log('PASS ' + (process.platform === 'win32' ? 'Windows' : 'Linux') + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
+    console.log('PASS ' + (({ win32:'Windows', linux:'Linux', darwin:'macOS' })[process.platform]) + ' OpenNURBS · A4 297 × 210 mm · 1 detall · signatures després de reobrir')
     if (process.platform === 'win32') {
       // Edit the existing page in its actual properties form, not a second synthetic creation.
       await call('command', 'LayoutProperties')
