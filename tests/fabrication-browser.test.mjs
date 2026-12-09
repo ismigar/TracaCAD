@@ -78,7 +78,12 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
     return result.result.value
   }
   const open=(bytes,name)=>ui('traca.openNativeFile('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
-  const downloaded=name=>until(()=>readFile(path.join(downloads,name)).catch(()=>null),'Cap descàrrega '+name)
+  const downloaded=name=>until(async()=>{
+    const bytes=await readFile(path.join(downloads,name)).catch(()=>null)
+    if(!bytes?.length)return null
+    if(/\.step$/i.test(name)&&!bytes.subarray(-128).includes('END-ISO-10303-21;'))return null
+    return bytes
+  },'Cap descàrrega '+name)
   const select=id=>ui('traca.selectById(['+JSON.stringify(id)+'])')
   const exportUi=format=>ui(`(()=>{
     traca.command('Export');
@@ -139,6 +144,21 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const step=(await downloaded('Fabricacio.step')).toString('utf8')
   assert.match(step,/MANIFOLD_SOLID_BREP/)
   assert.match(step,/SI_UNIT\(\.MILLI\.,\.METRE\.\)/)
+  const countBeforeDXF=await ui('traca.state().items.length')
+  const browserDxf=Buffer.from(exportFabricationDXF(model,[line])).toString('base64')
+  const importWithMenu=(base,name)=>ui(`(()=>{
+    traca.command('ModelImport');
+    const field=document.querySelector('[data-model-import-file]');
+    if(!field)return false;
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(atob(${JSON.stringify(base)}),c=>c.charCodeAt(0))],${JSON.stringify(name)}));
+    field.files=transfer.files;
+    field.dispatchEvent(new Event('change'));
+    return true;
+  })()`)
+  assert.ok(await importWithMenu(browserDxf,'Tall-prova.dxf'))
+  await until(async()=>await ui('traca.state().items.length')===countBeforeDXF+1,'Fitxer → Importa no ha afegit el DXF')
+  assert.equal(await ui('traca.state().name'),'Fabricacio.3dm')
   const native=loft.model.bytes()
   await open(native,'Historial-unic.3dm')
   await select(loft.inputs[1]);await ui('traca.command("Move 0,0,0 0,0,3")')

@@ -2,6 +2,7 @@ import {Box3,Vector3} from 'three'
 import {owned} from './model.js'
 import {selectionArchive,pasteArchive} from './cad-clipboard18.js'
 import {importMeshFile} from './mesh-files.js'
+import {insertFabricationDXF,readFabricationDXF} from './cad-dxf-import.js'
 import {rememberViewport} from './cad-viewport.js'
 import {pages,changePages,executePages} from './cad-pages18.js'
 import {V} from './math.js'
@@ -80,8 +81,22 @@ export function form18(ui,title,fields,commit){
   form.onsubmit=e=>{e.preventDefault();try{const values=controls.map(([i,t])=>t==='checkbox'?i.checked:t==='number'?Number(i.value):i.value);const result=commit(...values);if(result!==false)d.close()}catch(err){ui.notice(err.message,true)}}
   return {}
 }
-function rawFile(ui,accept,onfile){
-  const input=dom('input');input.type='file';input.accept=accept;input.onchange=async()=>{try{const file=input.files[0];if(file)await onfile(new Uint8Array(await file.arrayBuffer()),file.name)}catch(e){ui.notice(e.message,true)}};input.click()
+function rawFile(ui,accept,onfile,{selector,maxBytesFor}={}){
+  const input=dom('input');input.type='file';input.accept=accept
+  if(selector)input.dataset[selector]=''
+  input.onchange=async()=>{
+    input.remove()
+    try{
+      const file=input.files[0]
+      if(!file)return
+      const max=maxBytesFor?.(file.name)
+      if(max&&file.size>max)throw Error('El fitxer supera la mida màxima admesa.')
+      await onfile(new Uint8Array(await file.arrayBuffer()),file.name)
+    }catch(e){ui.notice(e.message,true)}
+  }
+  input.addEventListener('cancel',()=>input.remove(),{once:true})
+  if(selector)document.body.append(input)
+  input.click()
 }
 function smallFile(m,geometryOnly){
   if(!m.subdKernel)throw Error('Cal carregar el nucli d’exportació 3DM.')
@@ -137,12 +152,30 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
     return {}
   }
   if(cmd==='ModelExport'||cmd==='ExportWithOrigin'){save(selectionArchive(m,ids,args[0]),basename()+'-selecció.3dm','3dm');return {}}
-  if(cmd==='ModelImport'){rawFile(ui,'.3dm,.stl,.obj',(bytes,name)=>{
-    if(!name.toLowerCase().endsWith('.3dm'))return h.changed(m.change(()=>importMeshFile(m,bytes,name)))
-    const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
-    try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
-    h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))})
-    return {}}
+  if(cmd==='ModelImport'){
+    const original=m.doc,revision=m.revision
+    const ensureSame=()=>{if(m.doc!==original||m.revision!==revision)throw Error('El model actiu ha canviat durant la importació. Torna-ho a provar.')}
+    const report=(kind,items)=>{h.changed(items);ui.notice(items.length+' objecte(s) '+kind+' importats al model.')}
+    document.querySelectorAll('input[data-model-import-file]').forEach(n=>n.remove())
+    rawFile(ui,'.3dm,.stl,.obj,.dxf',async(bytes,name)=>{
+      ensureSame()
+      const lower=name.toLowerCase()
+      if(lower.endsWith('.dxf')){
+        const parsed=readFabricationDXF(bytes)
+        const apply=units=>{ensureSame();report('DXF',insertFabricationDXF(m,parsed,units))}
+        if(parsed.units)apply(parsed.units)
+        else form18(ui,'Unitats del DXF',[['El fitxer no indica unitats. Tria les de la geometria.','', 'Millimeters',[
+          ['Millimeters','Mil·límetres'],['Centimeters','Centímetres'],['Meters','Metres'],['Inches','Polzades'],['Feet','Peus'],
+        ]]],apply)
+        return
+      }
+      if(!lower.endsWith('.3dm'))return h.changed(m.change(()=>importMeshFile(m,bytes,name)))
+      const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
+      try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
+      h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))
+    },{selector:'modelImportFile',maxBytesFor:name=>/\.dxf$/i.test(name)?20*1024*1024:null})
+    return {}
+  }
   if(['SaveACopy','SaveAsTemplate','SaveSmall','GeometryOnly3dm'].includes(cmd)){save(cmd==='SaveSmall'||cmd==='GeometryOnly3dm'?smallFile(m,cmd==='GeometryOnly3dm'):m.bytes(),basename()+(cmd==='SaveAsTemplate'?'-plantilla':'-còpia')+'.3dm','3dm');return {}}
   if(cmd==='NotesCommandFile'){save(new TextEncoder().encode((ui.history?.()||[]).join('\n')),'Historial.txt','txt');return {}}
   if(cmd==='Notes'){return form18(ui,'Notes del document',[['Notes','textarea',m.documentText('tracacad.notes')]],value=>{m.change(()=>m.documentText('tracacad.notes',value));refresh()})}
