@@ -15,6 +15,9 @@ https://openssl-library.org/source/license/
 La biblioteca Rhino3dm 8.6.0 és la de NuGet, amb font declarada al .nuspec:
 https://www.nuget.org/packages/Rhino3dm/8.6.0
 https://github.com/mcneel/rhino3dm/tree/8124dbaec6022814404d978f10953db541b0669f
+La recepta CMake de Rhino3dm per Linux compila zlib i android_uuid del submòdul openNURBS:
+https://github.com/mcneel/rhino3dm/blob/8124dbaec6022814404d978f10953db541b0669f/src/librhino3dm_native/CMakeLists.txt
+https://github.com/mcneel/opennurbs/tree/fe7be5f4dd51f0d1ff2e8a3cc6b02d3a3058f866
 
 L’inventari de la .3 identifica sis biblioteques històriques copiades a usr/lib.
 Aquesta nova recepta en copia zero; només usa el runtime verificat i les eines

@@ -3,6 +3,28 @@
     "sha256": "24da8e0e149b7211cbfb00a545189a1101cb18d1f27d4cfc1895837d2c30bc30",
     "size": 188392
   },
+  "desktopAsar": {
+    "document.cjs": {
+      "sha256": "d1af0e5681112d263ac7ed74e6d4e762003c7058af5d7a987dbdfba1738e3c32",
+      "size": 4144
+    },
+    "layout-kernel.cjs": {
+      "sha256": "d620c343af701e7d51c84b3fa42ffb46b0ae5c1971c9709322921d6f67db6cb8",
+      "size": 4814
+    },
+    "main.cjs": {
+      "sha256": "321b978acb0223a6049bfb53c1aff75015f10783844b6a3672c5a3ac26b89740",
+      "size": 20909
+    },
+    "package.json": {
+      "sha256": "652a19e2063273bc32146213919bf4e4be6fc30fe66b91d2b1c3a10c40d90bdd",
+      "size": 222
+    },
+    "preload.cjs": {
+      "sha256": "c2af3d3196eca419318a3eaaf25bf62b55d7b4b089bb4865dbc53feaca6c2ced",
+      "size": 2166
+    }
+  },
   "installers": {
     "Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage": {
       "sha256": "0a08e76d5110f3ebc788418be996c22343c697688da8fa352caebe952f57a8ba",
