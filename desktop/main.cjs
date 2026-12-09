@@ -419,7 +419,29 @@ async function verify() {
         advanced.report.pages.some(item=>item.details.length!==1) || (await state()).count!==reopened.count ||
         !(await readArchive(output)).bytes.equals(bytes))
       throw Error('La reobertura ha perdut els plànols, els detalls o la geometria original.')
-    console.log('PASS OpenNURBS · plantilla importada al formulari · punt mogut del model al paper · 3DM reobert')
+    await call('command', 'ChangeSpace')
+    if (!(await awaitUI("document.querySelector('#dialog[open] [data-change-space-objects]')")))
+      throw Error('No s’ha obert el formulari de canvi d’espai després de reobrir.')
+    await advance(`(()=> {
+      const page=document.querySelector('[data-change-space-page]')
+      const direction=document.querySelector('[data-change-space-direction]')
+      const list=document.querySelector('[data-change-space-objects]')
+      const copy=document.querySelector('[data-change-space-copy]')
+      for (const option of page.options) {
+        page.value=option.value; page.dispatchEvent(new Event('change'))
+        direction.value='M'; direction.dispatchEvent(new Event('change'))
+        list.value=${pointId}
+        if(list.value===${pointId}) break
+      }
+      if(list.value!==${pointId}) return false
+      copy.checked=true
+      list.form.requestSubmit()
+      return true
+    })()`)
+    if (!(await awaitUI(`traca.state().items.length===${reopened.count+1} &&
+                       !traca.state().items.some(item=>item.id===${pointId})`)))
+      throw Error('No s’ha pogut copiar al model el punt desat a l’espai de paper.')
+    console.log('PASS OpenNURBS · plantilla importada · punt mogut al paper, desat i reobert · còpia del paper al model')
 
   }
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,

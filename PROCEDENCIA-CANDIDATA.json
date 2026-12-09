@@ -90,7 +90,7 @@
     "desktop/README.md": "209c5ca9a8903804a61507de554ccc7f602a9b244e4e4cff9e81d0a6de99fbbf",
     "desktop/document.cjs": "d1af0e5681112d263ac7ed74e6d4e762003c7058af5d7a987dbdfba1738e3c32",
     "desktop/layout-kernel.cjs": "5ad22946b74aaa8e6176da47b811f455e7d1939200f720a5cf99413d0916642f",
-    "desktop/main.cjs": "e3c4bb76be644e37de24bedfcf9a88ce543d04a42e8407d80448cebbd6ace29d",
+    "desktop/main.cjs": "864196cab237cbfce72795cb619938dedc8669ce46054df0b463e5dccc9e0130",
     "desktop/package-lock.json": "149518ac79001768a941ace3e826e20c86d7a15929784696e6bef75d05cbc4de",
     "desktop/package.json": "6363598a6fa89ade765e45f8c7d7659b21b2e825622848c65be9531c51b72b02",
     "desktop/preload.cjs": "c5e3964d6701be981502cae8dd31b7fd943ec24d24a2f3c3975cc0a5d35ac36a",
