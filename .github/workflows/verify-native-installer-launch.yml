@@ -45,6 +45,9 @@ jobs:
     name: Diagnòstic de signatura Mac Apple Silicon
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Verifica la signatura i consulta Gatekeeper sense canviar-lo
         shell: bash
         run: |
@@ -69,11 +72,20 @@ jobs:
           else
             echo 'No s’ha validat cap tiquet de notarització adjunt'
           fi
+          hdiutil detach "$PWD/mount-traca"
+          trap - EXIT
+          if "$GITHUB_WORKSPACE/tools/desktop-packaging/verify-mac-distribution.sh" traca.dmg 297cb291254d84a824a720e77a9d63387425df0e933c78443cd8bfcf34cc41b0 AAAAAAAAAA; then
+            echo 'La porta de distribució ha acceptat una preestrena sense notaritzar' >&2
+            exit 1
+          fi
   windows:
     runs-on: windows-latest
     name: Diagnòstic Authenticode Windows x64
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Verifica signatura de l’instal·lador i l’executable instal·lat
         shell: pwsh
         run: |
@@ -89,6 +101,14 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No hi ha executable instal·lat' }
           Get-AuthenticodeSignature $exe | ForEach-Object { Write-Output "Installed app Authenticode: $($_.Status)" }
           Write-Output 'SmartScreen no modificat ni simulat.'
+          $refused = $false
+          try {
+            ./tools/desktop-packaging/verify-windows-distribution.ps1 -Installer $download -InstallerSha256 '45e89f080a20c8e3f62d86d5317417ffe011731d569f89ca1a0795e6a08f28e2' -InstalledExe $exe -PublisherCertSha256 ('0' * 64)
+          } catch {
+            if ($_.Exception.Message -notlike 'Falta una signatura Authenticode valida o un segell de temps:*') { throw }
+            $refused = $true
+          }
+          if (-not $refused) { throw 'La porta de distribucio ha acceptat el paquet sense signar' }
   debian:
     runs-on: ubuntu-24.04
     name: Arrencada AppImage FUSE (Debian 12 en VM nova)
