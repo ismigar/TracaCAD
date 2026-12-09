@@ -10,6 +10,9 @@ chmod 700 "$pkg"
 node scripts/make-rhino8-loft-proof.mjs "$p/fixtures"
 export TRACA_P="$p" TRACA_PKG="$pkg"
 unset APPIMAGE_EXTRACT_AND_RUN || true
+if [[ "${TRACA_VERIFY_NORMAL:-}" = 1 ]]; then
+  exec xvfb-run -a node tools/desktop-packaging/verify-fuse-normal.mjs
+fi
 # A standard launcher executes the AppImage itself, not extracted AppRun.
 cat >"$p/launch" <<'LAUNCH'
 #!/usr/bin/env bash

@@ -36,6 +36,8 @@ jobs:
           command -v xvfb-run
       - name: Executa el fitxer AppImage des d’un llançador local
         shell: bash
+        env:
+          TRACA_VERIFY_NORMAL: ${{ matrix.runner == 'ubuntu-24.04' && '1' || '0' }}
         run: bash tools/desktop-packaging/verify-fuse-launch.sh
   mac:
     runs-on: macos-15
