@@ -29,7 +29,18 @@ nsis7z 19.00 — https://nsis.sourceforge.io/Nsis7z_plug-in
 https://nsis.sourceforge.io/mediawiki/images/6/69/Nsis7z_19.00.7z
 6f2f3730049926f40442ee0c8b7d3e3dee7ace544d82467ff8059ea3f4201c58
 
-Continua pendent la font/llicència original de la variant d’elevate.exe del 2007
-i els termes redistribuïbles de d3dcompiler_47.dll 10.0.28000.2270.
+DirectXShaderCompiler (DXC) — NCSA. Compilació de Dawn que acompanya Electron 45.6.2:
+https://github.com/electron/electron/blob/v45.6.2/DEPS
+https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.129/DEPS
+https://dawn.googlesource.com/dawn/+/7b7e6ba30861edf1d646ec74f681661a74c659d1/DEPS
+https://chromium.googlesource.com/external/github.com/microsoft/DirectXShaderCompiler/+/f869e9f3ec345874890bd724d6ecb518a8a522cb
+Llicències de Dawn i Chromium: LICENSES.chromium.html de la mateixa compilació.
+
+La preversió .3 publicada encara incloïa una variant d’elevate.exe del 2007
+i d3dcompiler_47.dll 10.0.28000.2270 amb font/termes no tancats per Traça.
+Els candidats nous no inclouen cap dels dos fitxers: instal·lació per usuari
+i càrrega de D3DCompiler de System32. DXC, que és una peça diferent, es manté.
+Prova en un host Windows Server 2025, WebGL2 D3D11 i desat amb Loft i plànol:
+https://github.com/ismigar/TracaCAD/actions/runs/48401552644
 Inventari detallat:
 https://github.com/ismigar/TracaCAD/blob/main/docs/inventari-distribucio-preview.3.md

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import rhino3dm from 'rhino3dm'
 import { Model } from '../../src/model.js'
 import { nativeNurbsRecords } from '../../src/cad-nurbs-history3dm.js'
+import { desktopNotices } from './desktop-notices.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..')
 const folderArg=process.argv[2]
@@ -67,12 +68,7 @@ try {
       level='Packaged executable; NSIS installation not tested'
     }
   }
-  const expectedNotices={
-    linux:['AppImageKit-MIT.txt','squashfuse-0.1.100-LICENSE.txt','Rhino3dm-8.6.0-MIT.txt','Linux-fonts-i-avisos.txt'],
-    win32:['NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt','UAC-License.txt','nsis7z-19.00-License.txt',
-      'StdUtils-1.14-LGPL.txt','StdUtils-1.14-LGPL-clarification.txt','StdUtils-1.14-RHash.txt','StdUtils-1.14-BLAKE2.txt'],
-  }
-  for(const name of expectedNotices[process.platform]??[]){
+  for(const name of desktopNotices[process.platform+'-'+process.arch]??[]){
     const expected=readFileSync(resolve(root,'tools/desktop-packaging/notices',name))
     const actual=readFileSync(resolve(resources,'traca-web/Licenses/desktop',name))
     assert.deepEqual(actual,expected,'Avís de tercer absent o alterat: '+name)
@@ -82,6 +78,15 @@ try {
     let files=[]
     try{files=readdirSync(lib)}catch(e){if(e.code!=='ENOENT')throw e}
     assert.deepEqual(files,[],'L’AppImage porta biblioteques del sistema no esperades')
+  }
+  if(process.platform==='win32'){
+    for(const file of [resolve(dirname(resources),'d3dcompiler_47.dll'),resolve(resources,'elevate.exe')]){
+      try{
+        statSync(file)
+        assert.fail('L’instal·lador per usuari no ha de portar '+file)
+      }catch(e){if(e.code!=='ENOENT')throw e}
+    }
+    assert.ok(statSync(resolve(dirname(resources),'dxcompiler.dll')).isFile())
   }
   const actualWeb=createHash('sha256').update(readFileSync(resolve(resources,'traca-web/app.js'))).digest('hex')
   assert.equal(actualWeb,buildSource.webSha256,'Els recursos empaquetats no coincideixen amb la compilació.')
@@ -103,6 +108,13 @@ try {
     assert.equal(model.entries().length,5)
     assert.equal(model.units,'mm')
   }finally{model.dispose()}
+  if(process.platform==='win32' && env.GITHUB_ACTIONS==='true' &&
+      env.RUNNER_ENVIRONMENT==='github-hosted' && env.TRACA_TEST_NSIS==='1'){
+    // Keep DevTools loopback and limited to the disposable test runner.
+    run(process.execPath,[resolve(root,'tools/desktop-packaging/verify-windows-system-d3d.mjs')],{
+      env:{...env,TRACA_P:scratch,TRACA_WIN_APP:dirname(resources)},
+    })
+  }
   const revision=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'})
   assert.equal(revision.status,0)
   const commit=revision.stdout.trim()

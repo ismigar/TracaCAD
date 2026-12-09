@@ -4,7 +4,14 @@ Això no és una declaració de redistribució resolta per al conjunt del paquet
 
 AppImage runtime: AppImageKit effcebc1d81c5e174a48b870cb420f490fb5fb4d
 https://github.com/AppImage/AppImageKit/tree/effcebc1d81c5e174a48b870cb420f490fb5fb4d
-Inclou squashfuse 0.1.100: https://github.com/vasi/squashfuse/tree/0.1.100
+La recepta exacta del runtime declara libappimage 13f401a, squashfuse (0.1.100,
+commit 1f98030 amb pedaços del build) i liblzma de XZ 5.2.3. S’adjunten els avisos.
+https://github.com/AppImage/AppImageKit/blob/effcebc1d81c5e174a48b870cb420f490fb5fb4d/src/build-runtime.cmake
+https://github.com/AppImage/libappimage/tree/13f401a4a384ec59ec9a144e2a7006adf751571f
+https://github.com/AppImage/libappimage/blob/13f401a4a384ec59ec9a144e2a7006adf751571f/cmake/dependencies.cmake
+https://github.com/vasi/squashfuse/tree/1f98030
+https://github.com/tukaani-project/xz/tree/v5.2.3
+libz i FUSE 2 en execució normal els aporta el sistema, no s’empaqueten.
 Runtime i launcher empaquetats pel toolset appimage-12.0.1:
 https://github.com/electron-userland/electron-builder-binaries/releases/tag/appimage-12.0.1
 Suma de l’arxiu oficial:
@@ -15,6 +22,9 @@ https://openssl-library.org/source/license/
 La biblioteca Rhino3dm 8.6.0 és la de NuGet, amb font declarada al .nuspec:
 https://www.nuget.org/packages/Rhino3dm/8.6.0
 https://github.com/mcneel/rhino3dm/tree/8124dbaec6022814404d978f10953db541b0669f
+La recepta CMake de Rhino3dm per Linux compila zlib i android_uuid del submòdul openNURBS:
+https://github.com/mcneel/rhino3dm/blob/8124dbaec6022814404d978f10953db541b0669f/src/librhino3dm_native/CMakeLists.txt
+https://github.com/mcneel/opennurbs/tree/fe7be5f4dd51f0d1ff2e8a3cc6b02d3a3058f866
 
 L’inventari de la .3 identifica sis biblioteques històriques copiades a usr/lib.
 Aquesta nova recepta en copia zero; només usa el runtime verificat i les eines

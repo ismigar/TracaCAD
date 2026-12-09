@@ -51,6 +51,35 @@ def elf_needed(path):
             for tag, value in entries if tag == 1]
 
 
+def asar_payload(file):
+    # Chromium pickle header, then JSON directory and packed payload.
+    # No paths are extracted to disk; fail if a new unpacked entrance appears.
+    data = file.read_bytes()
+    header_size = struct.unpack_from("<I", data, 4)[0]
+    json_size = struct.unpack_from("<I", data, 12)[0]
+    offset = 8 + header_size
+    if not 16 + json_size <= offset <= len(data):
+        raise ValueError(f"Capçalera ASAR incorrecta: {file}")
+    tree = json.loads(data[16:16+json_size])
+
+    def walk(result, node, prefix=""):
+        for name, item in node["files"].items():
+            path = prefix + name
+            if "files" in item:
+                walk(result, item, path + "/")
+                continue
+            if item.get("unpacked") or "link" in item:
+                raise ValueError(f"ASAR amb fitxer separat o enllaç no auditat: {path}")
+            start, size = offset + int(item["offset"]), item["size"]
+            if not offset <= start <= start + size <= len(data):
+                raise ValueError(f"Entrada ASAR fora de rang: {path}")
+            result[path] = {"size": size, "sha256": hashlib.sha256(data[start:start+size]).hexdigest()}
+
+    result = {}
+    walk(result, tree)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("dmg", "nsis", "appimage", "mac", "win", "win-outer", "linux"):
@@ -67,9 +96,12 @@ def main():
     mac_apps = [p for p in args.mac.glob("*.app") if p.is_dir()]
     if len(mac_apps) != 1:
         raise ValueError("El DMG ha de contenir una sola app")
-    web = [inventory(mac_apps[0] / "Contents/Resources/traca-web"),
-           inventory(args.win / "resources/traca-web"),
-           inventory(args.linux / "resources/traca-web")]
+    resources = [mac_apps[0] / "Contents/Resources", args.win / "resources",
+                 args.linux / "resources"]
+    asar = [asar_payload(path / "app.asar") for path in resources]
+    if not asar[0] or not asar[0] == asar[1] == asar[2]:
+        raise ValueError("El contingut ASAR no coincideix entre paquets")
+    web = [inventory(path / "traca-web") for path in resources]
     # New native/installer notices are intentionally specific to each OS.
     web = [{n: v for n, v in p.items() if not n.startswith("Licenses/desktop/")}
            for p in web]
@@ -88,6 +120,7 @@ def main():
         "appimageRuntime": {"size": len(runtime), "sha256": hashlib.sha256(runtime).hexdigest()},
         "linuxNeeded": {p.relative_to(args.linux).as_posix(): elf_needed(p) for p in linux},
         "web": web[0],
+        "desktopAsar": asar[0],
         "payload": payload,
     }
     print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))

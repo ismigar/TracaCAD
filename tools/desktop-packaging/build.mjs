@@ -1,10 +1,11 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { prepareLinuxAppImageToolset } from './linux-appimage-toolset.mjs'
+import { desktopNotices } from './desktop-notices.mjs'
 
 const here=dirname(fileURLToPath(import.meta.url))
 const root=resolve(here,'../..')
@@ -40,18 +41,11 @@ for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'
 }
 const [platform,arch,targets]=variant
 const resources=[{from:web,to:'traca-web',filter:['**/*']}]
-const additionalNotices={
-  'linux-x64':['AppImageKit-MIT.txt','squashfuse-0.1.100-LICENSE.txt','Rhino3dm-8.6.0-MIT.txt','Linux-fonts-i-avisos.txt'],
-  'win32-x64':[
-    'NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt','UAC-License.txt','nsis7z-19.00-License.txt',
-    'StdUtils-1.14-LGPL.txt','StdUtils-1.14-LGPL-clarification.txt','StdUtils-1.14-RHash.txt','StdUtils-1.14-BLAKE2.txt',
-  ],
-}
-if(additionalNotices[key]){
+if(desktopNotices[key]){
   const notices=resolve(here,'notices')
-  for(const name of additionalNotices[key])
+  for(const name of desktopNotices[key])
     if(!existsSync(resolve(notices,name)))throw new Error('Falta l’avís de distribució: '+name)
-  resources.push({from:notices,to:'traca-web/Licenses/desktop',filter:additionalNotices[key]})
+  resources.push({from:notices,to:'traca-web/Licenses/desktop',filter:desktopNotices[key]})
 }
 const nativeVariants={
   'darwin-arm64':['macos',['TracaGeometry','lib/librhino3dm_native.dylib','OpenNURBS-LICENSE.txt']],
@@ -89,7 +83,16 @@ try {
       mac:{identity:'-',hardenedRuntime:false,notarize:false},
       dmg:{sign:false},
       win:{signAndEditExecutable:false},
-      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
+      afterPack:key==='win32-x64'?({appOutDir})=>{
+        // ANGLE loads the tested Windows System32 runtime instead. A changed
+        // Electron artifact requires a fresh inspection and WebGL integration test.
+        const compiler=resolve(appOutDir,'d3dcompiler_47.dll')
+        const hash=createHash('sha256').update(readFileSync(compiler)).digest('hex')
+        if(hash!=='f5c95e919b4ffa1ac71049cd45b9f986d2965e6888395ca2806337985334fa56')
+          throw new Error('Canvi al compilador de Direct3D d’Electron; cal repetir l’auditoria.')
+        unlinkSync(compiler)
+      }:undefined,
+      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false,packElevateHelper:false},
       linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
     },
   })
