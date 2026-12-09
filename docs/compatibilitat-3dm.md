@@ -8,6 +8,8 @@ Empra **un sol fitxer `.3dm` v8**. Traça mostra el resultat de revisar l’hist
 
 Un fitxer pot barrejar registres del primer i segon grup. Quan el lector no pot verificar la taula d’historial, no afirma que no hi hagi historial. Això tampoc converteix la cronologia original d’Autodesk Fusion ni els gràfics de Grasshopper en historial natiu de Rhino.
 
+Per consultar els resultats per operació, vegeu la [matriu de proves 3DM](compatibilitat-operacions.md).
+
 ## Prova repetible amb Rhino 8
 
 Al directori arrel, després de `npm ci`:

@@ -19,6 +19,8 @@ Per contribuir, cloneu la branca pública `main` en una carpeta nova. No hi puge
 | Catàlegs de compatibilitat nativa | Identificadors, ports i taules mantenen l'obertura de grafs | Els catàlegs de procedència pendent es van excloure; les associacions disponibles es basen en interfícies documentades |
 | Conjunts de dades i fonts | Avisos separats al directori `licenses/` | OEIS regenerat de les fonts oficials; les llicències de tercers consten als avisos |
 
+Vegeu la [matriu de Rhino](compatibilitat-operacions.md) i el detall de [l’importador de Grasshopper i Gold](compatibilitat-gh2-publica.md).
+
 ## Control abans de distribuir
 
 1. Fer una còpia nova sense l'historial anterior; revisar fitxers grans, metadades,

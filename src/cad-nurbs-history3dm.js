@@ -505,8 +505,16 @@ export function nativeHistoryStatus(model, bytes) {
   const protectedRecords=[]
   for(const entry of native){
     const value=entry.info&&readRecord(bytes,entry.info)
-    if(value&&(active.has('id:'+value.record.nativeId)||
-      (value.managed&&active.has(value.record.cmd+':'+value.record.output))))recalculable++
+    const known=value&&(active.has('id:'+value.record.nativeId)||
+      (value.managed&&active.has(value.record.cmd+':'+value.record.output)))
+    // Another editor can remove a parent or child without altering the native
+    // table or Traça's document text. Decoding the record alone cannot prove
+    // replay still works: require every referenced object to exist and be valid.
+    const complete=known&&[...value.record.inputs,...(value.record.sliceOutputs??[value.record.output])]
+      .every(id=>{
+        try { return model.withObject(id,g=>g.isValid) } catch { return false }
+      })
+    if(complete)recalculable++
     else protectedRecords.push({id:entry.id,raw:entry.raw.slice()})
   }
   return {state:native.length?'native':'geometry',recalculable,preservedOnly:protectedRecords.length,protectedRecords}

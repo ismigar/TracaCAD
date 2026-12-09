@@ -78,3 +78,21 @@ test('unknown native Loft revision is retained without claiming recalculation; d
   t.after(()=>empty.dispose())
   assert.throws(()=>assertPreservedNativeHistory(report,empty.bytes()),/No es pot desar/)
 })
+
+test('a stale known record with a missing parent is protected, not called recalculable',t=>{
+  const {model,inputs}=newLoft(r)
+  t.after(()=>model.dispose())
+  const original=model.bytes(), external=r.File3dm.fromByteArray(original)
+  try {
+    const objects=external.objects()
+    try { objects.delete(inputs[0]) }
+    finally { external.delete.call(objects) }
+    const incomplete=external.toByteArray()
+    assert.equal(records(incomplete).length,1)
+    model.load(incomplete)
+    const report=nativeHistoryStatus(model,incomplete)
+    assert.equal(report.recalculable,0)
+    assert.equal(report.preservedOnly,1)
+    assert.throws(()=>assertPreservedNativeHistory(report,model.bytes()),/No es pot desar/)
+  } finally { external.delete() }
+})

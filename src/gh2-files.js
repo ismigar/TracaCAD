@@ -254,7 +254,7 @@ function readGraph(root, fileName, boundaries, depth = 0, mirroredOutputs = new 
     const label = item(child(o, 'Nomen'), 'Name') || item(b, 'name') || guid || 'Objecte'
     const nick = item(o, 'UserName') || '',
       params = { name: label, gh2Guid: guid, gh2Class: item(b, 'name') || '', nickname: nick }
-    let type = spec?.plugin === item(b, 'pId') ? spec.type : 'unsupported'
+    let type = spec && spec.plugin === item(b, 'pId') ? spec.type : 'unsupported'
     const report = (s) => warn((nick || label) + ' · ' + s)
     const disable = (s) => {
       type = 'unsupported'
@@ -563,7 +563,10 @@ function readGraph(root, fileName, boundaries, depth = 0, mirroredOutputs = new 
       listeners.push({ id, source: nick, index: item(o, 'DependencyIndex'), report })
     if (type === 'scribble') params.value = custom(o, 'ScribbleText') ?? ''
     if (type === 'group') {
-      params.members = item(o, 'Content') ?? []
+      const members = item(o, 'Content') ?? []
+      if (!Array.isArray(members) || !members.every(value => typeof value === 'string' && guidPattern.test(value)))
+        disable('El grup GH2 conté identificadors de membres no vàlids.')
+      else params.members = members
       params.value = nick
     }
     if (type === 'gh2Value') {
@@ -572,14 +575,12 @@ function readGraph(root, fileName, boundaries, depth = 0, mirroredOutputs = new 
       if (value?.kind === 'unavailable') disable(value.reason)
       else params.defaults = { 0: value }
     }
-    if (type === 'gh2Preset')
-      pickers.push({
-        id,
-        params,
-        names: item(o, 'UserNames') || [],
-        multi: item(o, 'MultiSelect'),
-        report,
-      })
+    if (type === 'gh2Preset') {
+      const names = item(o, 'UserNames') ?? []
+      if (!Array.isArray(names) || !names.every(name => typeof name === 'string'))
+        disable('La selecció de predefinits GH2 conté noms no vàlids.')
+      else pickers.push({ id, params, names, multi: item(o, 'MultiSelect'), report })
+    }
     if(params.gh2Class==='DisplayComponents.Scene.SeasonPin')
       presetPorts.set(id,new Map([['Spring',1],['Summer',2],['Autumn',4],['Winter',8]]))
     if(['gh2CityGraph','gh2Figurine','gh2RoadGraph'].includes(type)) {
