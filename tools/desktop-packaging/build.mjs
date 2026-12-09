@@ -39,6 +39,16 @@ for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'
 }
 const [platform,arch,targets]=variant
 const resources=[{from:web,to:'traca-web',filter:['**/*']}]
+const additionalNotices={
+  'linux-x64':['AppImageKit-MIT.txt','squashfuse-0.1.100-LICENSE.txt','Rhino3dm-8.6.0-MIT.txt','Linux-fonts-i-avisos.txt'],
+  'win32-x64':['NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt'],
+}
+if(additionalNotices[key]){
+  const notices=resolve(here,'notices')
+  for(const name of additionalNotices[key])
+    if(!existsSync(resolve(notices,name)))throw new Error('Falta l’avís de distribució: '+name)
+  resources.push({from:notices,to:'traca-web/Licenses/desktop',filter:additionalNotices[key]})
+}
 const nativeVariants={
   'linux-x64':['linux',['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']],
   'win32-x64':['windows',['TracaGeometry.exe','OpenNURBS-LICENSE.txt','OpenNURBS-zlib-notice.txt']],

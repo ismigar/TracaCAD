@@ -1,0 +1,58 @@
+# Inventari de distribució: 2.160.3-preview.3
+
+**Abast:** els tres instal·ladors [publicats](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.3), construïts amb [5484462](https://github.com/ismigar/TracaCAD/commit/5484462599389b4d929fcf93564111e95770efeb) a [CI 48385770475](https://github.com/ismigar/TracaCAD/actions/runs/48385770475). No és un dictamen jurídic ni un aval per promoure la preversió a estable. Els resultats no cobreixen l’app AppKit independent, paquets de versions antigues o actius aportats per l’usuari.
+
+## Resultat fitxer a fitxer
+
+[inventari-preview.3.json](inventari-preview.3.json) conserva les mides, SHA-256 i els enllaços simbòlics observats: 330 entrades al DMG, 121 a l’app extreta de Windows més 9 a l’embolcall NSIS, i 135 a SquashFS. L’AppImage també porta un executable fora de SquashFS: els primers **188.392 bytes**, SHA-256 `24da8e0e149b7211cbfb00a545189a1101cb18d1f27d4cfc1895837d2c30bc30`. Es va comparar byte per byte amb `runtime-x64` de la distribució oficial `appimage-12.0.1`.
+
+| Capa | Evidència exacta i què falta |
+| --- | --- |
+| Codi propi | GPL-3.0-only. Cada instal·lador inclou GPL i l’avís de l’autor; la pàgina de release enllaça l’arxiu de la font del commit, que inclou les receptes d’empaquetament. No s’aplica la GPL a tot el directori `Licenses`. |
+| Editor web | Els 12 fitxers i 33 avisos són idèntics byte a byte als tres instal·ladors. `DependencyInventory.txt` identifica les 17 dependències npm lliurades, inclosos motors separats; `package-lock.json` fixa versions i integritat. OpenCASCADE, Manifold, Rhino3dm, Three i parsers disposen d’avisos propis. GitHub i el registre d’origen no substitueixen una còpia dels materials corresponents quan aquesta s’exigeix. |
+| Dades i gràfics | L’únic fitxer de dades separat de l’editor és `oeis-data.js`; l’avís i la recepta amb checksums el mantenen sota [CC BY-SA 4.0 i els termes OEIS](https://oeis.org/wiki/The_OEIS_End-User_License_Agreement). Els avisos també separen atribucions de Open Color, cmocean, patrons openNURBS, figures GD&T i crèdits dels conjunts viaris accessibles des de l’editor. No hi ha manuals, fonts tipogràfiques independents, fitxers CAD, binaris de Rhino/Grasshopper/Gold ni sprites de Rhino com a fitxers separats en aquest payload. Els dos CSS amb nom `rhino-mac` no són un sprite: no hi ha el fitxer d’imatge i els selectors de panell tenen l’art desactivat. Per al contingut incrustat s’ha d’aplicar també la prova de fonts/actius del repositori; cercar noms no prova l’origen dels gràfics. |
+| Electron 45.6.2 | Tots inclouen `LICENSE.electron.txt` i `LICENSES.chromium.html`. Això cobreix l’avís MIT d’[Electron](https://github.com/electron/electron/blob/v45.6.2/LICENSE) i documenta nombrosos components de Chromium, Node i dependències (FFmpeg, ICU i SwiftShader, entre d’altres). S’han separat els fitxers de Chromium/Electron dels de l’app. Cal conservar l’enllaç a [la versió exacta](https://github.com/electron/electron/releases/tag/v45.6.2), els avisos i associar les dependències de binaris amb la seva font corresponent quan pertoqui. |
+| Forma, icones i marques | El DMG inclou fons TIFF, una icona `electron.icns` i un enllaç `Applications`; l’AppImage inclou sis icones PNG. Són capes de l’embolcall, no icones CAD del repositori; no s’han inventariat gràfics aportats per Ismael. Cal provar procedència i condicions de marca de les icones i del fons per distribuir-los amb marca pròpia, o proporcionar gràfics originals. El format 3DM i les mencions descriptives de compatibilitat no impliquen que Traça sigui Rhino o de McNeel. |
+| Linux: ajuda de plànols | `TracaGeometry` és el nostre codi. `librhino3dm_native.so` és byte a byte el de [NuGet 8.6.0](https://www.nuget.org/packages/Rhino3dm/8.6.0), SHA-256 `a3883a9558ac7a2b22bba73634df7d05b40dc7dfabcfe08dd9952205f3022661`. El mateix NuGet fixa [font 8124dba](https://github.com/mcneel/rhino3dm/tree/8124dbaec6022814404d978f10953db541b0669f) i MIT; el build adjunta el text openNURBS dels headers fixats [fe7be5f](https://github.com/mcneel/opennurbs/tree/fe7be5f4dd51f0d1ff2e8a3cc6b02d3a3058f866). Afegeix l’avís MIT de la versió nativa exacta als nous candidats, no el substitueix per l’avís de les versions WASM. Queda completar l’evidència dels components interns del binari natiu. |
+| Linux: OpenSSL del sistema | El camp ELF `DT_NEEDED` de `TracaGeometry` conté `libcrypto.so.3`; el de `librhino3dm_native.so`, no. Cap instal·lador no porta un fitxer `libcrypto.so.3`. És una dependència del sistema: [OpenSSL 3](https://openssl-library.org/source/license/) usa Apache-2.0; la versió concreta i l’actualització depenen de la distribució. Això és diferent de l’avís OpenSSL inclòs per [Node](https://github.com/nodejs/node/blob/main/LICENSE) a Chromium. |
+| Linux: runtime AppImage | [Toolset appimage-12.0.1](https://github.com/electron-userland/electron-builder-binaries/releases/tag/appimage-12.0.1), arxiu SHA-256 `d12ff7eb8f1d1ec4652ca5237a7fbdca33acc0c758045636feca62dc6ecb8ec4`. El binari conté la versió `effcebc`, coherent amb [AppImageKit effcebc1d](https://github.com/AppImage/AppImageKit/tree/effcebc1d81c5e174a48b870cb420f490fb5fb4d), i `squashfuse 0.1.100`. Afegeix els avisos MIT/BSD verificats als nous candidats. El runtime depèn de FUSE 2 en execució normal i necessita documentar el build complet i qualsevol altre codi estàtic inclòs. L’`AppRun` és un script del constructor, separat de l’executable inicial. |
+| Linux: sis biblioteques addicionals | `usr/lib` conté `libXss.so.1`, `libXtst.so.6`, `libappindicator.so.1`, `libgconf-2.so.4`, `libindicator.so.7` i `libnotify.so.4`. Provenen de `lib/x64` del toolset; no són biblioteques merament instal·lades pel sistema. No hi ha correspondència exacta amb paquet, fonts i avisos. Actualitzar al toolset estàtic 1.0.3 no les resol: copia igualment sis famílies de biblioteques, canviant les dues d’indicadors a GTK3. No modificar l’arxiu publicat. Cal retirar les no necessàries amb un toolset fixat i retestar la nova AppImage real, o incloure la font exacta i avisos de les versions que s’hi deixin. |
+| Windows: ajuda de plànols | `TracaGeometry.exe` inclou openNURBS estàtic; el helper es refà amb [build-windows-x64.ps1](../tools/native-portability/build-windows-x64.ps1), a partir de [fe7be5f](https://github.com/mcneel/opennurbs/tree/fe7be5f4dd51f0d1ff2e8a3cc6b02d3a3058f866). Els textos d’openNURBS i de zlib són presents. |
+| Windows: NSIS i complements | [NSIS 3.0.4.1](https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-3.0.4.1) i [nsis-resources 3.4.1](https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-resources-3.4.1). `System.dll`, `nsExec.dll` i `nsDialogs.dll` coincideixen amb el primer arxiu; `StdUtils.dll`, `UAC.dll` i `nsis7z.dll` amb el segon, tots comparats amb els binaris extrets. L’embolcall porta també el bitmap i un desinstal·lador generat. S’incorpora el `COPYING` del toolset als nous candidats; no cobreix automàticament els tres complements de l’altre arxiu. Cal lligar els binaris als avisos i fonts exactes, comprovar també `elevate.exe`, i adjuntar els avisos a la descàrrega si han d’acompanyar l’instal·lador abans de l’extracció. |
+| Windows: codecs i gràfics | El payload Electron inclou, entre d’altres, `ffmpeg.dll`, `dxcompiler.dll` i `d3dcompiler_47.dll`. [DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler/blob/main/LICENSE.TXT) té avisos propis i no és el mateix que D3DCompiler 47; per aquest DLL cal confirmar el permís aplicable a l’artefacte concret, no donar-lo per cobert pel MIT d’Electron. |
+
+Els avisos addicionals d’aquest canvi acompanyen **les candidates noves**, no retroactivament la .3. **Bloquejant d’una estable:** resoldre els grups AppImage i NSIS/Windows pendents més amunt i tornar a comprovar les empremtes i els llançadors. Signar i notaritzar és un altre requisit, separat dels drets de distribució.
+
+## Repetir la comprovació
+
+Descarrega els tres instal·ladors oficials i comprova les sumes de la release. En una carpeta temporal i amb còpies de confiança, usa 7-Zip modern (`7zz`, la comprovació s’ha fet amb 25.01) i hdiutil. **No executis cap dels instal·ladors per inventariar-lo.**
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/mac"
+hdiutil attach -readonly -nobrowse -mountpoint "$work/mac" "$DMG"
+7zz x "-o$work/win-nsis" "$EXE"
+7zz x "-o$work/win" "$work/win-nsis/\$PLUGINSDIR/app-64.7z"
+7zz l "$APPIMAGE"  # Offset = 188392
+7zz x "-o$work/linux" "$APPIMAGE"
+python3 tools/desktop-packaging/inventory.py \
+  --dmg "$DMG" --nsis "$EXE" --appimage "$APPIMAGE" \
+  --mac "$work/mac" --win "$work/win" --win-outer "$work/win-nsis" \
+  --linux "$work/linux" --appimage-offset 188392 > "$work/inventory.json"
+diff -u docs/inventari-preview.3.json "$work/inventory.json"
+```
+
+Aquest recompte és una instantània de la .3, no una llista de fitxers permesa per a totes les versions. Un canvi legítim necessita un inventari nou, revisió de les diferències i una nova comprovació dels avisos. Les proves addicionals de qualsevol binari han de passar als sistemes objectiu.
+
+## Substitució d’OpenCASCADE en els tres paquets
+
+1. [La compilació C++ des de zero](https://github.com/ismigar/TracaCAD/actions/runs/48341175988) i l’enllaç posterior van reproduir els tres fitxers (JS, WASM i tipus), byte per byte, i van calcular el volum 24. L’artefacte públic només conserva logs i sumes, no aquests binaris; es poden tornar a generar amb [la recepta fixada](reconstruir-opencascade.md).
+2. El test següent passa per **còpies dels recursos dels tres paquets reals**, i no per `npm start`: compara el carregador i WASM de la font reconstruïda (o d’un exemplar amb els mateixos bytes), hi afegeix una secció WASM sense efectes amb un hash nou, carrega la substitució amb el mateix camí de càrrega de l’editor, i calcula el volum 24 en cada cas. Els originals són de només lectura; Node emula l’API de càrrega de scripts del navegador, no reexecuta Electron ni reinstal·la l’app.
+3. Per distribuir una substitució real, empaqueta els recursos nous, torna a signar si escau, genera sumes noves, i prova un sòlid al candidat final en cada plataforma. No s’ha reconstruït ni signat un instal·lador nou a partir de la .3 amb un WASM diferent.
+
+```sh
+node tools/desktop-packaging/verify-packaged-occ.mjs "$REBUILT_OCCT" \
+  "$work/mac/traca-cad-desktop.app/Contents/Resources/traca-web" \
+  "$work/win/resources/traca-web" "$work/linux/resources/traca-web"
+hdiutil detach "$work/mac"
+```
