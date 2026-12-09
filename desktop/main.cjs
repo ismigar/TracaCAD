@@ -129,12 +129,29 @@ const newDocument = () => exclusive(async () => {
   attachment = null
   return true
 })
+async function chooseVerifySaveFormat(version=null) {
+  await call('command', 'SaveAs')
+  if (!(await evaluate(`(() => {
+    const select = document.querySelector('#dialog[open] #save-as-format')
+    if (!select || select.value !== String(traca.state().archiveVersion)) return false
+    if (${version===9}) {
+      select.value='9'
+      select.dispatchEvent(new Event('change'))
+    }
+    select.form.requestSubmit()
+    return true
+  })()`))) throw Error('El selector de versió del desament no està disponible.')
+}
 async function chooseSaveDestination(data, attached) {
-  if (verifying) return { file: checkedPath(verifySaveTo ?? path.resolve(args[2])), ident: null }
+  if (verifying) {
+    const file=checkedPath(verifySaveTo ?? path.resolve(args[2]))
+    return attached?.file===file ? attached : { file, ident:null }
+  }
   if (attached && !data.saveAs) return attached
   const chosen = await dialog.showSaveDialog(window, {
     title: 'Desa un model · Traça CAD',
-    defaultPath: attached?.file ?? defaultFilePath(data.name),
+    defaultPath: attached && data.promote ? path.join(path.dirname(attached.file),safeFileName(data.name)) :
+      attached?.file ?? defaultFilePath(data.name),
     filters: [{ name: 'Models 3DM', extensions: ['3dm'] }],
   })
   if (chosen.canceled || !chosen.filePath) return null
@@ -148,14 +165,22 @@ async function handleSave(data) {
         typeof data.saveAs !== 'boolean') throw Error('La petició de desament no és vàlida.')
     const generation = await documentGeneration()
     if (generation !== data.generation) throw Error('El model actiu ha canviat. No s’ha desat cap fitxer.')
-    const destination = await chooseSaveDestination(data, attachedDocument(attachment, generation))
+    const attached=attachedDocument(attachment,generation)
+    const destination = await chooseSaveDestination(data, attached)
     if (!destination) return false
     if (await documentGeneration() !== generation)
       throw Error('S’ha obert un altre model durant el desament. No s’ha escrit cap fitxer.')
-    const ident = await saveArchive(destination.file, decodeArchive(data.bytes), destination.ident)
+    const archive=decodeArchive(data.bytes)
+    if (data.promote) {
+      if (!data.saveAs || archive.subarray(24,32).toString('ascii').trim()!=='90')
+        throw Error('La promoció requereix un fitxer 3DM v9 vàlid.')
+      if (destination.ident || destination.file===attached?.file)
+        throw Error('Tria un fitxer nou per conservar l’original v8.')
+    }
+    const ident = await saveArchive(destination.file, archive, destination.ident)
     if (await documentGeneration() === generation) {
       attachment = { file: destination.file, ident, generation }
-      await call('saved', path.basename(destination.file), data.revision)
+      await call('saved', path.basename(destination.file), data.revision, data.promote === true)
     } else {
       tell('S’ha desat el model anterior; el model actual no ha canviat.')
     }
@@ -329,7 +354,7 @@ async function verifyNamedStyles() {
   if (!dirty.dirty || dirty.count!==2) throw Error('El punt de prova no s’ha afegit.')
   verifySaveTo=output
   const saved=new Promise((resolve,reject)=>{saveProof={resolve,reject}})
-  await call('command','SaveAs')
+  await chooseVerifySaveFormat()
   if (!(await saved)) throw Error('No s’ha desat el 3DM v9 editat.')
   saveProof=null
   const written=(await readArchive(output)).bytes
@@ -411,7 +436,7 @@ async function verify() {
       if (!submitted || !(await state()).dirty) throw Error('No s’ha pogut editar el plànol natiu existent.')
       verifySaveTo = checkedPath(path.join(proofDirectory, 'Plànol-editat.3dm'))
       const secondSave = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
-      await call('command', 'SaveAs')
+      await chooseVerifySaveFormat()
       if (!(await secondSave)) throw Error('No s’ha pogut desar una còpia del plànol editat.')
       saveProof = null
       await openFile(verifySaveTo)
@@ -476,7 +501,7 @@ async function verify() {
     await evaluate("document.querySelector('#dialog[open]')?.close()")
     verifySaveTo = checkedPath(path.join(proofDirectory, 'Plànols-avançats.3dm'))
     const finalSave = new Promise((resolve, reject) => { saveProof = { resolve, reject } })
-    await call('command', 'SaveAs')
+    await chooseVerifySaveFormat()
     if (!(await finalSave)) throw Error('No s’han pogut desar els plànols avançats.')
     saveProof = null
     await openFile(verifySaveTo)
@@ -561,6 +586,24 @@ async function verify() {
 
 
   }
+  // The actual selector, bytes-only preload bridge and save acknowledgement must agree.
+  await call('newDocument')
+  attachment=null
+  await call('command','Point 1,2,3')
+  verifySaveTo=checkedPath(path.join(proofDirectory,'Versio-v9.3dm'))
+  let promoted=new Promise((resolve,reject)=>{saveProof={resolve,reject}})
+  await chooseVerifySaveFormat(9)
+  if (!(await promoted) || (await state()).archiveVersion!==9 ||
+      (await readArchive(verifySaveTo)).bytes.subarray(24,32).toString('ascii').trim()!=='90')
+    throw Error('El selector no ha desat un 3DM v9 o el document no l’ha adoptat.')
+  await call('command','Point 4,5,6')
+  promoted=new Promise((resolve,reject)=>{saveProof={resolve,reject}})
+  await call('command','Save')
+  if (!(await promoted) || (await openFile(verifySaveTo)).result!=='document' ||
+      (await state()).count!==2 || (await state()).archiveVersion!==9)
+    throw Error('El desament posterior ha perdut el format v9 o la geometria de prova.')
+  saveProof=null
+  console.log('PASS Save As · el selector activa v9 · un altre desament conserva v9 · 3DM amb dos punts reobert')
   console.log('PASS Electron', process.versions.electron, '· IPC aïllat · 3DM v' + reopened.archiveVersion,
     '· obertura, edició, desament i reobertura ·', before.count, '→', reopened.count, 'objectes')
   app.exit(0)

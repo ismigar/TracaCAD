@@ -927,8 +927,24 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
     func save(_ body: [String: Any]) {
         guard !fileBusy, let str = body["bytes"] as? String, let data = Data(base64Encoded: str), let revision = body["revision"] as? Int else { return }
+        let promote = body["promote"] as? Bool == true
+        if promote {
+            guard body["saveAs"] as? Bool == true, data.count >= 32,
+                  String(decoding: data[24..<32], as: UTF8.self).trimmingCharacters(in: .whitespaces) == "90" else {
+                showError("La promoció requereix un fitxer 3DM v9 vàlid.")
+                return
+            }
+        }
         func write(_ url: URL) {
-            do { try writeModel(data, to: url, revision: revision) }
+            if promote {
+                let target = url.standardizedFileURL.resolvingSymlinksInPath()
+                if FileManager.default.fileExists(atPath: target.path) ||
+                   target == currentFile?.standardizedFileURL.resolvingSymlinksInPath() || isEditingWorksessionModelElsewhere(target) {
+                    showError("Tria un fitxer nou per conservar l’original v8.")
+                    return
+                }
+            }
+            do { try writeModel(data, to: url, revision: revision, promote: promote) }
             catch { showError(error.localizedDescription) }
         }
         if body["saveAs"] as? Bool != true, let url = currentFile { write(url); return }
@@ -943,12 +959,21 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             if response == .OK, let url = p.url { write(url) }
         }
     }
-    private func writeModel(_ data: Data, to url: URL, revision: Int, completion: ((Bool) -> Void)? = nil) throws {
-        try data.write(to: url, options: .atomic)
+    private func writeModel(_ data: Data, to url: URL, revision: Int, promote: Bool = false, completion: ((Bool) -> Void)? = nil) throws {
+        if promote {
+            // Publish the completed archive only if the destination is still free.
+            // Unlike replacing it atomically, linking also protects a file created after the panel.
+            let stage = url.deletingLastPathComponent().appendingPathComponent(".traca-" + UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: stage) }
+            try data.write(to: stage, options: .withoutOverwriting)
+            try FileManager.default.linkItem(at: stage, to: url)
+        } else {
+            try data.write(to: url, options: .atomic)
+        }
         currentFile = url
         window.representedURL = url
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
-        call("saved", [url.lastPathComponent, revision]) { [weak self] result, _ in
+        call("saved", [url.lastPathComponent, revision, promote]) { [weak self] result, _ in
             let clean = (result as? Bool) == true
             if clean { self?.clearWorkflowRecovery20() }
             completion?(clean)

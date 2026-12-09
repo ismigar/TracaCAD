@@ -181,7 +181,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
       const doc=m.r.File3dm.fromByteArray(bytes);if(!doc)throw Error('Document invàlid.');const table=doc.objects(),selected=[]
       try{for(let i=0;i<table.count;i++)owned(t=>{const ob=t(table.get(i)),a=t(ob.attributes());if(!a.isInstanceDefinitionObject)selected.push(a.id)})}finally{doc.delete.call(table);doc.delete()}
       h.changed(m.change(()=>pasteArchive(m,{bytes,ids:selected,origin:[0,0,0]},null)))
-    },{selector:'modelImportFile',maxBytesFor:name=>/\.(?:dxf|step|stp)$/i.test(name)?20*1024*1024:null})
+    },{selector:'modelImportFile',maxBytesFor:name=>/\.ste?p$/i.test(name)?16*1024*1024:/\.dxf$/i.test(name)?20*1024*1024:null})
     return {}
   }
   if(['SaveACopy','SaveAsTemplate','SaveSmall','GeometryOnly3dm'].includes(cmd)){save(cmd==='SaveSmall'||cmd==='GeometryOnly3dm'?smallFile(m,cmd==='GeometryOnly3dm'):m.bytes(),basename()+(cmd==='SaveAsTemplate'?'-plantilla':'-còpia')+'.3dm','3dm');return {}}
