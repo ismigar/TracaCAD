@@ -17,6 +17,10 @@ npm start
 
 Obre http://127.0.0.1:8765. El servidor només escolta a l'ordinador local i els projectes no s'envien a cap servei.
 
+## Edició d’escriptori multiplataforma (candidata)
+
+La [candidata compartida](docs/distribucio-multiplataforma.md) reutilitza el mateix editor local en Windows, Linux i macOS. El DMG natiu existent es manté per separat durant la validació. Vegeu les [proves de fabricació DXF i STEP](docs/compatibilitat-fabricacio.md) i el [format obert de components paramètrics](docs/components-parametrics-portables.md).
+
 ## Compatibilitat
 
 Amb Rhino 8, deseu en format `.3dm` v8. Hem verificat l’anada i tornada d’un Loft amb historial editable entre Traça i Rhino 8 i 9, sense fitxers auxiliars. Això no garanteix el recàlcul de totes les ordres. Algunes operacions natives no estan disponibles al navegador.

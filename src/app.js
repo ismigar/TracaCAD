@@ -82,7 +82,7 @@ const node = (tag, cls = '', text = '') => {
 }
 const post = (action, data = {}) => {
   const channel = window.webkit?.messageHandlers?.documentAction
-  if (!channel) return false
+  if (!channel) return window.tracaDesktop?.post(action, data) ?? false
   channel.postMessage({ action, ...data })
   return true
 }
@@ -788,6 +788,8 @@ async function boot() {
   }
   let source9
   const layoutBridge=globalThis.webkit?.messageHandlers?.geometryKernel
+  const portableLayouts=!layoutBridge && globalThis.tracaDesktop?.layout
+  let portableReadFailure
   const layoutArchiveVersion=bytes=>Number(new TextDecoder().decode(bytes.subarray(24,32)).trim())||8
   const layoutArchive=bytes=>({
     archive3dm:layoutArchiveVersion(bytes),
@@ -823,7 +825,7 @@ async function boot() {
   const nativeLayoutSignatures=layoutBridge?(bytes=>layoutBridge.postMessage({
     operation:'layout-signatures',geometry:layoutArchive(bytes),
   })):undefined
-  const readNativeLayouts=(bytes,namedSectionStyles=false)=>layoutBridge.postMessage({
+  const readNativeLayouts=(bytes,namedSectionStyles=false)=>(layoutBridge?.postMessage.bind(layoutBridge)??portableLayouts)({
     operation:'layout-read',geometry:layoutArchive(bytes),namedSectionStyles,
   })
   const namedBoundaryReports=new WeakMap()
@@ -907,6 +909,7 @@ async function boot() {
     preserveClipStyles(decode(data), clipStylesInArchive(source)), readArchiveFileName(source),
   )
   function bytesWithNativeViews() {
+    if (portableLayouts) return bytesWithPortableLayouts()
     const bytes=model.bytes()
     if (!layoutBridge) return bytes
     const layouts = nativeLayoutPayload(model)
@@ -919,6 +922,21 @@ async function boot() {
     const withLayouts = layouts ? write(bytes, 'layout-write', layouts) : Promise.resolve(bytes)
     const withSections = sections ? withLayouts.then(source => write(source, 'section-views-write', sections)) : withLayouts
     return clips ? withSections.then(source => write(source, 'section-clip-write', clips)) : withSections
+  }
+  async function bytesWithPortableLayouts() {
+    const doc=model.doc
+    await nativeLayoutsReady
+    if(model.doc!==doc)throw Error('El model ha canviat mentre es llegien els plànols.')
+    if(portableReadFailure===doc)throw Error('No es pot garantir la conservació dels plànols: l’original no s’ha modificat.')
+    const bytes=model.bytes()
+    const layouts=nativeLayoutPayload(model)
+    if(nativeSectionViewPayload(model)||nativeClipEditsPayload(model,layouts?.assignedClips))
+      throw Error('Els canvis de secció encara no es poden desar en aquesta edició de Linux.')
+    if(!layouts)return bytes
+    if(source9)throw Error('Els canvis de plànols a Linux només es desen en un document 3DM v8.')
+    const geometry=layoutArchive(bytes)
+    const result=await portableLayouts({operation:'layout-write',geometry,count:layouts.count,payload:encode(layouts.bytes)})
+    return decodeLayoutArchive(result,bytes)
   }
   async function readLayoutTemplate(bytes) {
     if (!layoutBridge) throw Error('La importació de plànols necessita l’app de macOS.')
@@ -1048,22 +1066,34 @@ async function boot() {
   function loadNativeLayouts(bytes){
     setNativePages(model,[])
     const doc=model.doc
-    if(!layoutBridge || bytes.byteLength>128*1024*1024)return Promise.resolve()
+    if(portableLayouts){
+      portableReadFailure=null
+      if(layoutArchiveVersion(bytes)!==80)return Promise.resolve()
+      if(bytes.byteLength>128*1024*1024){portableReadFailure=doc;return Promise.resolve()}
+    }else if(!layoutBridge || bytes.byteLength>128*1024*1024)return Promise.resolve()
     return readNativeLayouts(bytes)
       .then(result=>{
         if(model.doc!==doc)return
         setNativePages(model,result.pages)
         adoptNativeClippingSettings(model, result)
         views.draw()
-        if(result.skipped)notice('Detalls o pàgines amb dades de vista no interpretables: '+result.skipped)
+        if(result.skipped){
+          if(portableLayouts)portableReadFailure=doc
+          notice('Detalls o pàgines amb dades de vista no interpretables: '+result.skipped)
+        }
         return result
       })
-      .catch(e=>{if(model.doc===doc)notice('No s’han pogut llegir les disposicions del 3DM. '+String(e.message||e),true)})
+      .catch(e=>{if(model.doc===doc){
+        if(portableLayouts)portableReadFailure=doc
+        notice('No s’han pogut llegir les disposicions del 3DM. '+String(e.message||e),true)
+      }})
   }
+  let desktopDocumentGeneration = 0
   function openBytes(bytes, name, nativeBytes=bytes, promotedToken=null) {
     sculpt.close(false)
     book.stop()
     model.load(bytes)
+    desktopDocumentGeneration++
     openedNativeHistory=nativeHistoryStatus(model,nativeBytes)
     closeBlockEditor()
     nativeLayoutsReady=loadNativeLayouts(nativeBytes)
@@ -1158,6 +1188,9 @@ async function boot() {
     book.stop()
     line.cancel()
     model.newDocument()
+    portableReadFailure=null
+    if(portableLayouts)nativeLayoutsReady=Promise.resolve()
+    desktopDocumentGeneration++
     setNativePages(model,[])
     standardDrawingLayers(model)
     closeGoldDetail(views);views.stopGoldPick?.();views.meshConstraint=null
@@ -1186,14 +1219,14 @@ async function boot() {
     return bytes instanceof Promise?bytes.then(verify):verify(bytes)
   }
   async function save(as) {
-    const revision = model.revision, opened = model.doc
+    const revision = model.revision, opened = model.doc, generation = desktopDocumentGeneration
     let data
     try {
       data = documentBytes()
       if (data instanceof Promise) data = await data
     } catch (e) { notice(e.message,true); return }
     if (opened !== model.doc) return
-    if (post('save', { bytes: encode(data), name: filename, saveAs: as, revision })) return
+    if (post('save', { bytes: encode(data), name: filename, saveAs: as, revision, generation })) return
     const a = node('a')
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
     a.download = filename
@@ -1947,6 +1980,7 @@ async function boot() {
       registry: studio.registry.list(),
     }),
     exportMesh: (f, scope) => encode(studio.downloadMesh(f, scope)),
+    exportFabrication: async (f, scope) => encode(await studio.downloadFabrication(f, scope)),
     command: submit,
     openBase64: (s, n) => safely(() => openBytes(decode(s), n)),
     openIndependentCopy:async(bytes,name)=>{
@@ -1959,6 +1993,7 @@ async function boot() {
     saved,
     notify: (s) => notice(s),
     reportError: (s) => notice(s, true),
+    desktopDocumentGeneration: () => desktopDocumentGeneration,
     copyDocumentBytes: async () => encode(await documentBytes()),
     bytes: () => encode(model.bytes()),
     state: () => ({

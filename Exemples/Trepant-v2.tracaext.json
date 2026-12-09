@@ -1,0 +1,41 @@
+{
+  "format": "traca-extension",
+  "version": 2,
+  "profile": "portable-graph",
+  "id": "taller.portable",
+  "name": "Eines paramètriques de taller",
+  "components": [
+    {
+      "id": "cercle-trepant",
+      "label": "Cercle de trepant",
+      "inputs": ["Centre X", "Centre Y", "Diàmetre"],
+      "outputs": ["Centre", "Cercle"],
+      "graph": {
+        "name": "Cercle a partir del centre i el diàmetre",
+        "nodes": [
+          { "id": "x", "type": "input", "x": 0, "y": 0, "params": { "index": 0 } },
+          { "id": "y", "type": "input", "x": 0, "y": 48, "params": { "index": 1 } },
+          { "id": "diametre", "type": "input", "x": 0, "y": 144, "params": { "index": 2 } },
+          { "id": "zero", "type": "number", "x": 0, "y": 96, "params": { "value": 0 } },
+          { "id": "dos", "type": "number", "x": 0, "y": 192, "params": { "value": 2 } },
+          { "id": "centre", "type": "pointXYZ", "x": 168, "y": 0 },
+          { "id": "radi", "type": "division", "x": 168, "y": 144 },
+          { "id": "perfil", "type": "circle", "x": 336, "y": 96 },
+          { "id": "punt", "type": "output", "x": 504, "y": 0, "params": { "index": 0 } },
+          { "id": "cercle", "type": "output", "x": 504, "y": 96, "params": { "index": 1 } }
+        ],
+        "links": [
+          { "from": "x", "out": 0, "to": "centre", "input": 0 },
+          { "from": "y", "out": 0, "to": "centre", "input": 1 },
+          { "from": "zero", "out": 0, "to": "centre", "input": 2 },
+          { "from": "diametre", "out": 0, "to": "radi", "input": 0 },
+          { "from": "dos", "out": 0, "to": "radi", "input": 1 },
+          { "from": "centre", "out": 0, "to": "perfil", "input": 0 },
+          { "from": "radi", "out": 0, "to": "perfil", "input": 1 },
+          { "from": "centre", "out": 0, "to": "punt", "input": 0 },
+          { "from": "perfil", "out": 0, "to": "cercle", "input": 0 }
+        ]
+      }
+    }
+  ]
+}

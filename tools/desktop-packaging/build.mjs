@@ -1,0 +1,75 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+
+const here=dirname(fileURLToPath(import.meta.url))
+const root=resolve(here,'../..')
+const require=createRequire(import.meta.url)
+const { Arch, Platform, build }=require('electron-builder')
+const variants={
+  'darwin-arm64':[Platform.MAC,Arch.arm64,['dmg']],
+  'win32-x64':[Platform.WINDOWS,Arch.x64,['nsis']],
+  'linux-x64':[Platform.LINUX,Arch.x64,['AppImage']],
+}
+const key=process.platform+'-'+process.arch
+const variant=variants[key]
+const arg=process.argv[2]
+if (!variant || !arg || process.argv.length!==3) {
+  console.error('Ús: node tools/desktop-packaging/build.mjs CARPETA-NOVA (macOS arm64, Windows x64, Linux x64)')
+  process.exit(2)
+}
+const output=resolve(arg)
+if(existsSync(output))throw new Error('La carpeta de sortida ja existeix.')
+const desktop=resolve(root,'desktop'), web=resolve(root,'dist')
+function revision() {
+  execFileSync('git',['diff','--quiet','HEAD','--'],{cwd:root})
+  return execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim()
+}
+const commit=revision()
+execFileSync(process.execPath,[resolve(root,'scripts/build-web.mjs')],{cwd:root,stdio:'inherit'})
+if(revision()!==commit)throw new Error('El codi ha canviat durant la compilació.')
+const lock=JSON.parse(readFileSync(resolve(desktop,'package-lock.json'),'utf8'))
+const electronVersion=lock.packages?.['node_modules/electron']?.version
+if(!/^\d+\.\d+\.\d+$/.test(electronVersion??''))throw new Error('Cal fixar la versió d’Electron al lockfile.')
+for(const path of [resolve(web,'index.html'),resolve(web,'app.js'),resolve(web,'Licenses')]) {
+  if(!existsSync(path))throw new Error('Executa npm run build abans de fer el paquet: '+path)
+}
+const [platform,arch,targets]=variant
+const resources=[{from:web,to:'traca-web',filter:['**/*']}]
+if(key==='linux-x64'){
+  const native=resolve(root,'dist-native-linux/traca-native')
+  for(const name of ['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt'])
+    if(!existsSync(resolve(native,name)))throw new Error('Falta el nucli Linux verificat: '+name)
+  resources.push({from:native,to:'traca-native',filter:['TracaGeometry','lib/librhino3dm_native.so','OpenNURBS-LICENSE.txt']})
+}
+process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
+await build({
+  projectDir:desktop,
+  publish:'never',
+  targets:platform.createTarget(targets,arch),
+  config:{
+    appId:'org.tracacad.desktop.preview',
+    productName:'Traca CAD Desktop',
+    executableName:'traca-cad-desktop',
+    copyright:'Copyright © 2026 Traça CAD contributors',
+    electronVersion,
+    npmRebuild:false,
+    asar:true,
+    files:['*.cjs','package.json','!*.test.cjs'],
+    extraResources:resources,
+    directories:{output},
+    artifactName:'Traca-CAD-Desktop-${version}-${os}-${arch}.${ext}',
+    mac:{identity:'-',hardenedRuntime:false,notarize:false},
+    dmg:{sign:false},
+    win:{signAndEditExecutable:false},
+    nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
+    linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
+  },
+})
+
+if(revision()!==commit)throw new Error('El codi ha canviat durant l’empaquetament.')
+const webSha256=createHash('sha256').update(readFileSync(resolve(web,'app.js'))).digest('hex')
+writeFileSync(resolve(output,'build-source.json'),JSON.stringify({commit,webSha256,electronVersion},null,2)+'\n')

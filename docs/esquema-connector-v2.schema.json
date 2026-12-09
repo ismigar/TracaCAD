@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Traça CAD portable graph extension V2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "profile", "version", "id", "name", "components"],
+  "properties": {
+    "format": { "const": "traca-extension" },
+    "profile": { "const": "portable-graph" },
+    "version": { "const": 2 },
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "$ref": "#/$defs/label" },
+    "commands": { "type": "array", "maxItems": 0 },
+    "components": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "pattern": "^[a-z][a-z0-9._-]{0,47}$",
+      "not": { "enum": ["constructor", "prototype"] }
+    },
+    "label": {
+      "type": "string", "minLength": 1, "maxLength": 96, "pattern": "\\S"
+    },
+    "number": { "type": "number", "minimum": -1000000000000, "maximum": 1000000000000 },
+    "portIndex": { "type": "integer", "minimum": 0, "maximum": 7 },
+    "component": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "inputs", "outputs", "graph"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/label" },
+        "inputs": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/label" } },
+        "outputs": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/label" } },
+        "graph": { "$ref": "#/$defs/graph" }
+      }
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false, "required": ["nodes", "links"],
+      "properties": {
+        "name": { "$ref": "#/$defs/label" },
+        "nodes": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/node" } },
+        "links": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/link" } }
+      }
+    },
+    "node": {
+      "type": "object", "additionalProperties": false, "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": {
+          "enum": [
+            "input", "output", "number", "addition", "subtraction", "multiply", "division",
+            "minimum", "maximum", "abs", "negative", "sqrt", "pointXYZ", "line", "circle"
+          ]
+        },
+        "x": { "$ref": "#/$defs/number", "default": 0 },
+        "y": { "$ref": "#/$defs/number", "default": 0 },
+        "params": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["input", "output"] } } },
+          "then": {
+            "required": ["params"],
+            "properties": {
+              "params": {
+                "additionalProperties": false, "required": ["index"],
+                "properties": { "index": { "$ref": "#/$defs/portIndex" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "number" } } },
+          "then": {
+            "required": ["params"],
+            "properties": {
+              "params": {
+                "additionalProperties": false, "required": ["value"],
+                "properties": { "value": { "$ref": "#/$defs/number" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "not": { "enum": ["number", "input", "output"] } } } },
+          "then": { "properties": { "params": { "maxProperties": 0 } } }
+        }
+      ]
+    },
+    "link": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from", "out", "to", "input"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "out": { "$ref": "#/$defs/portIndex" },
+        "to": { "$ref": "#/$defs/id" },
+        "input": { "$ref": "#/$defs/portIndex" }
+      }
+    }
+  }
+}

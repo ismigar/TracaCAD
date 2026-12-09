@@ -1,0 +1,112 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:http'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import rhino from 'rhino3dm'
+import { Model } from '../src/model.js'
+import { nativeNurbsRecords } from '../src/cad-nurbs-history3dm.js'
+import { exportFabricationDXF } from '../src/cad-fabrication-export.js'
+import { newLoft } from './helpers/loft-3dm.mjs'
+
+const root=fileURLToPath(new URL('../dist/',import.meta.url))
+const chrome=process.env.TRACA_CHROME
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function until(fn,label,count=100){
+  for(let i=0;i<count;i++){
+    const answer=await fn()
+    if(answer)return answer
+    await pause(250)
+  }
+  throw Error(label)
+}
+
+test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft through real UI',{
+  skip:!chrome&&'Defineix TRACA_CHROME després de npm run build',timeout:145000,
+}, async t=>{
+  const r=await rhino()
+  const directory=await mkdtemp(path.join(os.tmpdir(),'traca-fabrication-ui-'))
+  const downloads=path.join(directory,'downloads'), profile=path.join(directory,'chrome')
+  await mkdir(downloads)
+  const server=createServer((req,res)=>{
+    const url=req.url==='/'?'index.html':req.url.slice(1)
+    if(!/^[a-zA-Z0-9._-]+$/.test(url)){res.writeHead(404).end();return}
+    const content=url.endsWith('.html')?'text/html':url.endsWith('.js')?'application/javascript':url.endsWith('.css')?'text/css':'application/octet-stream'
+    readFile(path.join(root,url)).then(bytes=>res.writeHead(200,{'Content-Type':content}).end(bytes),()=>res.writeHead(404).end())
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const process=spawn(chrome,['--headless','--disable-background-networking',
+    '--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--remote-debugging-port=0',
+    '--user-data-dir='+profile,'about:blank'],{stdio:'ignore'})
+  let launchError
+  process.on('error',error=>{launchError=error})
+  const model=new Model(r),loft=newLoft(r)
+  let sock
+  t.after(async()=>{
+    model.dispose();loft.model.dispose()
+    sock?.close()
+    if(process.exitCode===null)process.kill()
+    server.closeAllConnections()
+    await Promise.all([new Promise(resolve=>server.close(resolve)),pause(500)])
+    await rm(directory,{force:true,recursive:true,maxRetries:3})
+  })
+  const port=await until(async()=>{
+    if(launchError)throw launchError
+    return (await readFile(path.join(profile,'DevToolsActivePort'),'utf8').catch(()=>'' )).split('\n')[0]
+  },'Chrome no ha arrencat')
+  const [page]=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()
+  sock=new WebSocket(page.webSocketDebuggerUrl)
+  await new Promise((ok,no)=>{sock.onopen=ok;sock.onerror=no})
+  let id=0
+  const inflight=new Map()
+  sock.onmessage=e=>{
+    const value=JSON.parse(e.data)
+    if(value.id){inflight.get(value.id)?.(value);inflight.delete(value.id)}
+  }
+  const rpc=(method,params={})=>new Promise((ok,no)=>{
+    const k=++id
+    inflight.set(k,r=>r.error?no(Error(r.error.message)):ok(r.result))
+    sock.send(JSON.stringify({id:k,method,params}))
+  })
+  const ui=async expression=>{
+    const result=await rpc('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text)
+    return result.result.value
+  }
+  const open=(bytes,name)=>ui('traca.openNativeFile('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
+  const downloaded=name=>until(()=>readFile(path.join(downloads,name)).catch(()=>null),'Cap descàrrega '+name)
+  const select=id=>ui('traca.selectById(['+JSON.stringify(id)+'])')
+  const exportUi=format=>ui(`(()=>{
+    traca.command('Export');
+    const d=document.querySelector('#dialog');
+    const f=d.querySelector('form');
+    const menu=f.querySelector('select');
+    menu.value=${JSON.stringify(format)};
+    menu.dispatchEvent(new Event('change'));
+    if(!d.open||menu.value!==${JSON.stringify(format)})throw Error('Falta el format al diàleg d’exportació');
+    f.requestSubmit();
+    return true;
+  })()`)
+  await rpc('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
+  await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
+  await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
+  const line=model.make('Line',[[0,0,0],[100,0,0]])
+  const box=model.make('Box',[[0,0,0],[40,30,0],15])
+  await open(model.bytes(),'Fabricacio.3dm')
+  await select(line);await exportUi('dxf')
+  const dxf=await downloaded('Fabricacio.dxf')
+  assert.deepEqual(dxf,Buffer.from(exportFabricationDXF(model,[line])))
+  await select(box);await exportUi('step')
+  const step=(await downloaded('Fabricacio.step')).toString('utf8')
+  assert.match(step,/MANIFOLD_SOLID_BREP/)
+  assert.match(step,/SI_UNIT\(\.MILLI\.,\.METRE\.\)/)
+  const native=loft.model.bytes()
+  await open(native,'Historial-unic.3dm')
+  await select(loft.inputs[1]);await ui('traca.command("Move 0,0,0 0,0,3")')
+  const exported=Buffer.from(await ui('traca.copyDocumentBytes()'),'base64')
+  assert.notDeepEqual(exported,Buffer.from(native))
+  assert.deepEqual(nativeNurbsRecords(exported),nativeNurbsRecords(native))
+})

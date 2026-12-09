@@ -21,6 +21,7 @@ import {
 import { parseCompiledPlugin, matchesPreviousMathComponents, restoredMathComponents20 } from './release-compiled-gh.js'
 import { parseYak, parseRhi } from './yak-files.js'
 import { importMeshFile, exportMeshFile } from './mesh-files.js'
+import { exportFabricationDXF, exportFabricationSTEP } from './cad-fabrication-export.js'
 import { geometryFor } from './display.js'
 import { graphPreviewItems } from './graph-preview-items.js'
 import { Model } from './model.js'
@@ -544,37 +545,69 @@ export class Workbench {
     if (!ids.length) throw Error('La tria no conté geometria exportable.')
     return exportMeshFile(this.h.model, ids, format)
   }
+  downloadFabrication(format, scope = 'selected') {
+    if(format!=='dxf'&&format!=='step')throw Error('Format de fabricació desconegut.')
+    if(!['selected','visible','compatible'].includes(scope))throw Error('Àmbit d’exportació desconegut.')
+    const kinds=format==='dxf'?['Curve']:['Brep','Extrusion']
+    const ids=scope==='selected'?this.h.ids():this.h.model.entries()
+      .filter(e=>e.visible&&(scope!=='compatible'||kinds.includes(e.kind))).map(e=>e.id)
+    return (format==='dxf'?exportFabricationDXF:exportFabricationSTEP)(this.h.model,ids)
+  }
   exportDialog() {
     const form = el('form', 'ge-props'),
       format = el('select'),
       scope = el('select')
+    format.setAttribute('aria-label','Format')
+    scope.setAttribute('aria-label','Objectes')
     for (const [v, s] of [
       ['obj', 'Wavefront OBJ'],
       ['stl', 'STL binari'],
       ['stl-ascii', 'STL de text'],
+      ['dxf', 'DXF 2D (mil·límetres)'],
+      ['step', 'STEP de sòlids (mil·límetres)'],
     ])
       format.add(new Option(s, v))
-    if (this.h.ids().length) scope.add(new Option('Selecció del model', 'selected'))
-    scope.add(new Option('Tots els objectes visibles', 'visible'))
-    scope.add(new Option('Superfícies, sòlids i malles visibles', 'bodies'))
+    const fabrication=()=>['dxf','step'].includes(format.value)
+    const updateScope=()=>{
+      scope.replaceChildren()
+      if (this.h.ids().length) scope.add(new Option('Selecció del model', 'selected'))
+      if(fabrication())scope.add(new Option(format.value==='dxf'?'Corbes visibles':'Cossos B-rep i extrusions visibles','compatible'))
+      scope.add(new Option('Tots els objectes visibles', 'visible'))
+      if(!fabrication())scope.add(new Option('Superfícies, sòlids i malles visibles', 'bodies'))
+    }
+    format.onchange=updateScope
+    updateScope()
     form.append(el('label', '', 'Format'), format, el('label', '', 'Objectes'), scope)
     const save = el('button', 'primary', 'Desa el fitxer…')
     form.append(save)
     const d = this.h.dialog('Exporta geometria', form)
-    form.onsubmit = (e) => {
+    const exportData = async () => {
+      const current=format.value, path=this.h.filename().replace(/\.3dm$/i, '')
+      const suffix = fabrication() ? current : current.startsWith('stl') ? 'stl' : 'obj'
+      const data=fabrication() ? await this.downloadFabrication(current,scope.value) : this.downloadMesh(current,scope.value)
+      if(!d.open||!d.contains(form))return
+      d.close()
+      this.saveFile(data,path+'.'+suffix,suffix)
+    }
+    form.onsubmit = async e => {
       e.preventDefault()
+      if(save.disabled)return
+      save.disabled=true
+      const label=save.textContent
+      save.textContent='Exportant…'
       try {
-        const suffix = format.value.startsWith('stl') ? 'stl' : 'obj'
-        const data = this.downloadMesh(format.value, scope.value)
-        d.close()
-        this.saveFile(data, this.h.filename().replace(/\.3dm$/i, '') + '.' + suffix, suffix)
+        await exportData()
       } catch (err) {
         let msg = form.querySelector('.ge-warning')
         if (!msg) {
           msg = el('p', 'ge-warning')
+          msg.setAttribute('role','alert')
           form.append(msg)
         }
         msg.textContent = err.message
+      } finally {
+        save.disabled=false
+        save.textContent=label
       }
     }
   }
