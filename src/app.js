@@ -1725,8 +1725,8 @@ async function boot() {
   }
   workspace=workspaceControls({model,views,ids:()=>[...selected],dialog,changed,notice,update,panelState:nativeState,panelChanged:()=>boxEdit.refresh()})
   workspace.snapChanged()
-  const refreshTools = makeToolbars(submit)
-  const windowLayouts = makeWindowLayouts({tools:refreshTools,workspace,views,dialog,notice})
+  const closeToolbarMenu = makeToolbars(submit)
+  const windowLayouts = makeWindowLayouts({closeToolbarMenu,workspace,views,dialog,notice})
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cmd]')
     if (b) {
@@ -2016,7 +2016,7 @@ async function boot() {
   $('#command').disabled = false
   const renderUI = renderPanel({ model, views, dialog, post, notice, alerter, filename: () => filename })
   studio = new Workbench({
-    refreshTools:registry=>{refreshTools(registry);windowLayouts.refresh()},
+    refreshTools:()=>windowLayouts.refresh(),
     goldAction,
     model,
     views,
@@ -2148,7 +2148,6 @@ async function boot() {
     post,
     persist: false,
   })
-  installRovingToolbar($('#ribbon-actions'))
   installRovingToolbar($('#tools'), { gridCols: 2 })
   installRovingToolbar($('#layer-tools'), { gridCols: 9 })
   installRovingToolbar($('#render-shortcuts'))

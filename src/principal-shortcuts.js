@@ -1,7 +1,7 @@
 // CAD shortcuts use Command on macOS and Control on Windows/Linux.
 // Based on the publicly documented Rhino commands and scoped to the model.
 const rows=[
-  ['ContainerRail','0',false,'Mostra o amaga la barra esquerra'],
+  ['ContainerRail','0',false,'Mostra o amaga la barra dreta'],
   ['Block','b',false,'Defineix un bloc'],
   ['Join','j',false,'Uneix'],
   ['Group','g',false,'Agrupa'],

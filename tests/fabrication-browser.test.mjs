@@ -100,39 +100,36 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
   await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
   const tools=await ui(`(()=>{
-    const tabs=[...document.querySelectorAll('#tool-tabs .tool-tab:not([hidden])')];
-    const count=id=>document.querySelectorAll(id+' button[data-cmd]').length;
-    document.querySelector('#tool-tabs [data-tab="Estàndard"]').click();
-    const standard=count('#ribbon-actions'), rail=count('#tools');
-    document.querySelector('#tool-tabs [data-tab="Plans C"]').click();
-    const cplane=!!document.querySelector('#ribbon-actions [data-cmd="CPlaneOrigin"]');
-    document.querySelector('#tool-tabs [data-tab="SubD"]').click();
-    const subd=!!document.querySelector('#ribbon-actions [data-cmd="SubDBox"]');
+    const rail=document.querySelector('#tools'),panel=document.querySelector('main > aside');
     const icons=[...document.querySelectorAll('#panel-tabs [data-rhino-panel-icon], #layer-tools [data-rhino-panel-icon]')]
       .every(el=>getComputedStyle(el).maskImage!=='none' && getComputedStyle(el).maskImage!=='');
-    const canvas=document.querySelector('#ribbon-actions canvas');
+    const canvas=rail.querySelector('canvas');
     const pixels=canvas.getContext('2d').getImageData(0,0,48,48).data;
     const painted=pixels.some((v,i)=>i%4===3&&v>0);
     document.querySelector('#panel-tabs [data-panel="materials"]').click();
     const materials=!document.querySelector('section.materials').hidden;
     document.querySelector('#panel-tabs [data-panel="layers"]').click();
-    return {tabs:tabs.length,standard,rail,cplane,subd,icons,painted,materials};
+    const other=!!document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
+    const side=rail.getBoundingClientRect().left>=panel.getBoundingClientRect().right-1;
+    return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials};
   })()`)
-  assert.ok(tools.tabs>=15&&tools.standard>=20&&tools.rail>=36,JSON.stringify(tools))
-  assert.ok(tools.cplane&&tools.subd&&tools.icons&&tools.painted&&tools.materials,JSON.stringify(tools))
+  assert.deepEqual(tools,{buttons:38,side:true,other:false,icons:true,painted:true,materials:true})
   const alternatives=await ui(`(()=>{
-    document.querySelector('#tool-tabs [data-tab="Visualització"]').click();
-    const wire=document.querySelector('#ribbon-actions [data-cmd="Wireframe"]');
-    wire.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const point=document.querySelector('#tools [data-cmd="Point"]');
+    point.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
     const menu=document.querySelector('.rhino-toolbar-menu');
-    const opened=!menu.hidden && wire.getAttribute('aria-expanded')==='true';
+    const opened=!menu.hidden && point.getAttribute('aria-expanded')==='true';
     const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
     menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
-    return {opened,secondary:wire.dataset.rightCmd,choices,closed:menu.hidden};
+    return {opened,secondary:point.dataset.rightCmd,choices,closed:menu.hidden};
   })()`)
   assert.ok(alternatives.opened&&alternatives.closed,JSON.stringify(alternatives))
-  assert.equal(alternatives.secondary,'Shaded')
-  assert.ok(alternatives.choices.some(title=>title.includes('Ombrejat')))
+  assert.equal(alternatives.secondary,'Points')
+  assert.ok(alternatives.choices.some(title=>title.includes('Sèrie de punts')))
+  await ui(`traca.command('LayoutDrafting')`)
+  assert.equal(await ui(`document.querySelectorAll('#tools button[data-cmd]').length`),38)
+  assert.equal(await ui(`document.querySelector('#tools').lastElementChild.className`),'tool-pair-group')
+  await ui(`traca.command('LayoutDefault')`)
 
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
@@ -144,21 +141,6 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     'Rotate','Scale','Dir','Array','Align','FlowAlongSrf','PushPull','Check','Block','HistoryOptions'])
   assert.equal(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].every(b=>
     b.querySelector('canvas').getContext('2d').getImageData(0,0,48,48).data.some((v,i)=>i%4===3&&v>0))`),true)
-  const previous=await ui(`(()=>{
-    const choose=name=>{
-      document.querySelector('#tools [data-sidebar-picker]').click()
-      const option=[...document.querySelectorAll('.rhino-toolbar-menu [role="menuitemradio"]')].find(b=>b.textContent===name)
-      option.click()
-      return [...document.querySelectorAll('#tools button[data-cmd]')].map(b=>b.dataset.cmd)
-    }
-    const previous=choose('Principal de Traça (anterior)')
-    const principal=choose('Principal')
-    return {previous,principal}
-  })()`)
-  assert.equal(previous.previous.length,40)
-  assert.equal(previous.previous[0],'Select')
-  assert.equal(previous.principal.length,38)
-  assert.equal(previous.principal[0],'CancelAndDeselect')
   const key=(key,extras={})=>ui(`document.body.dispatchEvent(new KeyboardEvent('keydown',${JSON.stringify({key,bubbles:true,cancelable:true,...extras})}))`)
   assert.equal(await key('0',{metaKey:true}),false)
   assert.equal(await ui('document.querySelector("#tools").hidden'),true)

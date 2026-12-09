@@ -8,17 +8,14 @@
   --paper:#ececec; --panel:#ececec; --rule:#8a8f96; --ink:#222222; --muted:#525252;
   --teal:#0e5285; --work-field:#fff; --work-edge:#c6c9cf; --work-selected:#1d5ca3;
 }
-main { --left-dock-width:64px; --right-dock-width:clamp(192px,21.6vw,310px);grid-template-columns:var(--left-dock-width) minmax(0,1fr) var(--right-dock-width); }
-#left-dock{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#left-dock #tools{flex:1;min-height:0}
-main.hide-left{--left-dock-width:0px}
+body { grid-template-areas:"console" "main" "status"; grid-template-rows:auto minmax(0,1fr) auto; }
+main { --tool-dock-width:64px; --right-dock-width:clamp(192px,21.6vw,310px);grid-template-columns:minmax(0,1fr) var(--right-dock-width) var(--tool-dock-width); }
+main.hide-tools{--tool-dock-width:0px}
 main.hide-right{--right-dock-width:0px}
-main #workspace{grid-column:2;grid-row:1}
-main>aside{grid-column:3;grid-row:1}
-#left-dock[hidden],#left-dock #tools[hidden],main>aside[hidden],.ribbon[hidden],.commandhead.history-hidden{display:none}
-body.classic-rail main:not(.hide-left){--left-dock-width:121px}
-#left-dock #snap-strip{overflow:auto;flex:0 1 auto;flex-wrap:wrap;padding:2px}
-#left-dock #snap-strip label{flex:1 0 46%}
+main #workspace{grid-column:1;grid-row:1}
+main>aside{grid-column:2;grid-row:1}
+main>#tools{grid-column:3;grid-row:1;min-height:0;border-left:1px solid var(--rhino-bar-rule);border-right:0}
+main>#tools[hidden],main>aside[hidden],.commandhead.history-hidden{display:none}
 footer>.commandhead{height:20px;text-align:left}
 .commandbar {padding:0 0 0 14px; background:var(--paper); border:0; border-bottom:1px solid var(--rule);}
 .commandhead {height:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:0;padding:2px 6px;background:var(--work-field);overflow:hidden;}

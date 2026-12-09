@@ -13,7 +13,9 @@ Comparació de l’edició nativa de Traça amb Rhino 9 per a Mac. Els menús i 
 | **Renderitza** | Render i previsualització, render en una finestra, render per lots de vistes desades, llums, materials i marc segur. |
 | **Finestra → Panells** | Capes, objectes, propietats i vistes desades. |
 
-Les barres noves conserven les pestanyes i les preferències de l’espai de treball. Alguns botons tenen una segona acció útil: per exemple, **Desa → Desa com a**, **Desfés → Refés**, **Amaga → Mostra** i **Filferro → Ombrejat**. Prem el triangle, fes clic dret o usa **Opció + fletxa avall** per veure les alternatives; **Majúscules + Retorn** executa l’alternativa. Són combinacions de Traça, no una còpia del fitxer de barres de Rhino. [Botons i desplegables de Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/user_interface/using_toolbars.htm)
+La barra Principal té dos botons per fila. Pots obrir les opcions d’un botó
+amb el triangle o amb **Opció + fletxa avall**; **Majúscules + Retorn** executa
+l’alternativa. La resta d’ordres segueixen als menús i al catàleg.
 
 ## Què és limitat o encara no té equivalent
 
@@ -25,17 +27,16 @@ Les barres noves conserven les pestanyes i les preferències de l’espai de tre
 
 ## Barra lateral Principal
 
-La barra esquerra predeterminada segueix l’ordre de les accions principals
+La barra Principal, a la dreta dels panells, és l’única barra d’eines de modelatge. Segueix l’ordre de les accions principals
 [documentades per a Rhino 9](https://docs.mcneel.com/rhino/9mac/help/en-us/toolbarmap/main_sidebar_toolbar.htm)
-amb les icones i ordres pròpies de Traça. El selector de la barra permet recuperar
-**Principal de Traça (anterior)**, sense modificar el document. Els botons fan
+amb les icones i ordres pròpies de Traça. Els botons fan
 servir els equivalents disponibles: per exemple, la unió treballa amb els sòlids
 admesos pel nucli de Traça i la malla de superfície és una triangulació
 aproximada. Si no es poden triangular totes les cares, la conversió s’atura i
 conserva el model original. Les variants i els desplegables no són tots els de
 Rhino.
 
-Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra, **⌘B**
+Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra de la dreta, **⌘B**
 per definir un bloc, **⌘J** per unir, **⌘G / ⇧⌘G** per agrupar o
 desagrupar, **⌘F10 / ⌘F11** per mostrar o amagar els punts de control i
 **⇧⌘E** per enquadrar el model. A Windows i Linux s’utilitza Control.

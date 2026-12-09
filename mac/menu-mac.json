@@ -5593,7 +5593,7 @@
       },
       {},
       {
-        "title": "Barra lateral",
+        "title": "Barra Principal de la dreta",
         "command": "ContainerRail",
         "key": "0",
         "modelShortcut": true
@@ -5628,30 +5628,6 @@
             "command": "SmartTrackToggle"
           },
           {
-            "title": "Barra lateral de malla",
-            "command": "ContainerMesh"
-          },
-          {
-            "title": "Barra lateral de renderització",
-            "command": "ContainerRender"
-          },
-          {
-            "title": "Barra lateral de sòlids",
-            "command": "ContainerSolids"
-          },
-          {
-            "title": "Barra lateral de superfícies",
-            "command": "ContainerSurface"
-          },
-          {
-            "title": "Barra lateral SubD",
-            "command": "ContainerSubD"
-          },
-          {
-            "title": "Barres estàndard",
-            "command": "ContainerTools"
-          },
-          {
             "title": "Clàssic (Mac)",
             "command": "LayoutMac"
           },
@@ -5660,20 +5636,12 @@
             "command": "LayoutWindows"
           },
           {
-            "title": "Contenidor dret",
-            "command": "ContainerRight"
-          },
-          {
             "title": "Desa la disposició actual",
             "command": "SaveWindowLayout"
           },
           {
             "title": "Dibuix",
             "command": "LayoutDrafting"
-          },
-          {
-            "title": "Dibuix de corbes",
-            "command": "ContainerCurve"
           },
           {
             "title": "Filtres de selecció",
@@ -5696,12 +5664,12 @@
             "command": "ToggleSnapCursor"
           },
           {
-            "title": "Predeterminat",
-            "command": "LayoutDefault"
+            "title": "Panells del document",
+            "command": "ContainerRight"
           },
           {
-            "title": "Principal",
-            "command": "ContainerMain"
+            "title": "Predeterminat",
+            "command": "LayoutDefault"
           },
           {
             "title": "Referències a objectes",

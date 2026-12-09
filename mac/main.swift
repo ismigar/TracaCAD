@@ -33,6 +33,14 @@ private func verifyNative(_ editor: EditorApp, _ source: URL, _ destination: URL
     guard NSApp.mainMenu?.item(withTitle:"Fitxer")?.submenu?.item(withTitle:"Obre…")?.target as? EditorApp === editor else {
         throw SmokeFailure(detail:"El menú propi de fitxers no està connectat.")
     }
+    let rail=try await js("""
+        const tools=document.querySelector('#tools'), inspector=document.querySelector('main > aside');
+        const buttons=tools.querySelectorAll('button[data-cmd]');
+        const onRight=tools.getBoundingClientRect().left>=inspector.getBoundingClientRect().right-1;
+        return buttons.length===38 && buttons[0].dataset.cmd==='CancelAndDeselect' && onRight
+            && !document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
+        """)
+    guard rail as? Bool == true else {throw SmokeFailure(detail:"La barra Principal única no és a la dreta.")}
     let report=try await js("""
         const archive = {archive3dm:80, opennurbs:0, data:await traca.copyDocumentBytes()};
         const report = await webkit.messageHandlers.geometryKernel.postMessage({operation:'layout-read',geometry:archive});
