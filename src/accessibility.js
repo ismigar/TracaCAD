@@ -353,7 +353,7 @@ export function cycleLandmarkRegion(doc = globalThis.document, reverse = false) 
 }
 
 export const SHORTCUT_SECTIONS = [
-  ['Barra dreta i modelatge', [
+  ['Barra esquerra i modelatge', [
     ...principalKeyLegend,
     ['Esc', 'Cancel·la l’ordre i buida la selecció al visor'],
     ['⌥/Alt + Fletxa avall', 'Mostra les alternatives del botó enfocat'],

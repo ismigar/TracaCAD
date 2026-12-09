@@ -2,7 +2,7 @@ import { group } from './cad-geometry19.js'
 
 const spec=group('Contenidors i disposició de la finestra')
 const docked={
-  ContainerRail:['Barra Principal de la dreta','#tools'],
+  ContainerRail:['Barra Principal de l’esquerra','#tools'],
   ContainerRight:['Panells del document','main > aside'],ContainerHistory:['Historial d’ordres','.commandhead'],
   ContainerOsnap:['Referències a objectes','#snap-strip'],
 }
@@ -10,7 +10,7 @@ const presetLabels={LayoutDefault:'Predeterminat',LayoutMac:'Clàssic (Mac)',Lay
 const windows={ContainerFilters:'Filtres de selecció'}
 const labels={...Object.fromEntries(Object.entries(docked).map(([k,v])=>[k,v[0]])),...windows}
 export const containerCommands20=Object.fromEntries(Object.entries({...labels,...presetLabels,Containers:'Gestiona els contenidors',SaveWindowLayout:'Desa la disposició actual',WindowLayout:'Gestiona les disposicions desades',ToggleSnapCursor:'Mostra les referències sota el cursor',SmartTrackToggle:'Activa o desactiva SmartTrack'}).map(([k,v])=>[k,spec(v)]))
-export const containerVariants20={'smarttrack toggle':'SmartTrackToggle','showosnap toggle':'ContainerOsnap',toggleleftsidebar:'ContainerRail',togglerightsidebar:'ContainerRail'}
+export const containerVariants20={'smarttrack toggle':'SmartTrackToggle','showosnap toggle':'ContainerOsnap',toggleleftsidebar:'ContainerRail',togglerightsidebar:'ContainerRight'}
 const key='traca.window-layout.v2',savedKey=key+'.named'
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''})
@@ -21,7 +21,7 @@ export function makeWindowLayouts(ui) {
   const q=s=>document.querySelector(s),nav=q('#tools'),history=q('.commandhead')
   let preset='LayoutDefault'
   function capture(){
-    return {preset,principalRight:true,hidden:Object.keys(docked).filter(k=>q(docked[k][1]).hidden),
+    return {preset,principalOnly:true,hidden:Object.keys(docked).filter(k=>q(docked[k][1]).hidden),
       floating:[...openWindows.keys()],panel:q('#panel-tabs [aria-pressed=true]')?.dataset.panel,
       cursor:ui.views.settings.snapCursor!==false}
   }
@@ -74,7 +74,7 @@ export function makeWindowLayouts(ui) {
   function apply(data){
     if(!Object.hasOwn(presetLabels,data.preset))return
     preset=data.preset
-    for(const name of Object.keys(docked))setDock(name,(name==='ContainerRail'&&!data.principalRight)||!data.hidden?.includes(name))
+    for(const name of Object.keys(docked))setDock(name,(name==='ContainerRail'&&!(data.principalOnly||data.principalRight))||!data.hidden?.includes(name))
     ui.views.settings.snapCursor=data.cursor!==false
     ui.workspace.pickPanel(data.panel||'layers')
     for(const name of [...openWindows.keys()])if(!data.floating?.includes(name))closePalette(name)

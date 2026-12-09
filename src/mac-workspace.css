@@ -9,12 +9,12 @@
   --teal:#0e5285; --work-field:#fff; --work-edge:#c6c9cf; --work-selected:#1d5ca3;
 }
 body { grid-template-areas:"console" "main" "status"; grid-template-rows:auto minmax(0,1fr) auto; }
-main { --tool-dock-width:64px; --right-dock-width:clamp(192px,21.6vw,310px);grid-template-columns:minmax(0,1fr) var(--right-dock-width) var(--tool-dock-width); }
+main { --tool-dock-width:64px; --right-dock-width:clamp(192px,21.6vw,310px);grid-template-columns:var(--tool-dock-width) minmax(0,1fr) var(--right-dock-width); }
 main.hide-tools{--tool-dock-width:0px}
 main.hide-right{--right-dock-width:0px}
-main #workspace{grid-column:1;grid-row:1}
-main>aside{grid-column:2;grid-row:1}
-main>#tools{grid-column:3;grid-row:1;min-height:0;border-left:1px solid var(--rhino-bar-rule);border-right:0}
+main #workspace{grid-column:2;grid-row:1}
+main>aside{grid-column:3;grid-row:1}
+main>#tools{grid-column:1;grid-row:1;min-height:0;border-right:1px solid var(--rhino-bar-rule)}
 main>#tools[hidden],main>aside[hidden],.commandhead.history-hidden{display:none}
 footer>.commandhead{height:20px;text-align:left}
 .commandbar {padding:0 0 0 14px; background:var(--paper); border:0; border-bottom:1px solid var(--rule);}

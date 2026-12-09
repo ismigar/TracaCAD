@@ -5593,7 +5593,7 @@
       },
       {},
       {
-        "title": "Barra Principal de la dreta",
+        "title": "Barra Principal de l’esquerra",
         "command": "ContainerRail",
         "key": "0",
         "modelShortcut": true

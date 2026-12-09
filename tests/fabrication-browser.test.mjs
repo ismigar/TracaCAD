@@ -111,7 +111,8 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     const materials=!document.querySelector('section.materials').hidden;
     document.querySelector('#panel-tabs [data-panel="layers"]').click();
     const other=!!document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
-    const side=rail.getBoundingClientRect().left>=panel.getBoundingClientRect().right-1;
+    const side=rail.getBoundingClientRect().right<=document.querySelector("#workspace").getBoundingClientRect().left+1 &&
+      panel.getBoundingClientRect().left>=document.querySelector("#workspace").getBoundingClientRect().right-1;
     return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials};
   })()`)
   assert.deepEqual(tools,{buttons:38,side:true,other:false,icons:true,painted:true,materials:true})

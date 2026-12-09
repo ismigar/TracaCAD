@@ -27,7 +27,7 @@ l’alternativa. La resta d’ordres segueixen als menús i al catàleg.
 
 ## Barra lateral Principal
 
-La barra Principal, a la dreta dels panells, és l’única barra d’eines de modelatge. Segueix l’ordre de les accions principals
+La barra Principal, a l’esquerra del visor, és l’única barra d’eines de modelatge. Segueix l’ordre de les accions principals
 [documentades per a Rhino 9](https://docs.mcneel.com/rhino/9mac/help/en-us/toolbarmap/main_sidebar_toolbar.htm)
 amb les icones i ordres pròpies de Traça. Els botons fan
 servir els equivalents disponibles: per exemple, la unió treballa amb els sòlids
@@ -36,7 +36,7 @@ aproximada. Si no es poden triangular totes les cares, la conversió s’atura i
 conserva el model original. Les variants i els desplegables no són tots els de
 Rhino.
 
-Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra de la dreta, **⌘B**
+Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra de l’esquerra, **⌘B**
 per definir un bloc, **⌘J** per unir, **⌘G / ⇧⌘G** per agrupar o
 desagrupar, **⌘F10 / ⌘F11** per mostrar o amagar els punts de control i
 **⇧⌘E** per enquadrar el model. A Windows i Linux s’utilitza Control.
