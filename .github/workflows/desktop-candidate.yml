@@ -1,0 +1,79 @@
+name: Candidata d’escriptori multiplataforma
+on:
+  push:
+    branches: [codex/traca-multiplataforma]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x64
+          - os: windows-latest
+            platform: windows-x64
+          - os: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    name: Paquet i prova 3DM (${{ matrix.platform }})
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.22.2
+          package-manager-cache: false
+      - name: Comprova l’arquitectura
+        shell: bash
+        run: |
+          case "${{ matrix.platform }}" in
+            macos-arm64) node -e 'if(process.arch!=="arm64"||process.platform!=="darwin")process.exit(1)' ;;
+            windows-x64) node -e 'if(process.arch!=="x64"||process.platform!=="win32")process.exit(1)' ;;
+            linux-x64) node -e 'if(process.arch!=="x64"||process.platform!=="linux")process.exit(1)' ;;
+            *) exit 1 ;;
+          esac
+      - run: npm ci --no-fund --no-audit
+      - run: npm --prefix desktop ci --ignore-scripts --no-fund --no-audit
+      - run: npm --prefix tools/desktop-packaging ci --ignore-scripts --no-fund --no-audit
+      - name: Proves de codi i construcció web
+        shell: bash
+        run: |
+          npm test
+          npm run audit:release
+          npm run build
+          npm run verify:occ
+      - name: Empaqueta sense publicar
+        shell: bash
+        run: node tools/desktop-packaging/build.mjs "$RUNNER_TEMP/traca-desktop-packages"
+      - name: Prova el paquet Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          command -v xvfb-run >/dev/null
+          xvfb-run -a node tools/desktop-packaging/verify.mjs "$RUNNER_TEMP/traca-desktop-packages"
+      - name: Prova el paquet macOS o Windows
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          TRACA_TEST_NSIS: '1'
+        run: node tools/desktop-packaging/verify.mjs "$RUNNER_TEMP/traca-desktop-packages"
+      - name: Desa una candidata de proves, no una release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traca-desktop-candidate-${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/traca-desktop-packages/Traca-CAD-Desktop-*.AppImage
+            ${{ runner.temp }}/traca-desktop-packages/Traca-CAD-Desktop-*.exe
+            ${{ runner.temp }}/traca-desktop-packages/Traca-CAD-Desktop-*.dmg
+            ${{ runner.temp }}/traca-desktop-packages/SHA256SUMS.txt
+            ${{ runner.temp }}/traca-desktop-packages/acceptance.json

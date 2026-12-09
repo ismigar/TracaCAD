@@ -18,3 +18,5 @@ dist/
 *.pfx
 *.key
 *.3dm.rhl
+
+/dist-desktop/
