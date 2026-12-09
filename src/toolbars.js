@@ -27,6 +27,7 @@ const labels = {
   Undo: 'Desfés',
   Redo: 'Refés',
   Select: 'Selecciona',
+  CancelAndDeselect: 'Cancel·la l’ordre i buida la selecció',
   Import: 'Importa',
   Export: 'Exporta malla',
   Help: 'Catàleg',
@@ -173,7 +174,7 @@ const publicCommands = new Map(shippedToolbars.manifest.commands.map(c => [c.id,
 const tabInfo = new Map(macTabs.map(t => [t.key,t]))
 const sideLayouts = {
   auto: 'Barra de la pestanya', main: 'Principal', first: 'Principal 1 · Main1',
-  second: 'Principal 2 · Main2', pair: 'Main1 i Main2',
+  second: 'Principal 2 · Main2', pair: 'Main1 i Main2', 'public-main-traca': 'Principal de Traça (anterior)',
 }
 const customSides = new Set(shippedToolbars.manifest.toolbars.filter(b=>/Sidebar$|^Curve Drawing$/.test(b.label)).map(b=>b.id))
 const legacyTabs = { Inici:'Estàndard', 'Defineix la vista':'Vistes', Edició:'Estàndard', Anotació:'Dibuix', Renderització:'Renderitzat', Anàlisi:'Corbes' }

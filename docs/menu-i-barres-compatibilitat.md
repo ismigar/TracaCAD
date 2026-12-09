@@ -22,3 +22,15 @@ Les barres noves conserven les pestanyes i les preferències de l’espai de tre
 - **Grafs i extensions.** El reproductor de Rhino pot executar una definició amb les seves entrades sense obrir l’editor de Grasshopper. A Traça, el [reproductor de grafs](reproductor-grafs.md) permet ajustar les entrades i calcular un graf compatible sense tocar l’editor. Només incorpora el resultat al model si li ho demanes. No executa scripts ni complements externs. El gestor de Traça és per als connectors propis i no és un gestor de paquets de Rhino ni carrega els seus complements compilats. [Grasshopper a Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/grasshopper.htm) · [Gestor de paquets de Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/packagemanager.htm)
 - **Render per lots.** Ja existeix. El flux natiu usa Blender/Cycles extern, i altres edicions poden exportar l’escena i els treballs. No és el mateix renderitzador que integra Rhino. [Renderització a Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/rendering.htm)
 - **Barres.** Les famílies principals són recognoscibles, però les alternatives, les dreceres i els desplegables no es corresponen un a un. No s’hi distribueix cap barra o icona de Rhino.
+
+## Barra lateral Principal
+
+La barra esquerra predeterminada segueix l’ordre de les accions principals
+[documentades per a Rhino 9](https://docs.mcneel.com/rhino/9mac/help/en-us/toolbarmap/main_sidebar_toolbar.htm)
+amb les icones i ordres pròpies de Traça. El selector de la barra permet recuperar
+**Principal de Traça (anterior)**, sense modificar el document. Els botons fan
+servir els equivalents disponibles: per exemple, la unió treballa amb els sòlids
+admesos pel nucli de Traça i la malla de superfície és una triangulació
+aproximada. Si no es poden triangular totes les cares, la conversió s’atura i
+conserva el model original. Les variants i els desplegables no són tots els de
+Rhino.

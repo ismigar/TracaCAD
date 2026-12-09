@@ -226,7 +226,7 @@ function parseSTL(bytes, name) {
   return parts
 }
 
-function meshObject(model, part, attr) {
+export function meshObject(model, part, attr) {
   return owned((t) => {
     const mesh = t(new model.r.Mesh()),
       vertices = t(mesh.vertices()),

@@ -1196,10 +1196,206 @@
         ]
       },
       {
+        "id": "public-cancelanddeselect",
+        "label": "CancelAndDeselect",
+        "steps": [
+          "CancelAndDeselect"
+        ]
+      },
+      {
+        "id": "public-points",
+        "label": "Points",
+        "steps": [
+          "Points"
+        ]
+      },
+      {
+        "id": "public-lines",
+        "label": "Lines",
+        "steps": [
+          "Lines"
+        ]
+      },
+      {
+        "id": "public-curvethroughpt",
+        "label": "CurveThroughPt",
+        "steps": [
+          "CurveThroughPt"
+        ]
+      },
+      {
+        "id": "public-fillet",
+        "label": "Fillet",
+        "steps": [
+          "Fillet"
+        ]
+      },
+      {
+        "id": "public-filletsrf",
+        "label": "FilletSrf",
+        "steps": [
+          "FilletSrf"
+        ]
+      },
+      {
+        "id": "public-project",
+        "label": "Project",
+        "steps": [
+          "Project"
+        ]
+      },
+      {
+        "id": "public-meshfrombrep",
+        "label": "MeshFromBrep",
+        "steps": [
+          "MeshFromBrep"
+        ]
+      },
+      {
+        "id": "public-tonurbs",
+        "label": "ToNurbs",
+        "steps": [
+          "ToNurbs"
+        ]
+      },
+      {
+        "id": "public-joincopy",
+        "label": "JoinCopy",
+        "steps": [
+          "JoinCopy"
+        ]
+      },
+      {
         "id": "public-explode",
         "label": "Explode",
         "steps": [
           "Explode"
+        ]
+      },
+      {
+        "id": "public-untrim",
+        "label": "Untrim",
+        "steps": [
+          "Untrim"
+        ]
+      },
+      {
+        "id": "public-splitsurfaceiso",
+        "label": "SplitSurfaceIso",
+        "steps": [
+          "SplitSurfaceIso"
+        ]
+      },
+      {
+        "id": "public-group",
+        "label": "Group",
+        "steps": [
+          "Group"
+        ]
+      },
+      {
+        "id": "public-ungroup",
+        "label": "Ungroup",
+        "steps": [
+          "Ungroup"
+        ]
+      },
+      {
+        "id": "public-ungroupall",
+        "label": "UngroupAll",
+        "steps": [
+          "UngroupAll"
+        ]
+      },
+      {
+        "id": "public-editpton",
+        "label": "EditPtOn",
+        "steps": [
+          "EditPtOn"
+        ]
+      },
+      {
+        "id": "public-textobject",
+        "label": "TextObject",
+        "steps": [
+          "TextObject"
+        ]
+      },
+      {
+        "id": "public-copyinplace",
+        "label": "CopyInPlace",
+        "steps": [
+          "CopyInPlace"
+        ]
+      },
+      {
+        "id": "public-rotate3d",
+        "label": "Rotate3D",
+        "steps": [
+          "Rotate3D"
+        ]
+      },
+      {
+        "id": "public-scale2d",
+        "label": "Scale2D",
+        "steps": [
+          "Scale2D"
+        ]
+      },
+      {
+        "id": "public-dir",
+        "label": "Dir",
+        "steps": [
+          "Dir"
+        ]
+      },
+      {
+        "id": "public-flip",
+        "label": "Flip",
+        "steps": [
+          "Flip"
+        ]
+      },
+      {
+        "id": "public-array",
+        "label": "Array",
+        "steps": [
+          "Array"
+        ]
+      },
+      {
+        "id": "public-flowalongsrf",
+        "label": "FlowAlongSrf",
+        "steps": [
+          "FlowAlongSrf"
+        ]
+      },
+      {
+        "id": "public-pushpull",
+        "label": "PushPull",
+        "steps": [
+          "PushPull"
+        ]
+      },
+      {
+        "id": "public-check",
+        "label": "Check",
+        "steps": [
+          "Check"
+        ]
+      },
+      {
+        "id": "public-block",
+        "label": "Block",
+        "steps": [
+          "Block"
+        ]
+      },
+      {
+        "id": "public-historyoptions",
+        "label": "HistoryOptions",
+        "steps": [
+          "HistoryOptions"
         ]
       }
     ],
@@ -1819,29 +2015,28 @@
         "label": "Principal",
         "buttons": [
           {
-            "left": "public-select"
+            "left": "public-cancelanddeselect"
           },
           {
-            "left": "public-point"
+            "left": "public-point",
+            "right": "public-points"
           },
           {
-            "left": "public-line"
+            "left": "public-polyline",
+            "right": "public-lines"
           },
           {
-            "left": "public-polyline"
+            "left": "public-curve",
+            "right": "public-curvethroughpt"
           },
           {
-            "left": "public-curve"
-          },
-          {
-            "left": "public-arc"
-          },
-          {
-            "left": "public-circle",
-            "right": "public-circlediameter"
+            "left": "public-circle"
           },
           {
             "left": "public-ellipse"
+          },
+          {
+            "left": "public-arc"
           },
           {
             "left": "public-rectangle"
@@ -1850,96 +2045,103 @@
             "left": "public-polygon"
           },
           {
-            "left": "public-interpcrv"
-          },
-          {
-            "left": "public-offsetcurves18"
+            "left": "public-fillet"
           },
           {
             "left": "public-plane"
           },
           {
-            "left": "public-fourpointsurface"
+            "left": "public-filletsrf"
           },
           {
-            "left": "public-box",
-            "right": "public-boxcenter"
+            "left": "public-box"
           },
           {
-            "left": "public-sphere"
+            "left": "public-solidunion"
           },
           {
-            "left": "public-cylinder"
-          },
-          {
-            "left": "public-cone"
-          },
-          {
-            "left": "public-meshbox"
-          },
-          {
-            "left": "public-meshface"
+            "left": "public-project"
           },
           {
             "left": "public-subdbox"
           },
           {
-            "left": "public-subdsphere"
+            "left": "public-meshfrombrep",
+            "right": "public-tonurbs"
           },
           {
-            "left": "public-join"
+            "left": "public-join",
+            "right": "public-joincopy"
           },
           {
-            "left": "public-explode"
+            "left": "public-explode",
+            "right": "public-extractsrf"
           },
           {
-            "left": "public-trim"
+            "left": "public-trim",
+            "right": "public-untrim"
           },
           {
-            "left": "public-split"
+            "left": "public-split",
+            "right": "public-splitsurfaceiso"
+          },
+          {
+            "left": "public-group"
+          },
+          {
+            "left": "public-ungroup",
+            "right": "public-ungroupall"
+          },
+          {
+            "left": "public-editpton",
+            "right": "public-pointsoff"
+          },
+          {
+            "left": "public-pointson",
+            "right": "public-pointsoff"
+          },
+          {
+            "left": "public-textobject"
           },
           {
             "left": "public-move"
           },
           {
-            "left": "public-copy"
+            "left": "public-copy",
+            "right": "public-copyinplace"
           },
           {
-            "left": "public-rotate"
+            "left": "public-rotate",
+            "right": "public-rotate3d"
           },
           {
-            "left": "public-scale"
+            "left": "public-scale",
+            "right": "public-scale2d"
           },
           {
-            "left": "public-mirror"
+            "left": "public-dir",
+            "right": "public-flip"
           },
           {
-            "left": "public-arraylinear"
+            "left": "public-array"
           },
           {
-            "left": "public-text"
+            "left": "public-align"
           },
           {
-            "left": "public-dimensionauto"
+            "left": "public-flowalongsrf"
           },
           {
-            "left": "public-loftsections"
+            "left": "public-pushpull"
           },
           {
-            "left": "public-extrudecrv"
+            "left": "public-check"
           },
           {
-            "left": "public-layerspanel"
+            "left": "public-block"
           },
           {
-            "left": "public-materialspanel"
-          },
-          {
-            "left": "public-grasshopper"
-          },
-          {
-            "left": "public-zoomextents",
-            "right": "public-zoomselected"
+            "left": "public-historyoptions"
           }
         ]
       },
@@ -1948,66 +2150,69 @@
         "label": "Principal 1",
         "buttons": [
           {
-            "left": "public-select"
+            "left": "public-cancelanddeselect"
           },
           {
-            "left": "public-line"
+            "left": "public-polyline",
+            "right": "public-lines"
           },
           {
-            "left": "public-curve"
+            "left": "public-circle"
           },
           {
-            "left": "public-circle",
-            "right": "public-circlediameter"
+            "left": "public-arc"
           },
           {
-            "left": "public-rectangle"
-          },
-          {
-            "left": "public-interpcrv"
+            "left": "public-polygon"
           },
           {
             "left": "public-plane"
           },
           {
-            "left": "public-box",
-            "right": "public-boxcenter"
+            "left": "public-box"
           },
           {
-            "left": "public-cylinder"
+            "left": "public-project"
           },
           {
-            "left": "public-meshbox"
+            "left": "public-meshfrombrep",
+            "right": "public-tonurbs"
           },
           {
-            "left": "public-subdbox"
+            "left": "public-explode",
+            "right": "public-extractsrf"
           },
           {
-            "left": "public-join"
+            "left": "public-split",
+            "right": "public-splitsurfaceiso"
           },
           {
-            "left": "public-trim"
+            "left": "public-ungroup",
+            "right": "public-ungroupall"
+          },
+          {
+            "left": "public-pointson",
+            "right": "public-pointsoff"
           },
           {
             "left": "public-move"
           },
           {
-            "left": "public-rotate"
+            "left": "public-rotate",
+            "right": "public-rotate3d"
           },
           {
-            "left": "public-mirror"
+            "left": "public-dir",
+            "right": "public-flip"
           },
           {
-            "left": "public-text"
+            "left": "public-align"
           },
           {
-            "left": "public-loftsections"
+            "left": "public-pushpull"
           },
           {
-            "left": "public-layerspanel"
-          },
-          {
-            "left": "public-grasshopper"
+            "left": "public-block"
           }
         ]
       },
@@ -2016,61 +2221,193 @@
         "label": "Principal 2",
         "buttons": [
           {
-            "left": "public-point"
+            "left": "public-point",
+            "right": "public-points"
           },
           {
-            "left": "public-polyline"
-          },
-          {
-            "left": "public-arc"
+            "left": "public-curve",
+            "right": "public-curvethroughpt"
           },
           {
             "left": "public-ellipse"
           },
           {
+            "left": "public-rectangle"
+          },
+          {
+            "left": "public-fillet"
+          },
+          {
+            "left": "public-filletsrf"
+          },
+          {
+            "left": "public-solidunion"
+          },
+          {
+            "left": "public-subdbox"
+          },
+          {
+            "left": "public-join",
+            "right": "public-joincopy"
+          },
+          {
+            "left": "public-trim",
+            "right": "public-untrim"
+          },
+          {
+            "left": "public-group"
+          },
+          {
+            "left": "public-editpton",
+            "right": "public-pointsoff"
+          },
+          {
+            "left": "public-textobject"
+          },
+          {
+            "left": "public-copy",
+            "right": "public-copyinplace"
+          },
+          {
+            "left": "public-scale",
+            "right": "public-scale2d"
+          },
+          {
+            "left": "public-array"
+          },
+          {
+            "left": "public-flowalongsrf"
+          },
+          {
+            "left": "public-check"
+          },
+          {
+            "left": "public-historyoptions"
+          }
+        ]
+      },
+      {
+        "id": "public-main-traca",
+        "label": "Principal de Traça",
+        "buttons": [
+          {
+            "left": "public-select"
+          },
+          {
+            "left": "public-point"
+          },
+          {
+            "left": "public-line"
+          },
+          {
+            "left": "public-polyline"
+          },
+          {
+            "left": "public-curve"
+          },
+          {
+            "left": "public-arc"
+          },
+          {
+            "left": "public-circle",
+            "right": "public-circlediameter"
+          },
+          {
+            "left": "public-ellipse"
+          },
+          {
+            "left": "public-rectangle"
+          },
+          {
             "left": "public-polygon"
+          },
+          {
+            "left": "public-interpcrv"
           },
           {
             "left": "public-offsetcurves18"
           },
           {
+            "left": "public-plane"
+          },
+          {
             "left": "public-fourpointsurface"
+          },
+          {
+            "left": "public-box",
+            "right": "public-boxcenter"
           },
           {
             "left": "public-sphere"
           },
           {
+            "left": "public-cylinder"
+          },
+          {
             "left": "public-cone"
+          },
+          {
+            "left": "public-meshbox"
           },
           {
             "left": "public-meshface"
           },
           {
+            "left": "public-subdbox"
+          },
+          {
             "left": "public-subdsphere"
+          },
+          {
+            "left": "public-join"
           },
           {
             "left": "public-explode"
           },
           {
+            "left": "public-trim"
+          },
+          {
             "left": "public-split"
+          },
+          {
+            "left": "public-move"
           },
           {
             "left": "public-copy"
           },
           {
+            "left": "public-rotate"
+          },
+          {
             "left": "public-scale"
+          },
+          {
+            "left": "public-mirror"
           },
           {
             "left": "public-arraylinear"
           },
           {
+            "left": "public-text"
+          },
+          {
             "left": "public-dimensionauto"
+          },
+          {
+            "left": "public-loftsections"
           },
           {
             "left": "public-extrudecrv"
           },
           {
+            "left": "public-layerspanel"
+          },
+          {
             "left": "public-materialspanel"
+          },
+          {
+            "left": "public-grasshopper"
           },
           {
             "left": "public-zoomextents",
@@ -2635,29 +2972,28 @@
       ],
       "public-main": [
         {
-          "left": "public-select"
+          "left": "public-cancelanddeselect"
         },
         {
-          "left": "public-point"
+          "left": "public-point",
+          "right": "public-points"
         },
         {
-          "left": "public-line"
+          "left": "public-polyline",
+          "right": "public-lines"
         },
         {
-          "left": "public-polyline"
+          "left": "public-curve",
+          "right": "public-curvethroughpt"
         },
         {
-          "left": "public-curve"
-        },
-        {
-          "left": "public-arc"
-        },
-        {
-          "left": "public-circle",
-          "right": "public-circlediameter"
+          "left": "public-circle"
         },
         {
           "left": "public-ellipse"
+        },
+        {
+          "left": "public-arc"
         },
         {
           "left": "public-rectangle"
@@ -2666,219 +3002,357 @@
           "left": "public-polygon"
         },
         {
-          "left": "public-interpcrv"
-        },
-        {
-          "left": "public-offsetcurves18"
+          "left": "public-fillet"
         },
         {
           "left": "public-plane"
         },
         {
-          "left": "public-fourpointsurface"
+          "left": "public-filletsrf"
         },
         {
-          "left": "public-box",
-          "right": "public-boxcenter"
+          "left": "public-box"
         },
         {
-          "left": "public-sphere"
+          "left": "public-solidunion"
         },
         {
-          "left": "public-cylinder"
-        },
-        {
-          "left": "public-cone"
-        },
-        {
-          "left": "public-meshbox"
-        },
-        {
-          "left": "public-meshface"
+          "left": "public-project"
         },
         {
           "left": "public-subdbox"
         },
         {
-          "left": "public-subdsphere"
+          "left": "public-meshfrombrep",
+          "right": "public-tonurbs"
         },
         {
-          "left": "public-join"
+          "left": "public-join",
+          "right": "public-joincopy"
         },
         {
-          "left": "public-explode"
+          "left": "public-explode",
+          "right": "public-extractsrf"
         },
         {
-          "left": "public-trim"
+          "left": "public-trim",
+          "right": "public-untrim"
         },
         {
-          "left": "public-split"
+          "left": "public-split",
+          "right": "public-splitsurfaceiso"
+        },
+        {
+          "left": "public-group"
+        },
+        {
+          "left": "public-ungroup",
+          "right": "public-ungroupall"
+        },
+        {
+          "left": "public-editpton",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-pointson",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-textobject"
         },
         {
           "left": "public-move"
         },
         {
-          "left": "public-copy"
+          "left": "public-copy",
+          "right": "public-copyinplace"
         },
         {
-          "left": "public-rotate"
+          "left": "public-rotate",
+          "right": "public-rotate3d"
         },
         {
-          "left": "public-scale"
+          "left": "public-scale",
+          "right": "public-scale2d"
         },
         {
-          "left": "public-mirror"
+          "left": "public-dir",
+          "right": "public-flip"
         },
         {
-          "left": "public-arraylinear"
+          "left": "public-array"
         },
         {
-          "left": "public-text"
+          "left": "public-align"
         },
         {
-          "left": "public-dimensionauto"
+          "left": "public-flowalongsrf"
         },
         {
-          "left": "public-loftsections"
+          "left": "public-pushpull"
         },
         {
-          "left": "public-extrudecrv"
+          "left": "public-check"
         },
         {
-          "left": "public-layerspanel"
+          "left": "public-block"
         },
         {
-          "left": "public-materialspanel"
-        },
-        {
-          "left": "public-grasshopper"
-        },
-        {
-          "left": "public-zoomextents",
-          "right": "public-zoomselected"
+          "left": "public-historyoptions"
         }
       ],
       "public-main-1": [
         {
+          "left": "public-cancelanddeselect"
+        },
+        {
+          "left": "public-polyline",
+          "right": "public-lines"
+        },
+        {
+          "left": "public-circle"
+        },
+        {
+          "left": "public-arc"
+        },
+        {
+          "left": "public-polygon"
+        },
+        {
+          "left": "public-plane"
+        },
+        {
+          "left": "public-box"
+        },
+        {
+          "left": "public-project"
+        },
+        {
+          "left": "public-meshfrombrep",
+          "right": "public-tonurbs"
+        },
+        {
+          "left": "public-explode",
+          "right": "public-extractsrf"
+        },
+        {
+          "left": "public-split",
+          "right": "public-splitsurfaceiso"
+        },
+        {
+          "left": "public-ungroup",
+          "right": "public-ungroupall"
+        },
+        {
+          "left": "public-pointson",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-move"
+        },
+        {
+          "left": "public-rotate",
+          "right": "public-rotate3d"
+        },
+        {
+          "left": "public-dir",
+          "right": "public-flip"
+        },
+        {
+          "left": "public-align"
+        },
+        {
+          "left": "public-pushpull"
+        },
+        {
+          "left": "public-block"
+        }
+      ],
+      "public-main-2": [
+        {
+          "left": "public-point",
+          "right": "public-points"
+        },
+        {
+          "left": "public-curve",
+          "right": "public-curvethroughpt"
+        },
+        {
+          "left": "public-ellipse"
+        },
+        {
+          "left": "public-rectangle"
+        },
+        {
+          "left": "public-fillet"
+        },
+        {
+          "left": "public-filletsrf"
+        },
+        {
+          "left": "public-solidunion"
+        },
+        {
+          "left": "public-subdbox"
+        },
+        {
+          "left": "public-join",
+          "right": "public-joincopy"
+        },
+        {
+          "left": "public-trim",
+          "right": "public-untrim"
+        },
+        {
+          "left": "public-group"
+        },
+        {
+          "left": "public-editpton",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-textobject"
+        },
+        {
+          "left": "public-copy",
+          "right": "public-copyinplace"
+        },
+        {
+          "left": "public-scale",
+          "right": "public-scale2d"
+        },
+        {
+          "left": "public-array"
+        },
+        {
+          "left": "public-flowalongsrf"
+        },
+        {
+          "left": "public-check"
+        },
+        {
+          "left": "public-historyoptions"
+        }
+      ],
+      "public-main-traca": [
+        {
           "left": "public-select"
+        },
+        {
+          "left": "public-point"
         },
         {
           "left": "public-line"
         },
         {
+          "left": "public-polyline"
+        },
+        {
           "left": "public-curve"
+        },
+        {
+          "left": "public-arc"
         },
         {
           "left": "public-circle",
           "right": "public-circlediameter"
         },
         {
+          "left": "public-ellipse"
+        },
+        {
           "left": "public-rectangle"
+        },
+        {
+          "left": "public-polygon"
         },
         {
           "left": "public-interpcrv"
         },
         {
+          "left": "public-offsetcurves18"
+        },
+        {
           "left": "public-plane"
+        },
+        {
+          "left": "public-fourpointsurface"
         },
         {
           "left": "public-box",
           "right": "public-boxcenter"
         },
         {
-          "left": "public-cylinder"
-        },
-        {
-          "left": "public-meshbox"
-        },
-        {
-          "left": "public-subdbox"
-        },
-        {
-          "left": "public-join"
-        },
-        {
-          "left": "public-trim"
-        },
-        {
-          "left": "public-move"
-        },
-        {
-          "left": "public-rotate"
-        },
-        {
-          "left": "public-mirror"
-        },
-        {
-          "left": "public-text"
-        },
-        {
-          "left": "public-loftsections"
-        },
-        {
-          "left": "public-layerspanel"
-        },
-        {
-          "left": "public-grasshopper"
-        }
-      ],
-      "public-main-2": [
-        {
-          "left": "public-point"
-        },
-        {
-          "left": "public-polyline"
-        },
-        {
-          "left": "public-arc"
-        },
-        {
-          "left": "public-ellipse"
-        },
-        {
-          "left": "public-polygon"
-        },
-        {
-          "left": "public-offsetcurves18"
-        },
-        {
-          "left": "public-fourpointsurface"
-        },
-        {
           "left": "public-sphere"
+        },
+        {
+          "left": "public-cylinder"
         },
         {
           "left": "public-cone"
         },
         {
+          "left": "public-meshbox"
+        },
+        {
           "left": "public-meshface"
+        },
+        {
+          "left": "public-subdbox"
         },
         {
           "left": "public-subdsphere"
         },
         {
+          "left": "public-join"
+        },
+        {
           "left": "public-explode"
+        },
+        {
+          "left": "public-trim"
         },
         {
           "left": "public-split"
         },
         {
+          "left": "public-move"
+        },
+        {
           "left": "public-copy"
+        },
+        {
+          "left": "public-rotate"
         },
         {
           "left": "public-scale"
         },
         {
+          "left": "public-mirror"
+        },
+        {
           "left": "public-arraylinear"
+        },
+        {
+          "left": "public-text"
         },
         {
           "left": "public-dimensionauto"
         },
         {
+          "left": "public-loftsections"
+        },
+        {
           "left": "public-extrudecrv"
         },
         {
+          "left": "public-layerspanel"
+        },
+        {
           "left": "public-materialspanel"
+        },
+        {
+          "left": "public-grasshopper"
         },
         {
           "left": "public-zoomextents",

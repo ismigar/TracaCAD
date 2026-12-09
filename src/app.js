@@ -1715,7 +1715,8 @@ async function boot() {
       historyIndex = inputHistory.length
     }
     return safely(() => {
-      if (['NamedViewsPanel','NamedViewTabsToggle','LayersPanel','ObjectsPanel','PropertiesPanel','MaterialsPanel','SelectionFilterPanel','ViewCaptureToFile','NewLayer','OpenGraph','RenderMaterial','Export3dm9','SceneLight','PreviewMaterials','ThemeDark','ThemeLight','ThemeSystem','ZoomIn','ZoomOut','ZoomActiveExtents','ZoomSelected','ZoomAllSelected','UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(text.trim())) action(text.trim())
+      if (text.trim()==='CancelAndDeselect') { line.cancel(true,false); select([]) }
+      else if (['NamedViewsPanel','NamedViewTabsToggle','LayersPanel','ObjectsPanel','PropertiesPanel','MaterialsPanel','SelectionFilterPanel','ViewCaptureToFile','NewLayer','OpenGraph','RenderMaterial','Export3dm9','SceneLight','PreviewMaterials','ThemeDark','ThemeLight','ThemeSystem','ZoomIn','ZoomOut','ZoomActiveExtents','ZoomSelected','ZoomAllSelected','UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(text.trim())) action(text.trim())
       else if (!studio?.command(text.trim())) line.input(text)
       update()
       return true

@@ -137,6 +137,37 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
   await open(model.bytes(),'Fabricacio.3dm')
+  assert.deepEqual(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].map(b=>b.dataset.cmd)`),
+    ['CancelAndDeselect','Point','Polyline','Curve','Circle','Ellipse','Arc','Rectangle','Polygon',
+    'Fillet','Plane','FilletSrf','Box','SolidUnion','Project','SubDBox','MeshFromBrep','Join',
+    'Explode','Trim','Split','Group','Ungroup','EditPtOn','PointsOn','TextObject','Move','Copy',
+    'Rotate','Scale','Dir','Array','Align','FlowAlongSrf','PushPull','Check','Block','HistoryOptions'])
+  assert.equal(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].every(b=>
+    b.querySelector('canvas').getContext('2d').getImageData(0,0,48,48).data.some((v,i)=>i%4===3&&v>0))`),true)
+  const previous=await ui(`(()=>{
+    const choose=name=>{
+      document.querySelector('#tools [data-sidebar-picker]').click()
+      const option=[...document.querySelectorAll('.rhino-toolbar-menu [role="menuitemradio"]')].find(b=>b.textContent===name)
+      option.click()
+      return [...document.querySelectorAll('#tools button[data-cmd]')].map(b=>b.dataset.cmd)
+    }
+    const previous=choose('Principal de Traça (anterior)')
+    const principal=choose('Principal')
+    return {previous,principal}
+  })()`)
+  assert.equal(previous.previous.length,40)
+  assert.equal(previous.previous[0],'Select')
+  assert.equal(previous.principal.length,38)
+  assert.equal(previous.principal[0],'CancelAndDeselect')
+  await select(line)
+  await ui(`document.querySelector('#tools [data-cmd="Move"]').click()`)
+  await ui(`document.querySelector('#tools [data-cmd="CancelAndDeselect"]').click()`)
+  assert.equal(await ui(`traca.state().selection.length`),0)
+  await select(box)
+  await ui(`document.querySelector('#tools [data-cmd="MeshFromBrep"]').click()`)
+  await until(()=>ui(`traca.state().items.some(o=>o.kind==='Mesh')`),'El botó de malla no ha afegit una malla')
+  assert.equal(await ui('traca.state().items.length'),3)
+  await open(model.bytes(),'Fabricacio.3dm')
   await select(line);await exportUi('dxf')
   const dxf=await downloaded('Fabricacio.dxf')
   assert.deepEqual(dxf,Buffer.from(exportFabricationDXF(model,[line])))

@@ -23,3 +23,25 @@ test('expanded workspace ships the full Traça ribbon and two-column modelling r
   assert.deepEqual(bars.get('public-bar-0').slice(0,7).map(b=>b.left),['public-new','public-open','public-save','public-pageprint','public-cut','public-copytoclipboard','public-paste'])
   assert.equal(bars.get('public-bar-0').find(b=>b.left==='public-save').right,'public-saveas')
 })
+
+test('Principal exposes the published Rhino 9 sequence using the corresponding native Traça actions',()=>{
+  const bars=new Map(pack.manifest.toolbars.map(({id,buttons})=>[id,buttons]))
+  const ids=new Map(pack.manifest.commands.map(({id,label})=>[id,label]))
+  const expected=[
+    'CancelAndDeselect','Point','Polyline','Curve','Circle','Ellipse','Arc','Rectangle',
+    'Polygon','Fillet','Plane','FilletSrf','Box','SolidUnion','Project','SubDBox',
+    'MeshFromBrep','Join','Explode','Trim','Split','Group','Ungroup','EditPtOn',
+    'PointsOn','TextObject','Move','Copy','Rotate','Scale','Dir','Array','Align',
+    'FlowAlongSrf','PushPull','Check','Block','HistoryOptions',
+  ]
+  const primary=bars.get('public-main')
+  assert.deepEqual(primary.map(s=>ids.get(s.left)),expected)
+  const alternates=primary.map(s=>ids.get(s.right))
+  assert.equal(alternates[16],'ToNurbs')
+  assert.equal(alternates[20],'SplitSurfaceIso')
+  assert.equal(alternates[28],'Rotate3D')
+  assert.equal(alternates[4],undefined)
+  assert.deepEqual(bars.get('public-main-1').map(s=>ids.get(s.left)),expected.filter((_,i)=>!(i%2)))
+  assert.deepEqual(bars.get('public-main-2').map(s=>ids.get(s.left)),expected.filter((_,i)=>i%2))
+  assert.equal(bars.get('public-main-traca').length,40)
+})

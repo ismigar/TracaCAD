@@ -1,3 +1,4 @@
+import { meshFromBrepCommands, executeMeshFromBrep } from './cad-mesh-from-brep.js'
 import { arcBlendCommands, arcBlendOption, executeArcBlend } from './cad-arc-blend.js'
 import {nurbsSymmetryCommands,nurbsSymmetryOption,executeNurbsSymmetry} from './cad-nurbs-symmetry.js'
 import { layoutCommands20, layoutVariants20, executeLayout20 } from './cad-viewlayout20.js'
@@ -13,6 +14,7 @@ import {overlapCommands,executeOverlap} from './cad-overlap.js'
 import {namedPositionCommands,namedPositionVariants,executeNamedPosition} from './cad-named-positions.js'
 
 export const families20 = [
+  {commands:meshFromBrepCommands,run:executeMeshFromBrep},
   {commands:arcBlendCommands,run:executeArcBlend,option:arcBlendOption},
   {commands:nurbsSymmetryCommands,run:executeNurbsSymmetry,option:nurbsSymmetryOption},
   {commands:namedCommands21,run:executeNamed21},

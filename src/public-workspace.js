@@ -23,11 +23,26 @@ export const workspaceAlternates = {
   ZoomExtents:'ZoomSelected', Box:'BoxCenter', Circle:'CircleDiameter',
   Layout:'Layouts', Render:'RenderPreview',
 }
-export const workspaceUiCommands = ['ZoomIn','ZoomOut','PreviewMaterials','RenderMaterial']
+export const workspaceUiCommands = ['ZoomIn','ZoomOut','PreviewMaterials','RenderMaterial','CancelAndDeselect']
 export const mainBar = 'public-main'
 export const mainOne = 'public-main-1'
 export const mainTwo = 'public-main-2'
+// Primary button order follows the documented, public Rhino 9 Main toolbar.
 export const principalTools = [
+ ['CancelAndDeselect','Point'],['Polyline','Curve'],['Circle','Ellipse'],['Arc','Rectangle'],
+ ['Polygon','Fillet'],['Plane','FilletSrf'],['Box','SolidUnion'],['Project','SubDBox'],
+ ['MeshFromBrep','Join'],['Explode','Trim'],['Split','Group'],['Ungroup','EditPtOn'],
+ ['PointsOn','TextObject'],['Move','Copy'],['Rotate','Scale'],['Dir','Array'],
+ ['Align','FlowAlongSrf'],['PushPull','Check'],['Block','HistoryOptions'],
+]
+export const principalAlternates = {
+ Point:'Points', Polyline:'Lines', Curve:'CurveThroughPt', MeshFromBrep:'ToNurbs',
+ Join:'JoinCopy', Explode:'ExtractSrf', Trim:'Untrim', Split:'SplitSurfaceIso',
+ Ungroup:'UngroupAll', EditPtOn:'PointsOff', PointsOn:'PointsOff', Copy:'CopyInPlace',
+ Rotate:'Rotate3D', Scale:'Scale2D', Dir:'Flip',
+}
+export const originalRail = 'public-main-traca'
+const tracaTools = [
  ['Select','Point'],['Line','Polyline'],['Curve','Arc'],['Circle','Ellipse'],
  ['Rectangle','Polygon'],['InterpCrv','OffsetCurves18'],['Plane','FourPointSurface'],
  ['Box','Sphere'],['Cylinder','Cone'],['MeshBox','MeshFace'],['SubDBox','SubDSphere'],
@@ -35,3 +50,5 @@ export const principalTools = [
  ['Mirror','ArrayLinear'],['Text','DimensionAuto'],['LoftSections','ExtrudeCrv'],
  ['LayersPanel','MaterialsPanel'],['Grasshopper','ZoomExtents'],
 ]
+
+export const tracaRailTools = tracaTools.flat()
