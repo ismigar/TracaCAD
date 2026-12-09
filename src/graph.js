@@ -1,3 +1,4 @@
+import { assertPortableInputTrees } from './portable-graph-extension.js'
 import { typedSetInput } from './compiled-set.js'
 import { registerGH1MeshAnalysis } from './graph-gh1-mesh-analysis.js'
 import { registerGoldRuntime, newGoldRuntime } from './graph-gold-runtime.js'
@@ -1082,8 +1083,9 @@ function transformPort(t, mode, options = {}) {
 }
 export function componentFor(n, registry) {
   const base = compiledGraphComponent(n, registry, components) || components[n.type] || registry?.component(n.type)
-  const saved = n.params || {},
-    inputs = saved.inputNames || saved.portNames?.inputs || saved.inputs,
+  const saved = n.params || {}
+  if (base?.portableGraph) return { ...base, label: saved.nickname || base.label }
+  const inputs = saved.inputNames || saved.portNames?.inputs || saved.inputs,
     outputs = saved.outputNames || saved.portNames?.outputs || saved.outputs
   const labels = (arr) =>
     Array.isArray(arr) && arr.length
@@ -1320,6 +1322,7 @@ export function solveGraph(graph, registry, options = {}) {
       else if (!spec.variableInputs && ['merge', 'flatten', 'graft', 'simplify'].includes(n.type))
         outputs = [treeOp(n.type, inputs)]
       else if (spec.graph) {
+        if (spec.portableGraph) assertPortableInputTrees(inputs)
         const chain = options.chain || []
         const identity = n.type === 'goldCluster' ? 'gh1:'+id : n.type === 'gh2Cluster' && p.gh2Hash ? n.type+':'+p.gh2Hash : n.type
         if (chain.includes(identity) || chain.length >= 20)
@@ -1350,7 +1353,7 @@ export function solveGraph(graph, registry, options = {}) {
             return sub.results.get(port?.id)?.[0] || emptyTree()
           })
         }
-        if(p.repeatSource){
+        if(p.repeatSource && !spec.portableGraph){
           const values=treeItems(solve(p.repeatSource)[0])
           if(values.length!==1)throw Error('El pin de repeticions ha de donar un únic valor.')
           outputs=repeatCluster(inputs[0],values[0],iterate,work,p.repeatLimit)

@@ -1,0 +1,16 @@
+{
+  "format": "traca-graph",
+  "version": 1,
+  "name": "Trepant paramètric en el pla XY",
+  "nodes": [
+    { "id": "x", "type": "number", "x": 0, "y": 0, "params": { "value": 12 } },
+    { "id": "y", "type": "number", "x": 0, "y": 64, "params": { "value": 20 } },
+    { "id": "diametre", "type": "number", "x": 0, "y": 128, "params": { "value": 6 } },
+    { "id": "forat", "type": "taller.portable:cercle-trepant", "x": 224, "y": 48, "params": {} }
+  ],
+  "links": [
+    { "from": "x", "out": 0, "to": "forat", "input": 0 },
+    { "from": "y", "out": 0, "to": "forat", "input": 1 },
+    { "from": "diametre", "out": 0, "to": "forat", "input": 2 }
+  ]
+}

@@ -1,3 +1,4 @@
+import { normalizePortableGraphPackage } from './portable-graph-extension.js'
 import {scriptedUndoSelected} from './cad-undo-selected.js'
 import {modelingOption} from './cad-modeling-options.js'
 import {goldActionNames} from './gold-action-list.js'
@@ -394,8 +395,10 @@ function commandRecord(value) {
 }
 function manifestRecord(data) {
   if (typeof data === 'string') data = JSON.parse(data)
+  if (isRecord(data) && data.format === 'traca-extension' && data.version === 2)
+    return normalizePortableGraphPackage(data)
   if (!isRecord(data) || data.format !== 'traca-extension' || data.version !== 1)
-    throw Error('Cal un manifest traca-extension de versió 1.')
+    throw Error('Cal un manifest traca-extension de versió 1 o 2.')
   const id = identifier(data.id),
     name = requireText(data.name, 'el nom del paquet')
   const cmds = list(data.commands ?? [], 'ordres').map(commandRecord)
@@ -727,7 +730,10 @@ export class ExtensionRegistry {
     for (const { manifest, enabled } of this.#packages.values()) {
       if (!enabled) continue
       for (const item of manifest[kind]) {
-        entries.push({ ...item, key: manifest.id + ':' + item.id, packageId: manifest.id })
+        entries.push({
+          ...item, key: manifest.id + ':' + item.id, packageId: manifest.id,
+          ...(kind === 'components' && manifest.version === 2 ? {portableGraph:true} : {}),
+        })
       }
     }
     return entries
