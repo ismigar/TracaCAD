@@ -5,7 +5,7 @@ original=$PWD
 candidate=${1:-}
 if [[ -n "$candidate" ]]; then
   candidate=$(realpath "$candidate")
-  printf '%s  %s\n' '7cdcb0b1056286a87f8fafc76668f54fdd61603190fb41d6a7d8adeef82d2304' "$candidate" | sha256sum -c
+  printf '%s  %s\n' '524407d03322f04cff71971e75230f3f451e4361508a2a9eba1dd9640e88c109' "$candidate" | sha256sum -c
 fi
 work=$(mktemp -d "$RUNNER_TEMP/traca-debian.XXXXXX")
 cd "$work"

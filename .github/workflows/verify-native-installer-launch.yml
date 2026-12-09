@@ -35,11 +35,19 @@ jobs:
           ls -l /dev/fuse
           command -v gio
           command -v xvfb-run
+      - name: Descarrega el paquet exacte de la PR conjunta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48402774263 -R ismigar/TracaCAD -n traca-desktop-candidate-linux-x64 -D "$RUNNER_TEMP/clean-linux"
+          echo '524407d03322f04cff71971e75230f3f451e4361508a2a9eba1dd9640e88c109  Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage' | (cd "$RUNNER_TEMP/clean-linux"; sha256sum -c)
       - name: Executa el fitxer AppImage des d’un llançador local
         shell: bash
         env:
-          TRACA_VERIFY_NORMAL: ${{ matrix.runner == 'ubuntu-24.04' && '1' || '0' }}
-        run: bash tools/desktop-packaging/verify-fuse-launch.sh
+          TRACA_VERIFY_NORMAL: '1'
+        run: |
+          export TRACA_TEST_LOCAL="$RUNNER_TEMP/clean-linux/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage"
+          bash tools/desktop-packaging/verify-fuse-launch.sh
   mac:
     runs-on: macos-15
     name: Diagnòstic de signatura Mac Apple Silicon
@@ -126,11 +134,11 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=2 update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils openssh-client
-      - name: Descarrega la candidata sense biblioteques antigues
+      - name: Descarrega el paquet exacte de la PR conjunta
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 48400860142 -R ismigar/TracaCAD -n traca-desktop-candidate-linux-x64 -D "$RUNNER_TEMP/clean-linux"
-          echo '7cdcb0b1056286a87f8fafc76668f54fdd61603190fb41d6a7d8adeef82d2304  Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage' | (cd "$RUNNER_TEMP/clean-linux"; sha256sum -c)
+          gh run download 48402774263 -R ismigar/TracaCAD -n traca-desktop-candidate-linux-x64 -D "$RUNNER_TEMP/clean-linux"
+          echo '524407d03322f04cff71971e75230f3f451e4361508a2a9eba1dd9640e88c109  Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage' | (cd "$RUNNER_TEMP/clean-linux"; sha256sum -c)
       - name: Prova la candidata dins de Debian
         run: bash tools/desktop-packaging/verify-fuse-debian.sh "$RUNNER_TEMP/clean-linux/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage"
