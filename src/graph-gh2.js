@@ -6,6 +6,7 @@ import { registerGH2Views } from './gh2-views.js'
 import { owned } from './model.js'
 import { scalarAt } from './gh2-fields.js'
 import { applyAffine } from './gh2-affine.js'
+import { resolveGH2Index } from './gh2-indexing.js'
 import { curveOperators } from './graph-gh2-curves.js'
 import { meshData, meshNormals, pointValue, vectorValue } from './gh2-mesh-data.js'
 import { plane, shape } from './graph-gh2-geometry.js'
@@ -56,6 +57,25 @@ export function registerGrasshopper2Components(def) {
       const data = meshData(mesh, params)
       return [data.vertices.map(pointValue), meshNormals(data).map(vectorValue), data.colours ?? []]
     }, { listOutputs: [0, 1, 2], separateIterations: true })
+  const position = (index, length, mode = 0) => {
+    if (![0, 1, 2, 3].includes(mode)) throw Error('Mode d’indexació GH2 desconegut.')
+    const resolved = resolveGH2Index(index, length, mode)
+    if (resolved === null) throw Error('Índex GH2 fora de la llista o no enter.')
+    return resolved
+  }
+  def('gh2ItemFromIndex', 'Element per índex GH2', 'Grasshopper 2',
+    ['Llista', 'Índex'], ['Element'], [],
+    ([items, index], p) => [items[position(index, items.length, p.gh2Indexing?.[1])]],
+    { listInputs: [0] })
+  def('gh2CullByIndex', 'Omet per índex GH2', 'Grasshopper 2',
+    ['Llista', 'Índexs'], ['Llista filtrada', 'Patró'], [], ([items, indices], p) => {
+      const removed = new Set(indices.map(index => position(index, items.length, p.gh2Indexing?.[1])))
+      const pattern = items.map((_, i) => removed.has(i))
+      return [items.filter((_, i) => !pattern[i]), pattern]
+    }, { listInputs: [0, 1], listOutputs: [0, 1], workCost: ([items, indices]) => items.length + indices.length })
+  def('gh2ReverseList', 'Inverteix la llista GH2', 'Grasshopper 2',
+    ['Llista'], ['Resultat'], [], ([items]) => [[...items].reverse()],
+    { listInputs: [0], listOutputs: [0] })
   // These controls supply a single stored value, or an entire saved branch list.
   def('gh2Control', 'Control GH2', 'Grasshopper 2', ['Valor'], ['Valor'], [], ([value]) => [value])
   for (const [type, label] of [['gh2Preset', 'Selecció predefinida GH2'], ['gh2ValueList', 'Llista de valors GH2']])
