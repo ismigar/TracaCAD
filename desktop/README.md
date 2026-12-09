@@ -61,3 +61,6 @@ es podria editar sense la part v9 si conté estils amb nom. Mac i Linux fan
 servir les capçaleres públiques OpenNURBS v9 i el runtime MIT publicat de
 Rhino3dm 9.2.0-beta.1; Windows compila OpenNURBS v9 a partir del codi font
 publicat (sense Rhino ni SDK propietari). Els paquets adjunten els avisos.
+El runtime Linux inclou FreeType 2.6.3, amb el text de la llicència FTL del
+[tag oficial](https://github.com/freetype/freetype/blob/VER-2-6-3/docs/FTL.TXT),
+i els avisos OpenNURBS, zlib i android_uuid.
