@@ -8,6 +8,7 @@ import { encodeGraphGHX } from './ghx-write.js'
 import { GraphEditor } from './graph-editor.js'
 import { parseGraphJSON, stringifyGraph } from './graph-json.js'
 import { components, blankGraph, exampleGraph, validateGraph } from './graph.js'
+import { showGraphPlayer } from './graph-player-ui.js'
 import { addGraphGeometry } from './graph-geometry.js'
 import { parseGrasshopper, parseGrasshopperUserObject } from './gh-files.js'
 import { ExtensionRegistry, parseRhinoAliases, parseRhinoToolbar, rhinoSteps } from './extensions.js'
@@ -494,6 +495,18 @@ export class Workbench {
       this.h.changed(previous)
       throw e
     }
+  }
+  playGraph() {
+    const model=this.h.model, original=model.doc
+    return showGraphPlayer({
+      dialog:this.h.dialog,
+      addGeometry:(geometry)=>{
+        if(model.doc!==original)throw Error('El document actiu ha canviat. Torna a obrir el reproductor.')
+        const ids=model.change(()=>geometry.map(value=>addGraphGeometry(model,value)))
+        this.h.changed(ids)
+        return ids.length
+      },
+    })
   }
   pick(kind) {
     if (this.h.post('pick', { kind })) return

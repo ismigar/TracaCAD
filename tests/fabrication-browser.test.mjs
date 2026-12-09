@@ -179,4 +179,68 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP and one-file Loft
   const reloaded=await ui('traca.graphState()')
   assert.ok(reloaded.graph.links.some(l=>l.to===gh2MeshIds.unknown))
   await showMesh()
+  // The player is the actual user command, separate from the graph editor.
+  const { readyGraph,asFile }=await import('./helpers/graph-player.mjs')
+  const { encodeGraphGHX }=await import('../src/ghx-write.js')
+  const oldEditor=await ui('traca.graphState().graph')
+  const before=await ui('traca.copyDocumentBytes()')
+  await ui('traca.command("GrasshopperPlayer")')
+  assert.equal(await ui('document.querySelector("#dialogtitle").textContent'),'Reproductor de grafs')
+  const load=(bytes,name)=>ui(`(()=>{
+    const input=document.querySelector('#graph-player input[type=file]');
+    const dt=new DataTransfer();
+    dt.items.add(new File([Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString('base64'))}),ch=>ch.charCodeAt(0))],${JSON.stringify(name)}));
+    input.files=dt.files;
+    input.dispatchEvent(new Event('change'));
+  })()`)
+  const status=()=>ui('document.querySelector("#graph-player [role=status]").textContent')
+  const ready=async()=>{
+    await until(async()=>!(await ui('document.querySelector("#graph-player").hasAttribute("aria-busy")')),'Reproductor ocupat')
+    const warning=await ui('document.querySelector("#graph-player [role=alert]").textContent')
+    assert.equal(warning,'')
+    assert.match(await status(),/Plantilla de cercle/)
+  }
+  await load(asFile(),'Plantilla.tgraph')
+  await ready()
+  assert.match(await ui('document.querySelector("#graph-player label.ge-field").textContent'),/Radi del cercle/)
+  assert.equal(await ui('document.querySelector("#graph-player section").hidden'),true)
+  await ui(`(()=>{
+    const item=document.querySelector('#graph-player input[type=number]');
+    item.value=13;
+    item.dispatchEvent(new Event('input'));
+    document.querySelector('#graph-player form').requestSubmit();
+  })()`)
+  assert.match(await status(),/1 objectes geomètrics/)
+  assert.equal(await ui('traca.copyDocumentBytes()'),before)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
+  await ui('document.querySelector("#graph-player section button").click()')
+  assert.match(await status(),/afegit 1 objectes/)
+  const after=await ui('traca.copyDocumentBytes()')
+  assert.notEqual(after,before)
+  const verification=r.File3dm.fromByteArray(Buffer.from(after,'base64'))
+  assert.ok(verification)
+  const table=verification.objects()
+  let radius
+  try{
+    for(let i=0;i<table.count;i++){
+      const entry=table.get(i), geom=entry.geometry()
+      try{
+        if(geom instanceof r.Curve&&geom.isCircle()){
+          const b=geom.getBoundingBox()
+          try{radius=(b.max[0]-b.min[0])/2}finally{b.delete()}
+        }
+      }finally{geom.delete();entry.delete()}
+    }
+  }finally{verification.delete.call(table);verification.delete()}
+  assert.equal(radius,13)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
+  await load(encodeGraphGHX(readyGraph),'Plantilla.ghx')
+  await ready()
+  await ui('document.querySelector("#graph-player form").requestSubmit()')
+  assert.match(await status(),/1 objectes geomètrics/)
+  await load(asFile({...readyGraph,nodes:[...readyGraph.nodes,{id:'x',type:'unknown-script',x:200,y:200}]}),'No-jugar.tgraph')
+  await until(async()=>/reproductor/.test(await ui('document.querySelector("#graph-player [role=alert]").textContent')),'Falta avís de bloc incompatible')
+  assert.equal(await ui('document.querySelector("#graph-player section button").hidden'),true)
+  assert.equal(await ui('traca.copyDocumentBytes()'),after)
+  assert.deepEqual(await ui('traca.graphState().graph'),oldEditor)
 })
