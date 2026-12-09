@@ -1,0 +1,72 @@
+# Còpia de preparació de Traça CAD
+
+Aquesta branca de treball és privada i no certifica que tot el contingut es
+pugui redistribuir. No s'ha de canviar la visibilitat del repositori original
+ni publicar l'historial d'aquesta còpia. En cas d'aprovació final, cal crear
+un repositori nou a partir dels fitxers validats, sense copiar-ne `.git`.
+
+## Procedència i compatibilitat
+
+| Funció | Com es conserva | Prova o condició pendent |
+| --- | --- | --- |
+| Geometria 3DM i historial natiu | openNURBS/rhino3dm; es distingeix historial recalculable, preservat i geometria sola | Loft verificat en tots dos sentits amb Rhino 8 i 9; no generalitzar a totes les ordres |
+| Retall i caixes SubD | Dades sintètiques generades amb l'SDK obert; generadors a `scripts/` | Proves de creació, transformació i reobertura |
+| Ratllats estàndard i imports PAT | Patrons de sistema d'openNURBS, amb avís; els `.pat` particulars són imports | Prova d'anada i tornada PAT |
+| Figures d'escala | Siluetes paramètriques originals de Traça, sense les figures de GH2 | No són còpies dels originals. Etiquetes comunes són aproximacions de posat |
+| Grasshopper, Gold, Elefront i Human | Imports locals dels fitxers de l'usuari; no s'empaqueten executables ni recursos dels autors | Blocs sense implementació identificats; no s'executen complements propietaris dins Traça |
+| Joieria | Distribució, grapes i castó amb bisell propis | Exemple editable; malles, no equivalència automàtica amb tots els grafs Gold |
+| Render d'alta qualitat | L'usuari instal·la Blender; Traça exporta l'escena localment | PNG verificat amb Blender 4.5 en el flux web; falta prova del mateix flux a l’app nativa |
+| Tall, sòlids i superfícies | OpenCascade i Manifold, mantenint avisos i instruccions de substitució | Binari npm contrastat i substitució local provada; falta reconstrucció des de font |
+| Catàlegs de compatibilitat nativa | Identificadors, ports i taules mantenen l'obertura de grafs | No reaprofitarem cap taula de procedència dubtosa sense traça de font pública, permís o reimplementació independent |
+| Conjunts de dades i fonts | Avisos separats al directori `licenses/` | OEIS regenerat de les fonts oficials; validar les altres dades i fonts |
+
+## Control abans de distribuir
+
+1. Fer una còpia nova sense l'historial anterior; revisar fitxers grans, metadades,
+   exemples, configuració i secrets. No incorporar els fitxers originals de
+   Rhino, Grasshopper i Gold ni models personals.
+2. Fer `npm ci`, `npm test` i `npm run build` sense reutilitzar dependències
+   locals; provar la demo només amb els fitxers destinats a l'usuari.
+   Per al nucli OpenCascade, executar també `npm run verify:occ`. La identitat
+   del binari de prova i els límits de la verificació són a
+   [l’avís d’OpenCascade](../licenses/OpenCascade.txt). La font i la recepta
+   pinades són a [Reconstruir OpenCascade](reconstruir-opencascade.md).
+3. Provar a Rhino 8 i Traça amb un sol `.3dm` en ambdós sentits. Inspeccionar que
+   no es perdin els vincles d'historial que Traça declara que conserva.
+4. Provar els imports en un perfil nou i reobrint el navegador. Si un bloc no
+   es pot executar, l'original i els cables han de seguir recuperables.
+5. Separar l'aprovació de codi font, demo i instal·lador. L'instal·lador natiu no
+   es pot donar per verificat amb una prova web. Cal revisar els fitxers que
+   inclou, les biblioteques i els avisos, i provar-lo a cada plataforma publicada.
+   Vegeu [la candidata nativa Apple Silicon](app-nativa-mac.md) per a les proves locals.
+6. Triar la llicència del codi propi abans de presentar el projecte com a programari lliure.
+
+## Comprovació automatitzada de procedència
+
+`npm run audit:release` refà el mapa del paquet real de l'app i retorna error
+si encara hi ha les taules pendents enumerades a
+[Procedència dels catàlegs](procedencia-catalegs.md). Amb `-- --report-only`
+es pot generar el mateix informe sense convertir la revisió pendent en
+un error del procés. El control és informatiu per a la còpia privada i
+obligatori abans de distribuir; no verifica per si sol tots els drets ni
+aprova una publicació.
+
+## Generar la candidata separada
+
+Des de la còpia de preparació:
+
+```sh
+node scripts/stage-release.mjs ../TracaCAD-candidata-distribucio --own-license GPL-3.0-only
+cd ../TracaCAD-candidata-distribucio
+npm ci
+npm test
+npm run audit:release
+npm run build
+npm run verify:occ
+```
+
+La ruta ha de ser nova. El manifest `PROCEDENCIA-CANDIDATA.json` identifica
+fitxers i empremtes i recorda que encara no és una publicació. La llicència
+GPLv3 s'aplica al codi propi; el text complet i l'avís d'abast també viatgen
+amb les distribucions compilades. Els conjunts de dades i les biblioteques
+de tercers conserven els avisos específics.

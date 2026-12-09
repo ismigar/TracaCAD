@@ -1,0 +1,61 @@
+/* The cell names address the original Mac resources independently of source drawing order. */
+:root {--rhino-panel-art:none}
+:root[data-theme=dark] {--rhino-panel-art:none}
+[data-rhino-panel-icon] {
+  --p-size:var(--panel-icon-size,16px);--p-grid:calc(var(--p-size) * 1.125);display:inline-block;flex:none;box-sizing:content-box;width:var(--p-size);height:var(--p-size);
+  background-image:var(--rhino-panel-art);background-repeat:no-repeat;pointer-events:none;vertical-align:middle;
+  background-size:calc(8 * var(--p-grid)) calc(7 * var(--p-grid));
+  background-position:calc(-1 * var(--p-col) * var(--p-grid)) calc(-1 * var(--p-row) * var(--p-grid));
+}
+[data-rhino-panel-icon^="snap-"] {--p-size:var(--panel-icon-size,18px);--p-grid:var(--p-size)}
+[data-rhino-panel-icon="layer-new"] {--p-col:0;--p-row:0}
+[data-rhino-panel-icon="layer-child"] {--p-col:1;--p-row:0}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-child"] {--p-col:1;--p-row:5}
+[data-rhino-panel-icon="layer-delete"] {--p-col:2;--p-row:0}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-delete"] {--p-col:2;--p-row:5}
+[data-rhino-panel-icon="layer-purge"] {--p-col:3;--p-row:0}
+[data-rhino-panel-icon="layer-copy"] {--p-col:4;--p-row:0}
+[data-rhino-panel-icon="layer-up"] {--p-col:5;--p-row:0}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-up"] {--p-col:3;--p-row:5}
+[data-rhino-panel-icon="layer-down"] {--p-col:6;--p-row:0}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-down"] {--p-col:4;--p-row:5}
+[data-rhino-panel-icon="layer-back"] {--p-col:7;--p-row:0}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-back"] {--p-col:5;--p-row:5}
+[data-rhino-panel-icon="layer-filter"] {--p-col:0;--p-row:1}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-filter"] {--p-col:6;--p-row:5}
+[data-rhino-panel-icon="layer-table"] {--p-col:1;--p-row:1}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-table"] {--p-col:7;--p-row:5}
+[data-rhino-panel-icon="layer-menu"] {--p-col:2;--p-row:1}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-menu"] {--p-col:0;--p-row:6}
+[data-rhino-panel-icon="layer-help"] {--p-col:3;--p-row:1}
+[data-rhino-panel-icon="layer-current"] {--p-col:4;--p-row:1}
+[data-rhino-panel-icon="layer-on"] {--p-col:5;--p-row:1}
+[data-rhino-panel-icon="layer-off"] {--p-col:6;--p-row:1}
+[data-rhino-panel-icon="layer-lock"] {--p-col:7;--p-row:1}
+[data-rhino-panel-icon="layer-unlock"] {--p-col:0;--p-row:2}
+[data-rhino-panel-icon="layer-change-current"] {--p-col:1;--p-row:2}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-change-current"] {--p-col:1;--p-row:6}
+[data-rhino-panel-icon="panel-layers"] {--p-col:2;--p-row:2}
+[data-rhino-panel-icon="panel-materials"] {--p-col:3;--p-row:2}
+[data-rhino-panel-icon="panel-properties"] {--p-col:4;--p-row:2}
+[data-rhino-panel-icon="panel-display"] {--p-col:5;--p-row:2}
+[data-rhino-panel-icon="panel-layouts"] {--p-col:6;--p-row:2}
+[data-rhino-panel-icon="panel-render"] {--p-col:7;--p-row:2}
+[data-rhino-panel-icon="panel-help"] {--p-col:0;--p-row:3}
+[data-rhino-panel-icon="snap-end"] {--p-col:1;--p-row:3}
+[data-rhino-panel-icon="snap-near"] {--p-col:2;--p-row:3}
+[data-rhino-panel-icon="snap-point"] {--p-col:3;--p-row:3}
+[data-rhino-panel-icon="snap-mid"] {--p-col:4;--p-row:3}
+[data-rhino-panel-icon="snap-center"] {--p-col:5;--p-row:3}
+[data-rhino-panel-icon="snap-int"] {--p-col:6;--p-row:3}
+[data-rhino-panel-icon="snap-perp"] {--p-col:7;--p-row:3}
+[data-rhino-panel-icon="snap-tan"] {--p-col:0;--p-row:4}
+[data-rhino-panel-icon="snap-quad"] {--p-col:1;--p-row:4}
+[data-rhino-panel-icon="snap-knot"] {--p-col:2;--p-row:4}
+[data-rhino-panel-icon="snap-vertex"] {--p-col:3;--p-row:4}
+[data-rhino-panel-icon="snap-project"] {--p-col:4;--p-row:4}
+[data-rhino-panel-icon="snap-disable"] {--p-col:5;--p-row:4}
+[data-rhino-panel-icon="panel-options"] {--p-col:6;--p-row:4}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="panel-options"] {--p-col:2;--p-row:6}
+[data-rhino-panel-icon="panel-add"] {--p-col:7;--p-row:4}
+[data-rhino-panel-icon="panel-objects"] {--p-col:0;--p-row:5}

@@ -1,0 +1,46 @@
+Traça CAD utilitza Open CASCADE Technology per a operacions amb sòlids, superfícies i malles. El component WebAssembly es distribueix a través de replicad-opencascadejs 1.2.1. Els avisos i les condicions dels autors acompanyen aquest fitxer.
+
+La versió de replicad utilitzada per compilar aquest paquet es pot consultar a
+https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs
+La configuració de compilació d’un sol fil és build-config/custom_build_single.yml. L’ordre npm run buildSingle del paquet invoca la imatge ghcr.io/taucad/opencascade.js:3.1.0-single-threaded.
+
+El codi del constructor i les versions que fixa per a les dependències es troben a
+https://github.com/taucad/opencascade.js/tree/v3.1.0
+https://github.com/taucad/opencascade.js/blob/v3.1.0/DEPS.json
+El nucli és Open CASCADE Technology V8_0_1.
+https://github.com/Open-Cascade-SAS/OCCT/tree/b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+
+Edició de preparació de Traça CAD: el carregador kernel-occ.js i el nucli
+kernel-occ-wasm.js són recursos locals separats. L'app no descarrega el WASM
+d'internet. Per carregar una compilació compatible modificada amb els dos
+fitxers replicad_single.js i replicad_single.wasm, tanqueu la còpia i feu:
+
+  npm run build:occ -- --vendor-dir /directori/amb-la-compilacio --output-dir dist
+
+Això només reempaqueta aquesta parella; no recompila ni el WASM ni l'app.
+En el paquet web local, indiqueu el subdirectori dist del paquet com a
+destí. Conservant l'original és possible repetir l'operació amb un altre
+nucli. Per defecte el mateix script usa el paquet npm fixat. No modifiqueu
+un paquet de macOS signat in situ; prepareu una còpia pròpia i torneu-la a
+signar localment abans de provar-la.
+
+Verificació de la còpia de prova (2026-12-09)
+--------------------------------------------
+El tarball del registre npm coincideix amb la integritat del package-lock.json.
+El registre indica gitHead 5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c. Els
+22.942.327 bytes de replicad_single.wasm coincideixen byte a byte amb el nucli
+inclosos a dist/kernel-occ-wasm.js i al paquet local. SHA-256:
+a9335919fa64bfeaee3e241d3139ad134022682429c6688e20d8ca12093d33d9
+
+El manifest observat al registre GHCR per a 3.1.0-single-threaded té el digest:
+sha256:d7bf97ada840afb0f0e0f6bba04b1b55dd0d276e1679a3e40c1431a2cf44900b
+El tag de codi v3.1.0 de TauCAD resol a 341fa789f49ce73db76a0209d89ae518cc64a52d.
+Inclou els pedaços de la seva recepta de compilació; no n'hi ha prou amb l'OCCT
+sense aquests pedaços. No s'ha trobat una attestació de compilació del tarball
+npm que enllaci criptogràficament aquest artefacte i el digest observat ara.
+Això comprova identitat del binari, no una reconstrucció de la font.
+Abans de redistribuir un binari, cal deixar disponible la font corresponent
+(amb pedaços i recepta) i verificar o reconstruir el nucli amb la cadena
+fixada. La substitució s'ha verificat amb una variant binària compatible
+amb una secció inerta, i el volum 24 s'ha comprovat amb el nucli instal·lat
+a Chromium. Això no equival a reconstruir el nucli des del codi font.

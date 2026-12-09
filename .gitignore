@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+
+/node_modules
+/Prova-local/
+
+# Paquets compilats i secrets locals: no afegir al repositori
+/dist-release/
+/Prova-local/
+*.app/
+*.dmg
+*.ipa
+*.msi
+*.wasm
+*.p12
+*.pfx
+*.key
+*.3dm.rhl

@@ -1,0 +1,15 @@
+Y14.5-2018 glyph outlines
+Peter Kanold, https://peterkanold.com/fonts
+
+The author dedicated this Y14.5-2018 font to the public domain using CC0 1.0
+in his 2025-08-19 statement:
+https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1091771
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Traça CAD regenerates the 80 vector outlines used for GD&T from the TrueType
+file downloaded directly from the author's website on 2026-12-09.
+Font SHA-256: 48c483555a958911e85ae7ccf529447668b6d2ad65335ba4c824f76a1da8f1c3
+Adapted JSON SHA-256: d573678397eab8ac8d666e3e62f68f646d76ec6a281d49d2a06f6515bb86eaef
+Recipe: python3 scripts/prepare-gdt.py /path/to/Y14.5-2018.ttf /path/to/gdt-glyphs.json
+Regeneration was checked with Python 3.11.9 and FontTools 4.61.0. All 80 advance
+widths match the preceding Traça dataset; contour encoding is generated anew.

@@ -1,0 +1,14 @@
+{
+  "snapshotUTC": "2026-12-09T05:48:00Z",
+  "license": "CC-BY-SA-4.0",
+  "notice": "licenses/OEIS.txt",
+  "downloads": [
+    {"url": "https://oeis.org/names.gz", "sha256": "32ab3354f7d78b3c1d3b9d6ec653311830015a0b1d764c57a159a26d540e434f"},
+    {"url": "https://oeis.org/stripped.gz", "sha256": "44ac589994fc51389d1438769ba85bd7132d9cca72d533692456cbb83110f90b"}
+  ],
+  "generator": "scripts/prepare-oeis.py",
+  "pythonVersion": "3.11.9",
+  "titles": 403139,
+  "sequencesWithTerms": 402547,
+  "outputSha256": "e4016c204bfc504d5ef41f3c7c6b7aa9ff133ad6e352fd07ff7823eaeb9aac9b"
+}

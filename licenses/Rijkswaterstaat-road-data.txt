@@ -1,0 +1,10 @@
+Traça CAD bundles a geographic extract in src/gh2-road-data.js: excerpts of
+the Dutch Nationaal Wegenbestand (NWB), speed attributes from the
+Wegkenmerkendatabase (WKD), and AHN terrain heights where noted.
+The in-file source fields identify the extract dates and origin.
+Traça converts local map geometry to compressed coordinate deltas.
+NWB: Rijkswaterstaat; CC0 1.0 per the Dutch open data catalogue:
+https://data.overheid.nl/dataset/b5e94979-d16e-4963-86de-ae9a5bce898b
+WKD source service: https://nationaalwegenbestand.nl/
+AHN source: https://www.ahn.nl/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

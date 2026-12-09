@@ -1,0 +1,6 @@
+Els nou patrons estàndard de src/data/standard-hatches.json corresponen als patrons
+de sistema Solid i Hatch1/Hatch2/Hatch3/HatchDash/Grid/Grid60/Plus/Squares de l'SDK
+openNURBS. Les dades numèriques s’han comprovat amb Internal_LineHatchPatternInit
+a opennurbs_statics.cpp: https://github.com/mcneel/opennurbs/blob/8.x/opennurbs_statics.cpp
+Traça CAD en conserva els noms i transcriu els valors al format JSON.
+Vegeu openNURBS.txt, comprovat byte a byte amb el fitxer LICENSE de la branca 8.x.

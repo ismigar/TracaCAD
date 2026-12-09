@@ -1,0 +1,25 @@
+{
+  "format": "traca-graph",
+  "version": 1,
+  "name": "Joieria paramètrica · Traça",
+  "nodes": [
+    {
+      "id": "diameter", "type": "slider", "x": 40, "y": 45,
+      "params": {"nickname": "Diàmetre comú", "value": 2, "min": 1, "max": 3.5, "step": 0.1}
+    },
+    { "id": "row", "type": "tracaStoneRow", "x": 270, "y": 65 },
+    { "id": "stones", "type": "relay", "x": 550, "y": 40, "params": {"nickname": "Pedres de la fila"} },
+    { "id": "prongs", "type": "tracaStoneProngs", "x": 550, "y": 155 },
+    {
+      "id": "bezel", "type": "tracaStoneBezel", "x": 550, "y": 350,
+      "params": {"defaults": {"0": {"kind": "point", "p": [5, 6, 0]}}}
+    }
+  ],
+  "links": [
+    { "from": "diameter", "out": 0, "to": "row", "input": 2 },
+    { "from": "diameter", "out": 0, "to": "prongs", "input": 1 },
+    { "from": "diameter", "out": 0, "to": "bezel", "input": 1 },
+    { "from": "row", "out": 0, "to": "prongs", "input": 0 },
+    { "from": "row", "out": 1, "to": "stones", "input": 0 }
+  ]
+}

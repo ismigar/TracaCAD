@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; worker-src 'self' blob:"
+    />
+    <title>Traça CAD</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="mac-workspace.css" />
+    <link rel="stylesheet" href="rhino-mac-toolbar.css" />
+    <link rel="stylesheet" href="rhino-mac-panel-icons.css" />
+  </head>
+  <body>
+    <a href="#command" id="skip-to-command" class="skip-link">Salta a la línia d’ordres</a>
+    <section class="commandbar">
+      <div class="commandhead">
+        <div id="command-transcript" role="log" aria-label="Historial d’ordres recent"></div>
+        <span id="prompt" aria-live="polite">Carregant el motor de geometria…</span>
+      </div>
+      <form id="console">
+        <label for="command" id="command-label">Ordre</label
+        ><input
+          id="command"
+          aria-label="Línia d’ordres"
+          placeholder="Escriu una ordre"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        /><button type="button" data-cmd="History" class="history-arrow" title="Historial d’ordres" aria-label="Historial d’ordres">⌃</button>
+      </form>
+    </section>
+    <section class="ribbon" aria-label="Barres d’eines">
+      <div class="ribbon-head"><div id="tool-tabs" role="tablist" aria-label="Famílies d’eines"></div><select id="toolbar-picker" aria-label="Barres de Rhino i dels connectors" hidden></select></div>
+      <div class="ribbon-row">
+        <div id="ribbon-actions" role="toolbar"></div>
+
+      </div>
+    </section>
+    <main>
+      <nav id="tools" aria-label="Eines de modelatge"></nav>
+      <div id="workspace">
+        <div id="views"></div>
+      <div class="view-row"><button data-cmd="FourDefaultViews" class="layout-view-button" title="Quatre vistes" aria-label="Quatre vistes">⊞</button><button data-cmd="MaxViewport" class="layout-view-button" title="Amplia la vista" aria-label="Amplia la vista">□</button><div id="view-tabs" role="group" aria-label="Vistes del model"></div><div id="named-view-tabs" role="group" aria-label="Vistes desades"></div><button data-cmd="NamedViewsPanel" id="add-view" title="Desa o restaura una vista amb nom" aria-label="Vistes desades…">Vistes desades…</button><button data-cmd="Layouts" title="Dissenys de pàgina" aria-label="Dissenys…">Dissenys…</button></div>
+        <section id="graph-workbench" aria-label="Graf paramètric" hidden></section>
+      </div>
+      <aside aria-label="Panells del document">
+        <div class="panel-rail">
+          <button id="panel-settings" data-cmd="ModelOptions" title="Opcions del document" aria-label="Opcions del document"><i aria-hidden="true" data-rhino-panel-icon="panel-options"></i></button>
+          <nav id="panel-tabs" aria-label="Panells">
+            <button type="button" data-panel="sun" id="sun-tab" title="Sol" aria-label="Sol" hidden>☀</button>
+            <button type="button" data-panel="layers" title="Capes" aria-label="Capes"><i aria-hidden="true" data-rhino-panel-icon="panel-layers"></i></button>
+            <button type="button" data-panel="properties" title="Propietats" aria-label="Propietats"><i aria-hidden="true" data-rhino-panel-icon="panel-properties"></i></button>
+            <button type="button" data-cmd="Help" title="Ajuda" aria-label="Ajuda"><i aria-hidden="true" data-rhino-panel-icon="panel-help"></i></button>
+            <button type="button" id="panel-display" title="Modes de visualització" aria-label="Modes de visualització"><i aria-hidden="true" data-rhino-panel-icon="panel-display"></i></button>
+            <button type="button" data-cmd="Layouts" title="Dissenys de pàgina" aria-label="Dissenys de pàgina"><i aria-hidden="true" data-rhino-panel-icon="panel-layouts"></i></button>
+            <button type="button" data-cmd="Render" title="Configuració del renderitzat" aria-label="Configuració del renderitzat"><i aria-hidden="true" data-rhino-panel-icon="panel-render"></i></button>
+          </nav>
+          <button id="panel-more" aria-label="Més panells i dreceres" title="Més panells i dreceres" aria-expanded="false" aria-controls="panel-extras"><i aria-hidden="true" data-rhino-panel-icon="panel-add"></i></button>
+          <div id="panel-extras" hidden>
+            <button data-panel="objects">Objectes</button>
+            <button data-panel="box-edit">Edició de caixa</button>
+            <div id="render-shortcuts" role="toolbar" aria-label="Vista i renderitzat">
+              <button data-panel="materials">Materials</button>
+              <button data-panel="sun">Sol</button>
+              <button data-cmd="PreviewMaterials">Previsualitza els materials</button>
+              <button data-cmd="Render">Renderitza la vista</button>
+              <button data-cmd="ViewCaptureToFile">Desa la vista en PNG</button>
+              <button data-cmd="SceneLight">Afegeix un llum</button>
+            </div>
+          </div>
+        </div>
+        <section class="panel layers">
+          <div class="section-title"><h2>Capes</h2></div>
+          <div id="layer-tools" role="toolbar" aria-label="Eines de capes">
+            <button type="button" id="addlayer" title="Crea una capa" aria-label="Crea una capa"><i aria-hidden="true" data-rhino-panel-icon="layer-new"></i></button>
+            <button type="button" data-layer-action="child" title="Crea una subcapa" aria-label="Crea una subcapa"><i aria-hidden="true" data-rhino-panel-icon="layer-child"></i></button>
+            <button type="button" data-layer-action="delete" title="Suprimeix la capa buida" aria-label="Suprimeix la capa buida"><i aria-hidden="true" data-rhino-panel-icon="layer-delete"></i></button>
+            <button type="button" data-layer-action="purge" title="Neteja les capes buides" aria-label="Neteja les capes buides"><i aria-hidden="true" data-rhino-panel-icon="layer-purge"></i></button>
+            <button type="button" data-cmd="ChangeToCurrentLayer" title="Mou la selecció a la capa activa" aria-label="Mou la selecció a la capa activa"><i aria-hidden="true" data-rhino-panel-icon="layer-change-current"></i></button>
+            <button type="button" data-layer-action="previous" title="Activa la capa anterior" aria-label="Activa la capa anterior"><i aria-hidden="true" data-rhino-panel-icon="layer-up"></i></button>
+            <button type="button" data-layer-action="next" title="Activa la capa següent" aria-label="Activa la capa següent"><i aria-hidden="true" data-rhino-panel-icon="layer-down"></i></button>
+            <button type="button" data-layer-action="back" title="Torna a la capa activa anterior" aria-label="Torna a la capa activa anterior"><i aria-hidden="true" data-rhino-panel-icon="layer-back"></i></button>
+            <button type="button" data-layer-action="filter" title="Cerca capes" aria-label="Cerca capes"><i aria-hidden="true" data-rhino-panel-icon="layer-filter"></i></button>
+            <button type="button" data-layer-action="columns" aria-pressed="true" title="Mostra o amaga la columna de material" aria-label="Mostra o amaga la columna de material"><i aria-hidden="true" data-rhino-panel-icon="layer-table"></i></button>
+            <button type="button" data-layer-action="options" title="Accions de la capa" aria-label="Accions de la capa"><i aria-hidden="true" data-rhino-panel-icon="layer-menu"></i></button>
+            <button type="button" data-cmd="Help" title="Ajuda de Traça CAD" aria-label="Ajuda de Traça CAD"><i aria-hidden="true" data-rhino-panel-icon="layer-help"></i></button>
+          </div>
+          <input id="layer-search" type="search" placeholder="Cerca" aria-label="Cerca capes">
+          <div id="layer-table">
+            <div class="layer-columns" aria-hidden="true"><span>Capa</span><span></span><span></span><span></span><span>Material</span></div>
+            <div id="layerlist"></div>
+          </div>
+          <div id="layer-summary" aria-live="polite"></div>
+        </section>
+        <section class="panel objects">
+          <div class="section-title">
+            <h2>Objectes</h2>
+            <span id="count">0</span>
+          </div>
+          <div id="objectlist"></div>
+        </section>
+        <section class="panel properties">
+          <div class="section-title"><h2>Propietats</h2></div>
+          <div id="inspector"></div>
+        </section>
+        <section class="panel box-edit" hidden>
+          <div class="section-title"><h2>Edició de caixa</h2><button type="button" data-cmd="BoxEditHide" aria-label="Tanca Edició de caixa">×</button></div>
+          <div id="box-edit-controls"></div>
+        </section>
+        <section class="panel sun" hidden>
+          <div class="section-title"><h2>Sol</h2><button type="button" id="close-sun" title="Tanca el panell solar" aria-label="Tanca el panell solar">×</button></div>
+          <div id="sun-controls"></div>
+        </section>
+        <section class="panel materials" hidden>
+          <div class="section-title"><h2>Materials</h2></div>
+          <div id="material-library"></div>
+        </section>
+      </aside>
+    </main>
+    <footer>
+
+      <div id="snap-strip" role="group" aria-label="Referències a objectes"></div>
+      <div class="status-row">
+        <button id="coord-frame" title="Canvia entre el pla de construcció i les coordenades del món">Pla C</button>
+        <span id="coordinates" title="Coordenades del cursor">0, 0, 0</span>
+        <span id="unit">Mil·límetres</span><i id="status-layer-color" aria-hidden="true"></i>
+        <select id="current-layer" aria-label="Capa activa"></select>
+        <div class="toggles">
+          <button data-toggle="grid" title="Mostra o amaga la graella">Graella</button>
+          <button data-toggle="snap" title="Ajusta a la graella">Pas de graella</button>
+          <button data-toggle="ortho" title="Restringeix la direcció als eixos del pla">Orto</button>
+          <button data-toggle="planar" title="Mantén l’alçada del punt anterior">Planar</button>
+          <button data-toggle="osnap" title="Activa les referències a objectes">Osnap</button>
+          <button data-toggle="tracking" title="Alinea amb un punt de referència adquirit">SmartTrack</button>
+          <button data-toggle="gumball" title="Mou la selecció amb els eixos">Gumball (pla C)</button>
+          <button data-toggle="autoPlane" title="Orienta el pla de dibuix sobre una cara plana del model">Pla C auto</button>
+          <button data-toggle="record" title="Vincula els resultats compatibles amb els objectes d’origen">Enregistra historial</button>
+          <button id="selection-filter" aria-pressed="false">Filtre</button>
+        </div>
+        <span id="saved-time" title="Temps transcorregut des del darrer desament"></span>
+        <span id="activeview">Perspectiva</span>
+      </div>
+    </footer>
+    <dialog id="dialog" aria-labelledby="dialogtitle">
+      <div class="dialogtop">
+        <h2 id="dialogtitle"></h2>
+        <button id="close-dialog" class="tiny" aria-label="Tanca">×</button>
+      </div>
+      <div id="dialogbody"></div>
+    </dialog>
+    <input type="file" id="filepick" accept=".3dm" hidden />
+    <script src="rhino3dm.min.js"></script>
+    <script src="kernels.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

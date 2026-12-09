@@ -1,0 +1,25 @@
+Hailuoto road network
+
+Digiroad, Finnish Transport Infrastructure Agency (Väylävirasto).
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+This application includes a local extract of road link geometry, road attributes
+and speed limits published by Väylävirasto. Retrieved 22 November 2026 from
+the WFS layers digiroad:dr_tielinkki_toim_lk and digiroad:dr_nopeusrajoitus.
+The requested rectangle is [390750, 7209750, 395000, 7214000] in EPSG:3067.
+The extract contains 862 road links and uses 482 speed-limit records. Traça
+stores millimetre differences between coordinates and builds a clipped and
+simplified network according to the selected settings.
+
+Dataset information
+https://vayla.fi/en/transport-network/data/digiroad
+Service and terms
+https://avoinapi.vaylapilvi.fi/vaylatiedot/ows?service=WFS&version=2.0.0&request=GetCapabilities
+
+The place-name lookup for Hailuoto is derived from OpenStreetMap contributors,
+Open Database Licence 1.0, via Nominatim. The result was projected and rounded
+to [392991, 7211913] in EPSG:3067. The underlying road geometry is Digiroad.
+https://www.openstreetmap.org/relation/2525811
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/

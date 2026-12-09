@@ -1,0 +1,35 @@
+{
+  "format": "traca-extension",
+  "version": 1,
+  "id": "taller",
+  "name": "Eines de taller",
+  "commands": [
+    {
+      "id": "placa",
+      "label": "Placa de 24 × 16 × 3",
+      "steps": ["Rectangle -12,-8 12,8", "ExtrudeCrv 3"]
+    }
+  ],
+  "components": [
+    {
+      "id": "doble",
+      "label": "Doble",
+      "inputs": ["Valor"],
+      "outputs": ["Doble"],
+      "graph": {
+        "name": "Doble",
+        "nodes": [
+          { "id": "valor", "type": "input", "x": 0, "y": 0, "params": { "index": 0 } },
+          { "id": "dos", "type": "number", "x": 0, "y": 90, "params": { "value": 2 } },
+          { "id": "producte", "type": "multiply", "x": 190, "y": 40, "params": {} },
+          { "id": "resultat", "type": "output", "x": 380, "y": 40, "params": { "index": 0 } }
+        ],
+        "links": [
+          { "from": "valor", "out": 0, "to": "producte", "input": 0 },
+          { "from": "dos", "out": 0, "to": "producte", "input": 1 },
+          { "from": "producte", "out": 0, "to": "resultat", "input": 0 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1078 @@
+{
+  "manifest": {
+    "format": "traca-extension",
+    "version": 1,
+    "id": "traca.public.toolbars",
+    "name": "Traça CAD",
+    "commands": [
+      {
+        "id": "public-new",
+        "label": "New",
+        "steps": [
+          "New"
+        ]
+      },
+      {
+        "id": "public-open",
+        "label": "Open",
+        "steps": [
+          "Open"
+        ]
+      },
+      {
+        "id": "public-save",
+        "label": "Save",
+        "steps": [
+          "Save"
+        ]
+      },
+      {
+        "id": "public-saveas",
+        "label": "SaveAs",
+        "steps": [
+          "SaveAs"
+        ]
+      },
+      {
+        "id": "public-undo",
+        "label": "Undo",
+        "steps": [
+          "Undo"
+        ]
+      },
+      {
+        "id": "public-redo",
+        "label": "Redo",
+        "steps": [
+          "Redo"
+        ]
+      },
+      {
+        "id": "public-import",
+        "label": "Import",
+        "steps": [
+          "Import"
+        ]
+      },
+      {
+        "id": "public-export",
+        "label": "Export",
+        "steps": [
+          "Export"
+        ]
+      },
+      {
+        "id": "public-export3dm9",
+        "label": "Export3dm9",
+        "steps": [
+          "Export3dm9"
+        ]
+      },
+      {
+        "id": "public-grasshopper",
+        "label": "Grasshopper",
+        "steps": [
+          "Grasshopper"
+        ]
+      },
+      {
+        "id": "public-help",
+        "label": "Help",
+        "steps": [
+          "Help"
+        ]
+      },
+      {
+        "id": "public-zoomin",
+        "label": "ZoomIn",
+        "steps": [
+          "ZoomIn"
+        ]
+      },
+      {
+        "id": "public-zoomout",
+        "label": "ZoomOut",
+        "steps": [
+          "ZoomOut"
+        ]
+      },
+      {
+        "id": "public-zoomextents",
+        "label": "ZoomExtents",
+        "steps": [
+          "ZoomExtents"
+        ]
+      },
+      {
+        "id": "public-zoomselected",
+        "label": "ZoomSelected",
+        "steps": [
+          "ZoomSelected"
+        ]
+      },
+      {
+        "id": "public-4view",
+        "label": "4View",
+        "steps": [
+          "4View"
+        ]
+      },
+      {
+        "id": "public-maxviewport",
+        "label": "MaxViewport",
+        "steps": [
+          "MaxViewport"
+        ]
+      },
+      {
+        "id": "public-shaded",
+        "label": "Shaded",
+        "steps": [
+          "Shaded"
+        ]
+      },
+      {
+        "id": "public-wireframe",
+        "label": "Wireframe",
+        "steps": [
+          "Wireframe"
+        ]
+      },
+      {
+        "id": "public-select",
+        "label": "Select",
+        "steps": [
+          "Select"
+        ]
+      },
+      {
+        "id": "public-selall",
+        "label": "SelAll",
+        "steps": [
+          "SelAll"
+        ]
+      },
+      {
+        "id": "public-selnone",
+        "label": "SelNone",
+        "steps": [
+          "SelNone"
+        ]
+      },
+      {
+        "id": "public-selpt",
+        "label": "SelPt",
+        "steps": [
+          "SelPt"
+        ]
+      },
+      {
+        "id": "public-selcrv",
+        "label": "SelCrv",
+        "steps": [
+          "SelCrv"
+        ]
+      },
+      {
+        "id": "public-selsrf",
+        "label": "SelSrf",
+        "steps": [
+          "SelSrf"
+        ]
+      },
+      {
+        "id": "public-selmesh",
+        "label": "SelMesh",
+        "steps": [
+          "SelMesh"
+        ]
+      },
+      {
+        "id": "public-selsubd",
+        "label": "SelSubD",
+        "steps": [
+          "SelSubD"
+        ]
+      },
+      {
+        "id": "public-delete",
+        "label": "Delete",
+        "steps": [
+          "Delete"
+        ]
+      },
+      {
+        "id": "public-line",
+        "label": "Line",
+        "steps": [
+          "Line"
+        ]
+      },
+      {
+        "id": "public-polyline",
+        "label": "Polyline",
+        "steps": [
+          "Polyline"
+        ]
+      },
+      {
+        "id": "public-circle",
+        "label": "Circle",
+        "steps": [
+          "Circle"
+        ]
+      },
+      {
+        "id": "public-arc",
+        "label": "Arc",
+        "steps": [
+          "Arc"
+        ]
+      },
+      {
+        "id": "public-rectangle",
+        "label": "Rectangle",
+        "steps": [
+          "Rectangle"
+        ]
+      },
+      {
+        "id": "public-interpcrv",
+        "label": "InterpCrv",
+        "steps": [
+          "InterpCrv"
+        ]
+      },
+      {
+        "id": "public-offset",
+        "label": "OffsetMultiple",
+        "steps": [
+          "OffsetMultiple"
+        ]
+      },
+      {
+        "id": "public-join",
+        "label": "Join",
+        "steps": [
+          "Join"
+        ]
+      },
+      {
+        "id": "public-trim",
+        "label": "Trim",
+        "steps": [
+          "Trim"
+        ]
+      },
+      {
+        "id": "public-planarsrf",
+        "label": "PlanarSrf",
+        "steps": [
+          "PlanarSrf"
+        ]
+      },
+      {
+        "id": "public-extrudecrv",
+        "label": "ExtrudeCrv",
+        "steps": [
+          "ExtrudeCrv"
+        ]
+      },
+      {
+        "id": "public-loft",
+        "label": "Loft",
+        "steps": [
+          "Loft"
+        ]
+      },
+      {
+        "id": "public-sweep1",
+        "label": "SweepOneRail",
+        "steps": [
+          "SweepOneRail"
+        ]
+      },
+      {
+        "id": "public-sweep2",
+        "label": "SweepTwoRails",
+        "steps": [
+          "SweepTwoRails"
+        ]
+      },
+      {
+        "id": "public-revolve",
+        "label": "Revolve",
+        "steps": [
+          "Revolve"
+        ]
+      },
+      {
+        "id": "public-offsetsrf",
+        "label": "OffsetSrf",
+        "steps": [
+          "OffsetSrf"
+        ]
+      },
+      {
+        "id": "public-box",
+        "label": "Box",
+        "steps": [
+          "Box"
+        ]
+      },
+      {
+        "id": "public-cylinder",
+        "label": "Cylinder",
+        "steps": [
+          "Cylinder"
+        ]
+      },
+      {
+        "id": "public-sphere",
+        "label": "Sphere",
+        "steps": [
+          "Sphere"
+        ]
+      },
+      {
+        "id": "public-cone",
+        "label": "Cone",
+        "steps": [
+          "Cone"
+        ]
+      },
+      {
+        "id": "public-booleanunion",
+        "label": "SolidUnion",
+        "steps": [
+          "SolidUnion"
+        ]
+      },
+      {
+        "id": "public-booleandifference",
+        "label": "SolidDifference",
+        "steps": [
+          "SolidDifference"
+        ]
+      },
+      {
+        "id": "public-booleanintersection",
+        "label": "SolidIntersection",
+        "steps": [
+          "SolidIntersection"
+        ]
+      },
+      {
+        "id": "public-move",
+        "label": "Move",
+        "steps": [
+          "Move"
+        ]
+      },
+      {
+        "id": "public-copy",
+        "label": "Copy",
+        "steps": [
+          "Copy"
+        ]
+      },
+      {
+        "id": "public-rotate",
+        "label": "Rotate",
+        "steps": [
+          "Rotate"
+        ]
+      },
+      {
+        "id": "public-scale",
+        "label": "Scale",
+        "steps": [
+          "Scale"
+        ]
+      },
+      {
+        "id": "public-mirror",
+        "label": "Mirror",
+        "steps": [
+          "Mirror"
+        ]
+      },
+      {
+        "id": "public-arraypolar",
+        "label": "ArrayPolar",
+        "steps": [
+          "ArrayPolar"
+        ]
+      },
+      {
+        "id": "public-mesh",
+        "label": "MeshBox",
+        "steps": [
+          "MeshBox"
+        ]
+      },
+      {
+        "id": "public-meshbooleanunion",
+        "label": "MeshBooleanUnion",
+        "steps": [
+          "MeshBooleanUnion"
+        ]
+      },
+      {
+        "id": "public-meshbooleandifference",
+        "label": "MeshBooleanDifference",
+        "steps": [
+          "MeshBooleanDifference"
+        ]
+      },
+      {
+        "id": "public-meshbooleanintersection",
+        "label": "MeshBooleanIntersection",
+        "steps": [
+          "MeshBooleanIntersection"
+        ]
+      },
+      {
+        "id": "public-text",
+        "label": "Text",
+        "steps": [
+          "Text"
+        ]
+      },
+      {
+        "id": "public-leader",
+        "label": "Leader",
+        "steps": [
+          "Leader"
+        ]
+      },
+      {
+        "id": "public-dimension",
+        "label": "DimensionAuto",
+        "steps": [
+          "DimensionAuto"
+        ]
+      },
+      {
+        "id": "public-viewcapturetofile",
+        "label": "ViewCaptureToFile",
+        "steps": [
+          "ViewCaptureToFile"
+        ]
+      }
+    ],
+    "toolbars": [
+      {
+        "id": "public-bar-0",
+        "label": "Estàndard",
+        "buttons": [
+          {
+            "left": "public-new"
+          },
+          {
+            "left": "public-open"
+          },
+          {
+            "left": "public-save"
+          },
+          {
+            "left": "public-saveas"
+          },
+          {
+            "left": "public-undo"
+          },
+          {
+            "left": "public-redo"
+          },
+          {
+            "left": "public-import"
+          },
+          {
+            "left": "public-export"
+          },
+          {
+            "left": "public-export3dm9"
+          },
+          {
+            "left": "public-grasshopper"
+          },
+          {
+            "left": "public-help"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-1",
+        "label": "Vistes",
+        "buttons": [
+          {
+            "left": "public-zoomin"
+          },
+          {
+            "left": "public-zoomout"
+          },
+          {
+            "left": "public-zoomextents"
+          },
+          {
+            "left": "public-zoomselected"
+          },
+          {
+            "left": "public-4view"
+          },
+          {
+            "left": "public-maxviewport"
+          },
+          {
+            "left": "public-shaded"
+          },
+          {
+            "left": "public-wireframe"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-2",
+        "label": "Selecció",
+        "buttons": [
+          {
+            "left": "public-select"
+          },
+          {
+            "left": "public-selall"
+          },
+          {
+            "left": "public-selnone"
+          },
+          {
+            "left": "public-selpt"
+          },
+          {
+            "left": "public-selcrv"
+          },
+          {
+            "left": "public-selsrf"
+          },
+          {
+            "left": "public-selmesh"
+          },
+          {
+            "left": "public-selsubd"
+          },
+          {
+            "left": "public-delete"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-3",
+        "label": "Corbes",
+        "buttons": [
+          {
+            "left": "public-line"
+          },
+          {
+            "left": "public-polyline"
+          },
+          {
+            "left": "public-circle"
+          },
+          {
+            "left": "public-arc"
+          },
+          {
+            "left": "public-rectangle"
+          },
+          {
+            "left": "public-interpcrv"
+          },
+          {
+            "left": "public-offset"
+          },
+          {
+            "left": "public-join"
+          },
+          {
+            "left": "public-trim"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-4",
+        "label": "Superfícies",
+        "buttons": [
+          {
+            "left": "public-planarsrf"
+          },
+          {
+            "left": "public-extrudecrv"
+          },
+          {
+            "left": "public-loft"
+          },
+          {
+            "left": "public-sweep1"
+          },
+          {
+            "left": "public-sweep2"
+          },
+          {
+            "left": "public-revolve"
+          },
+          {
+            "left": "public-offsetsrf"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-5",
+        "label": "Sòlids",
+        "buttons": [
+          {
+            "left": "public-box"
+          },
+          {
+            "left": "public-cylinder"
+          },
+          {
+            "left": "public-sphere"
+          },
+          {
+            "left": "public-cone"
+          },
+          {
+            "left": "public-booleanunion"
+          },
+          {
+            "left": "public-booleandifference"
+          },
+          {
+            "left": "public-booleanintersection"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-6",
+        "label": "Transforma",
+        "buttons": [
+          {
+            "left": "public-move"
+          },
+          {
+            "left": "public-copy"
+          },
+          {
+            "left": "public-rotate"
+          },
+          {
+            "left": "public-scale"
+          },
+          {
+            "left": "public-mirror"
+          },
+          {
+            "left": "public-arraypolar"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-7",
+        "label": "Malles",
+        "buttons": [
+          {
+            "left": "public-mesh"
+          },
+          {
+            "left": "public-meshbooleanunion"
+          },
+          {
+            "left": "public-meshbooleandifference"
+          },
+          {
+            "left": "public-meshbooleanintersection"
+          }
+        ]
+      },
+      {
+        "id": "public-bar-8",
+        "label": "Dibuix",
+        "buttons": [
+          {
+            "left": "public-text"
+          },
+          {
+            "left": "public-leader"
+          },
+          {
+            "left": "public-dimension"
+          },
+          {
+            "left": "public-viewcapturetofile"
+          }
+        ]
+      },
+      {
+        "id": "public-main",
+        "label": "Principal",
+        "buttons": [
+          {
+            "left": "public-new"
+          },
+          {
+            "left": "public-open"
+          },
+          {
+            "left": "public-save"
+          },
+          {
+            "left": "public-undo"
+          },
+          {
+            "left": "public-redo"
+          },
+          {
+            "left": "public-select"
+          },
+          {
+            "left": "public-move"
+          },
+          {
+            "left": "public-line"
+          },
+          {
+            "left": "public-rectangle"
+          },
+          {
+            "left": "public-zoomextents"
+          }
+        ]
+      },
+      {
+        "id": "public-main-1",
+        "label": "Principal 1",
+        "buttons": [
+          {
+            "left": "public-new"
+          },
+          {
+            "left": "public-open"
+          },
+          {
+            "left": "public-save"
+          },
+          {
+            "left": "public-undo"
+          },
+          {
+            "left": "public-redo"
+          }
+        ]
+      },
+      {
+        "id": "public-main-2",
+        "label": "Principal 2",
+        "buttons": [
+          {
+            "left": "public-select"
+          },
+          {
+            "left": "public-move"
+          },
+          {
+            "left": "public-line"
+          },
+          {
+            "left": "public-rectangle"
+          },
+          {
+            "left": "public-zoomextents"
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "id": "traca.public.toolbars",
+    "bars": {
+      "public-bar-0": [
+        {
+          "left": "public-new"
+        },
+        {
+          "left": "public-open"
+        },
+        {
+          "left": "public-save"
+        },
+        {
+          "left": "public-saveas"
+        },
+        {
+          "left": "public-undo"
+        },
+        {
+          "left": "public-redo"
+        },
+        {
+          "left": "public-import"
+        },
+        {
+          "left": "public-export"
+        },
+        {
+          "left": "public-export3dm9"
+        },
+        {
+          "left": "public-grasshopper"
+        },
+        {
+          "left": "public-help"
+        }
+      ],
+      "public-bar-1": [
+        {
+          "left": "public-zoomin"
+        },
+        {
+          "left": "public-zoomout"
+        },
+        {
+          "left": "public-zoomextents"
+        },
+        {
+          "left": "public-zoomselected"
+        },
+        {
+          "left": "public-4view"
+        },
+        {
+          "left": "public-maxviewport"
+        },
+        {
+          "left": "public-shaded"
+        },
+        {
+          "left": "public-wireframe"
+        }
+      ],
+      "public-bar-2": [
+        {
+          "left": "public-select"
+        },
+        {
+          "left": "public-selall"
+        },
+        {
+          "left": "public-selnone"
+        },
+        {
+          "left": "public-selpt"
+        },
+        {
+          "left": "public-selcrv"
+        },
+        {
+          "left": "public-selsrf"
+        },
+        {
+          "left": "public-selmesh"
+        },
+        {
+          "left": "public-selsubd"
+        },
+        {
+          "left": "public-delete"
+        }
+      ],
+      "public-bar-3": [
+        {
+          "left": "public-line"
+        },
+        {
+          "left": "public-polyline"
+        },
+        {
+          "left": "public-circle"
+        },
+        {
+          "left": "public-arc"
+        },
+        {
+          "left": "public-rectangle"
+        },
+        {
+          "left": "public-interpcrv"
+        },
+        {
+          "left": "public-offset"
+        },
+        {
+          "left": "public-join"
+        },
+        {
+          "left": "public-trim"
+        }
+      ],
+      "public-bar-4": [
+        {
+          "left": "public-planarsrf"
+        },
+        {
+          "left": "public-extrudecrv"
+        },
+        {
+          "left": "public-loft"
+        },
+        {
+          "left": "public-sweep1"
+        },
+        {
+          "left": "public-sweep2"
+        },
+        {
+          "left": "public-revolve"
+        },
+        {
+          "left": "public-offsetsrf"
+        }
+      ],
+      "public-bar-5": [
+        {
+          "left": "public-box"
+        },
+        {
+          "left": "public-cylinder"
+        },
+        {
+          "left": "public-sphere"
+        },
+        {
+          "left": "public-cone"
+        },
+        {
+          "left": "public-booleanunion"
+        },
+        {
+          "left": "public-booleandifference"
+        },
+        {
+          "left": "public-booleanintersection"
+        }
+      ],
+      "public-bar-6": [
+        {
+          "left": "public-move"
+        },
+        {
+          "left": "public-copy"
+        },
+        {
+          "left": "public-rotate"
+        },
+        {
+          "left": "public-scale"
+        },
+        {
+          "left": "public-mirror"
+        },
+        {
+          "left": "public-arraypolar"
+        }
+      ],
+      "public-bar-7": [
+        {
+          "left": "public-mesh"
+        },
+        {
+          "left": "public-meshbooleanunion"
+        },
+        {
+          "left": "public-meshbooleandifference"
+        },
+        {
+          "left": "public-meshbooleanintersection"
+        }
+      ],
+      "public-bar-8": [
+        {
+          "left": "public-text"
+        },
+        {
+          "left": "public-leader"
+        },
+        {
+          "left": "public-dimension"
+        },
+        {
+          "left": "public-viewcapturetofile"
+        }
+      ],
+      "public-main": [
+        {
+          "left": "public-new"
+        },
+        {
+          "left": "public-open"
+        },
+        {
+          "left": "public-save"
+        },
+        {
+          "left": "public-undo"
+        },
+        {
+          "left": "public-redo"
+        },
+        {
+          "left": "public-select"
+        },
+        {
+          "left": "public-move"
+        },
+        {
+          "left": "public-line"
+        },
+        {
+          "left": "public-rectangle"
+        },
+        {
+          "left": "public-zoomextents"
+        }
+      ],
+      "public-main-1": [
+        {
+          "left": "public-new"
+        },
+        {
+          "left": "public-open"
+        },
+        {
+          "left": "public-save"
+        },
+        {
+          "left": "public-undo"
+        },
+        {
+          "left": "public-redo"
+        }
+      ],
+      "public-main-2": [
+        {
+          "left": "public-select"
+        },
+        {
+          "left": "public-move"
+        },
+        {
+          "left": "public-line"
+        },
+        {
+          "left": "public-rectangle"
+        },
+        {
+          "left": "public-zoomextents"
+        }
+      ]
+    }
+  }
+}

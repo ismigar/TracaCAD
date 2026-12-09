@@ -1,0 +1,37 @@
+export const goldLinks = Object.freeze({
+  goldForum: 'https://discourse.mcneel.com/t/grasshopper-gold/111522',
+  goldVideos: 'https://www.youtube.com/channel/UCXfynrbYIkFlrtoVCYJAwhA/videos?view_as=subscriber',
+  goldCommunity: 'https://t.me/joinchat/AAAAAFVKLoQFUo7JLr0QQg',
+  goldShop: 'https://www.cgtrader.com/3d-print-models/jewelry/other/grasshopper-gold',
+})
+// Bound by GUID only after the complete original toolbar SHA-256 has been checked.
+export const goldActionIds = Object.freeze({
+  '03725765-8bf4-4172-9057-4621dbe39bca': 'GoldMeshGems',
+  '820a421e-c88d-4680-9faf-cfa9b82393a9': 'GoldMeshProngGuides',
+  '0a2d0294-d973-4f28-b12f-b5c88da06e65': 'GoldCage4',
+  '219b285d-590b-45e1-a5e9-0f90c8812cc3': 'GoldCage2',
+  'ef568279-5af3-4b93-a36e-0f97e3efd07e': 'GoldEdgeSoftening',
+  'b3c37c6b-f7cf-4d81-979f-d5a505b507d9': 'GoldEdgeSoftening',
+  '28516b51-8e8b-4508-8c61-feaf5bc63ec8': 'exportSelected5',
+  '5672423d-3405-4d05-8baf-dc24a9d43b33': 'exportAll5',
+  '1e9c69f8-aedb-4c3d-ad4c-571b3e4ecb75': 'fastRevolve',
+  '2e24d73f-9ed2-41e9-9167-f5d01aba229e': 'flip',
+  '43411f81-b9b2-4959-ae10-4409e6e9900a': 'orientCopy',
+  '33f1fa78-5d75-45a8-a45a-ea0a2f1d72d6': 'orientMove',
+  '7aefc285-a1a4-43ce-aba3-7bd7bbfe5ebe': 'displayAll',
+  'a8f6ae64-776c-4e0f-8d65-bb5df2da9f82': 'displayActive',
+  '2775be4b-ef43-4f71-b67c-6b0e578b586e': 'unloadGraph',
+  '9acdc5c5-bf3e-4694-9aa7-0aae7d839ba1': 'meshHalf',
+  '04ae8af7-be3f-4458-b392-8490cf763b62': 'mirrorFour',
+  '5f3d13c1-534b-4ad2-b587-bd36694dffd3': 'newGold',
+  '0a990dda-55a8-4cc5-b406-072a5090744e': 'goldForum',
+  '7d9448e9-9669-4d8f-aee2-3dcc2071b591': 'goldCommunity',
+  '8f545d7d-771d-4824-8e4c-0d19bdc6c796': 'goldVideos',
+  'f57174c4-1642-4172-b7ab-e58696c4c6bf': 'goldShop',
+  '89d880e8-9b44-4e2d-9817-73badee78707': 'snapMesh',
+  '6c90e85f-cbe3-4ef7-b747-8eb967847b6f': 'captureHD',
+  'b91440a3-2ae4-4323-97b0-92162315d845': 'wireframe',
+  '23a7c897-bda8-43c7-bfdc-2e3732bc85f2': 'draft',
+  'aede8429-5b9f-42ac-bfd0-f482e546fda9': 'draftOff',
+})
+export const goldActionNames = new Set(Object.values(goldActionIds))
