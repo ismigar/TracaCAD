@@ -33,7 +33,7 @@ DirectXShaderCompiler (DXC) — NCSA. Compilació de Dawn que acompanya Electron
 https://github.com/electron/electron/blob/v45.6.2/DEPS
 https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.129/DEPS
 https://dawn.googlesource.com/dawn/+/7b7e6ba30861edf1d646ec74f681661a74c659d1/DEPS
-https://github.com/microsoft/DirectXShaderCompiler/tree/f869e9f3ec345874890bd724d6ecb518a8a522cb
+https://chromium.googlesource.com/external/github.com/microsoft/DirectXShaderCompiler/+/f869e9f3ec345874890bd724d6ecb518a8a522cb
 Llicències de Dawn i Chromium: LICENSES.chromium.html de la mateixa compilació.
 
 Continua pendent la font/llicència original de la variant d’elevate.exe del 2007
