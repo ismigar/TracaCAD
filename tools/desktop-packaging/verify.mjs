@@ -63,13 +63,29 @@ try {
   const output=resolve(fixture,'Sortida.3dm')
   run(executable,['--verify',source,output])
   const {nativeNurbsRecords}=await import(resolve(root,'src/cad-nurbs-history3dm.js'))
-  const a=nativeNurbsRecords(readFileSync(source)), b=nativeNurbsRecords(readFileSync(output))
+  const sourceBytes=readFileSync(source), outputBytes=readFileSync(output)
+  const a=nativeNurbsRecords(sourceBytes), b=nativeNurbsRecords(outputBytes)
   assert.equal(a.length,1)
   assert.deepEqual(b,a)
+  const { Model }=await import(resolve(root,'src/model.js'))
+  const {default:rhino3dm}=await import('rhino3dm')
+  const model=new Model(await rhino3dm())
+  try{
+    model.load(sourceBytes)
+    assert.equal(model.objects.count,4)
+    assert.equal(model.units,'mm')
+    model.load(outputBytes)
+    assert.equal(model.objects.count,5)
+    assert.equal(model.units,'mm')
+  }finally{model.dispose()}
+  const revision=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'})
+  assert.equal(revision.status,0)
+  const commit=revision.stdout.trim()
+  assert.match(commit,/^[0-9a-f]{40}$/)
   const sha256=createHash('sha256').update(readFileSync(artifact)).digest('hex')
   writeFileSync(resolve(out,'SHA256SUMS.txt'),sha256+'  '+files[0]+'\n')
   writeFileSync(resolve(out,'acceptance.json'),JSON.stringify({
-    platform:process.platform,arch:process.arch,artifact:files[0],sha256,level,operation:'3DM v8 Loft',
+    commit,platform:process.platform,arch:process.arch,artifact:files[0],sha256,level,operation:'3DM v8 Loft',
     fixtureCheck:'Native history matched after open, edit and save', release:false,
   },null,2)+'\n')
   console.log('PASS '+level+'; v8 Loft retained; '+files[0])

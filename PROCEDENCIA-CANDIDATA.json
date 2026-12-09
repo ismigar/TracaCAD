@@ -584,7 +584,7 @@
     "tools/desktop-packaging/build.mjs": "72c1a4b972cc116b4bb208c40a80962a2459960e9c8ed899d85ad3c9c16f83a9",
     "tools/desktop-packaging/package-lock.json": "cba6864fbfc140a7fe1986e4d258bbbcedc200bf77b171f11c02d0025de6826f",
     "tools/desktop-packaging/package.json": "b55c8b939d2de524974f77ffee2c2376c6d2b10b65edec3ed242e1d9b57c0969",
-    "tools/desktop-packaging/verify.mjs": "054e3e4001a0b931cb2cf7e7db2fb68e826d62e296c399e4f89de6b59c8b1354"
+    "tools/desktop-packaging/verify.mjs": "9cb23211f245df0d953dd0988abcac07ad83ef9eb9a9a160dac3b808ab903c6b"
   },
   "verifiedKernelRelink": {
     "variant": "amd64 single-threaded, offline",
