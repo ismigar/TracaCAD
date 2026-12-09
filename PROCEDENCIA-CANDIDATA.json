@@ -184,7 +184,7 @@
     "scripts/verify-rhino8-mirror.py": "d2aeea0d3e219507169ab6f98ca9bfa8f6875cbe63e966d6aee18abd7cd5b7f9",
     "scripts/verify-rhino8-simple-history.py": "ce1eced6eda1bb35cebb09f72c47be2e699728fad93a6336215ef8959a45e5e3",
     "src/accessibility.js": "d2e432e284b2d32ec2551969678476a6dc0be677878d91a6bb0403ac8cae9634",
-    "src/app.js": "be6e58e62a3bfa48997ba89321796efc376e0552eafb488f19db48f3bfce1612",
+    "src/app.js": "4a894b8730886abbdc481a386d82598f39ca32a91b06281d9b1313d9b1f3bfa4",
     "src/boolean.js": "b5c7dd01104ac6bf7178f5ec934890cf1b155ddc0af67c6246491c409cd7d48c",
     "src/box-edit-panel.js": "22b2d511d3c1594cd3e810dcdb5505bc062d5e77224f9c9e73be2940ae3d50e3",
     "src/cad-3dm-file-name.js": "41514ffa9a1ca9b653d59f354d7745b64f863d665f414bbeb145826738ff352e",
