@@ -3,6 +3,7 @@ import { loadGoldSolidKernel } from './gold-solid-kernel.js'
 import { openCascadeBridge, withCascadeHandles } from './gold-occ-input.js'
 import { exportBody } from './gold-occ-output.js'
 import { owned } from './model.js'
+import { exactStepCylinder } from './cad-step-cylinder.js'
 
 const MAX_BYTES=16*1024*1024, MAX_ENTITIES=100000, MAX_SOLIDS=128, MAX_FACES=600
 const units='Millimeters'
@@ -122,12 +123,16 @@ export async function importFabricationSTEP(r, bytes) {
         if(!faces.length||totalFaces>MAX_FACES)throw Error('El STEP supera el límit de 600 cares.')
         if(!local(new o.BRepCheck_Analyzer(solid,true)).IsValid())
           throw Error('El STEP conté un sòlid no vàlid.')
-        const native=exportBody(o,api,solid,r,k,tol,local,1e-8,true)
-        // The v8 bridge must still open as a real closed B-rep, never a mesh.
-        const b=own(r.CommonObject.decode(native.encode()))
+        const cylinder=exactStepCylinder(o,api,r,solid,faces,local,own)
+        let b=cylinder
+        if(!b) {
+          const native=exportBody(o,api,solid,r,k,tol,local,1e-8,true)
+          // The v8 bridge must still open as a real closed B-rep, never a mesh.
+          b=own(r.CommonObject.decode(native.encode()))
+        }
         if(!(b instanceof r.Brep)||!b.isValid||!b.isSolid||!b.isManifold||own(b.faces()).count!==faces.length)
           throw Error('No s’ha pogut conservar íntegrament el B-rep dins el 3DM.')
-        const sourceBox=local(new o.Bnd_Box()), targetBox=own(b.getBoundingBox(true))
+        const sourceBox=local(new o.Bnd_Box()), targetBox=own(cylinder ? b.getTightBoundingBox() : b.getBoundingBox(true))
         o.BRepBndLib.AddOptimal(solid,sourceBox,false,false)
         const source=[sourceBox.GetXMin(),sourceBox.GetYMin(),sourceBox.GetZMin(),
           sourceBox.GetXMax(),sourceBox.GetYMax(),sourceBox.GetZMax()]
