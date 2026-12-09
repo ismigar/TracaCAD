@@ -663,7 +663,7 @@
     "tools/native-portability/layout_main.cpp": "dc0d39cb9935645a232aa64e1ebf8c6ef85f5d4e9ab1c47dd0b622c7f866f42f",
     "tools/native-portability/verify-styles-v9.py": "0396293a297876a6b8c59a9f89195d40c4f7102c11c902a50412d7ecac44dfca",
     "tools/native-portability/verify.py": "c408c7e6aaa096b31e8adf4a416307a44220656a35e920f36fb137d49f095bf8",
-    "tools/native-portability/windows/CMakeLists.txt": "661562f3365c326f2e9134a908dee989c8896ea77ece1ff732be8fdc358a4fb6",
+    "tools/native-portability/windows/CMakeLists.txt": "8f4817ab865d851f30a4f427a6685fbe20ffe10162e574b40a0b0af27da1accc",
     "tools/native-portability/windows/include/CommonCrypto/CommonDigest.h": "8792d0c3a708ceec47e6cc2d226a8a0ec6f8bf45c0ed825add18ea6827869e18"
   },
   "verifiedKernelRelink": {
