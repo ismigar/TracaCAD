@@ -79,6 +79,15 @@ try {
     try{files=readdirSync(lib)}catch(e){if(e.code!=='ENOENT')throw e}
     assert.deepEqual(files,[],'L’AppImage porta biblioteques del sistema no esperades')
   }
+  if(process.platform==='win32'){
+    for(const file of [resolve(dirname(resources),'d3dcompiler_47.dll'),resolve(resources,'elevate.exe')]){
+      try{
+        statSync(file)
+        assert.fail('L’instal·lador per usuari no ha de portar '+file)
+      }catch(e){if(e.code!=='ENOENT')throw e}
+    }
+    assert.ok(statSync(resolve(dirname(resources),'dxcompiler.dll')).isFile())
+  }
   const actualWeb=createHash('sha256').update(readFileSync(resolve(resources,'traca-web/app.js'))).digest('hex')
   assert.equal(actualWeb,buildSource.webSha256,'Els recursos empaquetats no coincideixen amb la compilació.')
   const fixture=resolve(scratch,'fixtures')
@@ -99,6 +108,13 @@ try {
     assert.equal(model.entries().length,5)
     assert.equal(model.units,'mm')
   }finally{model.dispose()}
+  if(process.platform==='win32' && env.GITHUB_ACTIONS==='true' &&
+      env.RUNNER_ENVIRONMENT==='github-hosted' && env.TRACA_TEST_NSIS==='1'){
+    // Keep DevTools loopback and limited to the disposable test runner.
+    run(process.execPath,[resolve(root,'tools/desktop-packaging/verify-windows-system-d3d.mjs')],{
+      env:{...env,TRACA_P:scratch,TRACA_WIN_APP:dirname(resources)},
+    })
+  }
   const revision=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'})
   assert.equal(revision.status,0)
   const commit=revision.stdout.trim()

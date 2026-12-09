@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
@@ -82,7 +82,16 @@ try {
       mac:{identity:'-',hardenedRuntime:false,notarize:false},
       dmg:{sign:false},
       win:{signAndEditExecutable:false},
-      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
+      afterPack:key==='win32-x64'?({appOutDir})=>{
+        // ANGLE loads the tested Windows System32 runtime instead. A changed
+        // Electron artifact requires a fresh inspection and WebGL integration test.
+        const compiler=resolve(appOutDir,'d3dcompiler_47.dll')
+        const hash=createHash('sha256').update(readFileSync(compiler)).digest('hex')
+        if(hash!=='f5c95e919b4ffa1ac71049cd45b9f986d2965e6888395ca2806337985334fa56')
+          throw new Error('Canvi al compilador de Direct3D d’Electron; cal repetir l’auditoria.')
+        unlinkSync(compiler)
+      }:undefined,
+      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false,packElevateHelper:false},
       linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
     },
   })
