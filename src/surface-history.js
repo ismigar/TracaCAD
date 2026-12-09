@@ -1,3 +1,4 @@
+import { regenerateNativeSimple, validNativeSimpleArgs } from './cad-native-copy-extrusion.js'
 import {validOrientEdgeHistory,regenerateOrientedCurve} from './cad-orient-curve-edge.js'
 import {validCreaseHistoryArgs,regenerateCreaseDimension} from './cad-annotations.js'
 import {validBounceArgs,regenerateBounce} from './cad-bounce.js'
@@ -9,7 +10,7 @@ import { regenerateLoftHistory } from './cad-surface17.js'
 import { sliceHistoryId, validNativeLoftArgs } from './cad-nurbs-history3dm.js'
 const key = 'tracacad.surface-history.v1'
 const paired = new Set(['Loft','DimCreaseAngle','OrientCrvToEdge','ExtractClippingSlices'])
-const kinds = new Set([...paired,'ExtrudeCrv','Revolve','Symmetry','RemapCPlane','ExtractIsoCurve','Bounce'])
+const kinds = new Set([...paired,'ExtrudeCrv','Mirror','Revolve','Symmetry','RemapCPlane','ExtractIsoCurve','Bounce'])
 const vector = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)
 const uuid = (id) => typeof id === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
 export const historyOutputs = r => r.sliceOutputs ?? [r.output]
@@ -37,7 +38,8 @@ function records(model) {
       r.axes &&
       [r.axes.x, r.axes.y, r.axes.n].every(vector) &&
       Array.isArray(r.args) &&
-      (r.cmd === 'ExtractClippingSlices' ? validSliceHistoryArgs(r.args)
+      (r.nativeSimple ? uuid(r.nativeId) && ['Mirror','ExtrudeCrv'].includes(r.cmd) && validNativeSimpleArgs(r)
+        : r.cmd === 'Mirror' ? false : r.cmd === 'ExtractClippingSlices' ? validSliceHistoryArgs(r.args)
         : r.cmd === 'OrientCrvToEdge' ? validOrientEdgeHistory(r.args) : r.cmd === 'DimCreaseAngle' ? validCreaseHistoryArgs(r.args) : r.cmd === 'Bounce' ? validBounceArgs(r.args) : r.cmd === 'ExtractIsoCurve'
         ? validIsoHistoryArgs(r.args)
         : r.cmd === 'RemapCPlane'
@@ -131,6 +133,7 @@ export function relocateExtractedIso(model, id, point) {
 }
 
 function regenerate(model,r){
+  if (r.nativeSimple) return regenerateNativeSimple(model,r)
   if (r.nativeSlice) return regenerateClippingSlices(model,r)
   if (r.nativeLoft) return regenerateLoftHistory(model,r)
   if (r.cmd === 'ExtractClippingSlices') return regenerateClippingSlice(model,r)
