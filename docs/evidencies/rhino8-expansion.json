@@ -1,0 +1,247 @@
+{
+  "testedProductionCommit": "a0afa4f6dbae88a9591d1163d1b49aa6acf8eebd",
+  "rhino": "8.37.26307.15002",
+  "platform": "macOS arm64",
+  "archiveVersion": 8,
+  "packagedArtifactSHA256": "354f01f788c678343a9ad3b4bd7f82f852f6f9429d3733f6b69a3f5dd521a261",
+  "cases": {
+    "LoftStraight": {
+      "nativeRecordId": "c194c1c7-38c8-71e1-921e-94ae04909cc3",
+      "parentId": "1748ddde-0334-2049-85d3-3dbcc403f69c",
+      "outputId": "dc424a83-c882-7844-852c-c0fd92c4c336",
+      "before": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          9.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.0,
+          0.0
+        ],
+        [
+          9.0,
+          5.0,
+          0.0
+        ]
+      ],
+      "afterRhino": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          9.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.0,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "afterTraça": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          9.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.0,
+          4.0
+        ],
+        [
+          9.0,
+          5.0,
+          4.0
+        ]
+      ],
+      "maxRhinoError": 0.0,
+      "archiveSHA256": {
+        "RhinoReturn": "0299860fe5ad970aa0636ec9e25a53f815e6ba9706bfdcbe45f29058343d4c2c",
+        "TraçaReturn": "7cd30c76a34e1820860846b52e383ef2b8e3a16803b5b2ed24051822e2e144ac",
+        "TraçaPackaged": "18c763b8f3bc826e96c511c84621449c1cf43f3507e449c54aa1e6799501710f"
+      }
+    },
+    "ExtractIsoV": {
+      "nativeRecordId": "919b2eb9-07f3-0295-aea6-416b4d9e0e0b",
+      "parentId": "1d0f02b3-a2a7-3245-bb1c-b9a5305c3d80",
+      "outputId": "c80a849e-3fec-0844-974b-354c6924db5a",
+      "before": [
+        [
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.0,
+          3.0,
+          0.0
+        ],
+        [
+          3.0,
+          6.0,
+          0.0
+        ]
+      ],
+      "afterRhino": [
+        [
+          3.0,
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          3.0,
+          2.0
+        ],
+        [
+          3.0,
+          6.0,
+          2.0
+        ]
+      ],
+      "afterTraça": [
+        [
+          3.0,
+          0.0,
+          4.0
+        ],
+        [
+          3.0,
+          3.0,
+          4.0
+        ],
+        [
+          3.0,
+          6.0,
+          4.0
+        ]
+      ],
+      "maxRhinoError": 0.0,
+      "archiveSHA256": {
+        "RhinoReturn": "e38a5697624f2a0dade07514deaae9e40fa03f0e748a97d9bc84c95519114541",
+        "TraçaReturn": "5c9ca20da0a6fc22b3ea1ce50d1a345d15616fed99b2c31544d58d4e556adfc0",
+        "TraçaPackaged": "063b61089f513c69d7e755c7474ddae75dbd6759306979a8fe3e8d6be91db7b8"
+      }
+    },
+    "SymmetrySmooth": {
+      "nativeRecordId": "f81ee849-1352-d877-89cc-d4e228455366",
+      "parentId": "93c074f6-a79b-6b44-ab15-9a5f9d7a2712",
+      "outputId": "51d20caa-8142-d143-bc18-f0e3acd42663",
+      "before": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -3.0,
+          1.625,
+          0.0
+        ],
+        [
+          -6.0,
+          4.0,
+          0.0
+        ]
+      ],
+      "afterRhino": [
+        [
+          0.0,
+          0.0,
+          2.0
+        ],
+        [
+          -3.0,
+          1.625,
+          2.0
+        ],
+        [
+          -6.0,
+          4.0,
+          2.0
+        ]
+      ],
+      "afterTraça": [
+        [
+          0.0,
+          0.0,
+          4.0
+        ],
+        [
+          -3.0,
+          1.625,
+          4.0
+        ],
+        [
+          -6.0,
+          4.0,
+          4.0
+        ]
+      ],
+      "maxRhinoError": 0.0,
+      "archiveSHA256": {
+        "RhinoReturn": "74314b0c9e30d083737ccf923194cdcdf7b3149a9779ae8b6c3d4708d314f3fb",
+        "TraçaReturn": "c3943024bb9b56efa37c175d5a363cbad923cf2ca01f72749a0ef941621d3bbb",
+        "TraçaPackaged": "91450cd53617abc3d84e736015599f9d3703707d76396c21c9d8e8d65ed371a5"
+      }
+    },
+    "Mirror": {
+      "nativeRecordId": "c0290694-c60a-497c-b52c-273846d6917e",
+      "parentId": "9f002295-0971-1f4d-af9b-d71a064ccfa3",
+      "outputId": "354637a8-50bf-4a79-8059-90e1300ed916",
+      "before": [
+        [
+          -2.0,
+          1.0,
+          0.0
+        ],
+        [
+          -5.0,
+          4.0,
+          0.0
+        ]
+      ],
+      "afterRhino": [
+        [
+          -2.0,
+          1.0,
+          2.0
+        ],
+        [
+          -5.0,
+          4.0,
+          2.0
+        ]
+      ],
+      "TraçaPreservedBytes": 645,
+      "TraçaRecalculated": false,
+      "RhinoRecalculated": true,
+      "archiveSHA256": {
+        "RhinoInitial": "856d99494793e99e33c1c3621a856fccf5351e0713e17404b0573ac85cdcdd53",
+        "RhinoRecalculated": "e4f247fa611b9abce78e475d692ce5d3045662620e548bbfd25d8a635c8cefa2",
+        "TraçaPackagedReproduced": "a4171fe0b62df09af182bace1639fe365d2bb4edc9762066f4e8f530bdfb77fb"
+      }
+    }
+  }
+}

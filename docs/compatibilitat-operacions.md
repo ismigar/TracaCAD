@@ -27,3 +27,87 @@ La primera prova genera els models de partida i desats de Traça i anota els UUI
 ### Controls de Rhino: ExtrudeCrv amb i sense historial
 
 S’han creat dues extrusions independents a Rhino 8.37 a partir d’un rectangle tancat, amb `DeleteInput=No`. En el primer fitxer s’ha gravat historial i Rhino confirma que el resultat té un registre. Traça el marca com a **preservat**; en afegir-hi una tercera línia sense relació amb l’extrusió i desar, el registre original es conserva byte a byte. El segon fitxer, amb la mateixa geometria i sense gravar historial, es marca com a **només geometria**. Fer servir aquest segon arxiu com a possible desat del primer activa correctament la protecció contra pèrdua. Cap dels fitxers sintètics inclou dades ni dissenys de l’usuari.
+
+## Ampliació amb Rhino 8.37 (9 de desembre de 2026)
+
+En aquest segon lot s’ha fet servir el codi públic `a0afa4f6` i el DMG Apple
+Silicon de la preestrena 2. Tot l’intercanvi de geometria i historial es fa
+amb **un sol fitxer .3dm v8 per document**. Els JSON de la prova només
+contenen les mesures i els identificadors esperats; cap aplicació els
+necessita per obrir ni recalcular el model.
+
+| Variant | Edició a Rhino 8.37 a partir d’un 3DM de Traça | Tornada a Traça |
+| --- | --- | --- |
+| **Loft recte**, dos perfils oberts cúbics | Puja 2 mm el perfil superior. Les dues cantonades d’aquesta vora passen de Z=0 a Z=2; la vora inferior no es mou. | Reobre i recalcula amb una segona pujada fins a Z=4. |
+| **ExtractIsoCurve en V**, un pla de 8 × 6 mm | La corba segueix la cara a Z=2 i manté X=3 i Y=0, 3 i 6 als tres punts verificats. | Reobre i recalcula la isocorba a Z=4. |
+| **Symmetry suau**, extrem inicial d’una corba cúbica oberta | En pujar la font 2 mm, l’inici, mig i final de la còpia mantenen X/Y i arriben a Z=2. | Reobre i recalcula la còpia reflectida a Z=4. |
+
+Rhino va reconèixer i recalcular el registre natiu en tots tres casos. El
+desat per Rhino i el nou recàlcul a Traça van conservar els identificadors
+del registre i dels objectes implicats. El pla de simetria pot moure’s amb
+l’entrada sense que el registre perdi la identitat. El **DMG públic** també
+va obrir les tres variants, hi va afegir una caixa independent, les va desar
+i reobrir amb les mateixes mesures i relacions d’historial. Aquesta prova
+del paquet és complementària i no substitueix la prova d’edició de
+l’entrada. Vegeu [les mesures i empremtes de l’execució](evidencies/rhino8-expansion.json).
+
+Són casos concrets a macOS i en format v8, **no** una afirmació sobre totes les
+variants, altres ordres, sistemes operatius o l’historial de Fusion. La prova
+anterior d’`ExtractClippingSlices` a Rhino continua sense recàlcul verificat.
+
+### Repetir l’ampliació
+
+1. Crea els models en un directori nou, sense espais a la ruta per facilitar
+   les macros. Conserva una còpia dels models originals a banda: Rhino pot
+   autodesar el document de prova en editar-lo. Copia-hi la sonda:
+
+   ```sh
+   TRACA_RHINO8_PROOF_OUT=/tmp/traca-rhino8-prova-nova node --test tests/rhino8-expanded.test.mjs
+   cp scripts/verify-rhino8-expanded.py /tmp/traca-rhino8-prova-nova/probe.py
+   ```
+
+2. Amb l’actualització dels resultats d’historial activa, obre cada
+   `.3dm` sintètic a Rhino 8 i, des d’aquell document actiu, executa dues
+   vegades `_-RunPythonScript /tmp/traca-rhino8-prova-nova/probe.py` com a
+   ordres separades. La primera aplica l’edició i la segona en comprova els
+   efectes, després que Rhino hagi acabat el recàlcul. Només desa una còpia
+   nova `*-Rhino8.3dm` quan passen les mesures i es conserva l’historial.
+   Si el document actiu no és el fitxer sintètic esperat, la sonda no edita.
+3. Valida els desats de Rhino a Traça i torna’ls a recalcular; el test
+   comprova la geometria i el registre després de reobrir el 3DM resultant:
+
+   ```sh
+   TRACA_RHINO8_PROOF_INPUT=/tmp/traca-rhino8-prova-nova \
+   TRACA_RHINO8_PROOF_RETURN=/tmp/traca-rhino8-prova-nova \
+   node --test tests/rhino8-expanded.test.mjs
+   ```
+
+4. Opcionalment, executa l’executable dins del DMG amb
+   `--verify ENTRADA.3dm SORTIDA.3dm` (directori separat, sortida nova,
+   mateix nom base). Amb `TRACA_RHINO8_PROOF_INPUT` apuntant a les còpies no obertes a Rhino i `TRACA_RHINO8_PROOF_PACKAGED` a les sortides, el mateix test
+   verifica independentment les mesures i la identitat del registre.
+
+### Una ordre diferent creada a Rhino: Mirror
+
+Rhino 8 va crear una còpia reflectida d’una línia i en va gravar l’historial
+natiu. El DMG de Traça va obrir aquest 3DM, hi va afegir una caixa independent
+i el va desar mantenint els **645 bytes** del registre originals. Traça el
+marca «per continuar a Rhino»: **no recalcula Mirror**. En reobrir la còpia
+de Traça a Rhino, vam pujar la línia d’entrada 2 mm. La línia reflectida també
+va passar de Z=0 a Z=2, amb els mateixos extrems X/Y i l’historial encara actiu.
+
+Per repetir el control, copia també `scripts/verify-rhino8-mirror.py` al
+directori dels fitxers sintètics. Obre `MirrorSeed.3dm` a Rhino 8 i executa-hi
+la sonda una vegada. Amb el DMG de Traça, prova el fitxer resultant
+`Mirror-Rhino8.3dm` mitjançant `--verify`, amb nom de sortida
+`Mirror-roundtrip.3dm` al mateix directori. Obre aquesta còpia a Rhino 8 i
+executa-hi la sonda dues vegades en ordres separades. Conserva una còpia
+intacta de `Mirror-roundtrip.3dm` **abans** d’obrir-lo a Rhino, perquè
+l’autodesat de Rhino pot canviar el fitxer que s’ha obert. Per validar, posa
+la còpia intacta en un directori amb `Mirror-Rhino8.3dm`,
+`Mirror-recalculated-Rhino8.3dm` i els dos rebuts
+`MirrorSeed-result.json` i `Mirror-roundtrip-result.json`. Finalment:
+
+```sh
+TRACA_RHINO8_PROOF_MIRROR=/tmp/traca-rhino8-prova-nova node --test tests/rhino8-expanded.test.mjs
+```
