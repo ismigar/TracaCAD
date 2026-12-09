@@ -1,0 +1,171 @@
+[
+  {
+    "title": "Fitxer",
+    "children": [
+      {
+        "title": "Nou",
+        "command": "New",
+        "key": "n"
+      },
+      {
+        "title": "Model a partir d’una plantilla…",
+        "native": "template"
+      },
+      {
+        "title": "Obre…",
+        "command": "Open",
+        "key": "o"
+      },
+      {
+        "title": "Obre recents",
+        "native": "recents"
+      },
+      {},
+      {
+        "title": "Tanca la finestra",
+        "native": "close",
+        "key": "w"
+      },
+      {
+        "title": "Tanca tots els documents",
+        "native": "closeAll"
+      },
+      {},
+      {
+        "title": "Desa",
+        "command": "Save",
+        "key": "s"
+      },
+      {
+        "title": "Desa com a…",
+        "command": "SaveAs",
+        "key": "s",
+        "mod": 1
+      },
+      {
+        "title": "Duplica",
+        "native": "duplicate"
+      },
+      {
+        "title": "Canvia el nom…",
+        "native": "rename"
+      },
+      {
+        "title": "Trasllada el document…",
+        "native": "move"
+      }
+    ]
+  },
+  {
+    "title": "Edita",
+    "children": [
+      {
+        "title": "Desfés",
+        "command": "Undo",
+        "key": "z"
+      },
+      {
+        "title": "Refés",
+        "command": "Redo",
+        "key": "Z"
+      },
+      {
+        "title": "Retalla",
+        "native": "appkit:cut:",
+        "key": "x"
+      },
+      {
+        "title": "Copia",
+        "native": "appkit:copy:",
+        "key": "c"
+      },
+      {
+        "title": "Enganxa",
+        "native": "appkit:paste:",
+        "key": "v"
+      },
+      {
+        "title": "Selecciona-ho tot",
+        "native": "appkit:selectAll:",
+        "key": "a"
+      }
+    ]
+  },
+  {
+    "title": "Model",
+    "children": [
+      {
+        "title": "Dibuixa una corba",
+        "command": "Curve"
+      },
+      {
+        "title": "Crea una caixa",
+        "command": "Box"
+      },
+      {
+        "title": "Superfície entre perfils",
+        "command": "LoftSections"
+      },
+      {
+        "title": "Opcions d’historial",
+        "command": "History"
+      },
+      {
+        "title": "Editor de grafs",
+        "command": "Grasshopper"
+      }
+    ]
+  },
+  {
+    "title": "Vista",
+    "children": [
+      {
+        "title": "Quatre vistes",
+        "command": "4View"
+      },
+      {
+        "title": "Una vista",
+        "command": "OneView"
+      },
+      {
+        "title": "Nova vista flotant",
+        "command": "NewFloatingViewport"
+      },
+      {
+        "title": "Navegador auxiliar",
+        "script": "_-WebBrowser _Visible _Toggle _Enter"
+      }
+    ]
+  },
+  {
+    "title": "Finestra",
+    "children": [
+      {
+        "title": "Minimitza",
+        "native": "minimize",
+        "key": "m"
+      },
+      {
+        "title": "Amplia",
+        "native": "zoom"
+      },
+      {
+        "title": "Pantalla completa",
+        "native": "fullScreen"
+      },
+      {
+        "title": "Posa-ho tot al davant",
+        "native": "front"
+      }
+    ]
+  },
+  {
+    "title": "Ajuda",
+    "children": [
+      {
+        "title": "Dreceres i accessibilitat…",
+        "command": "KeyboardShortcuts"
+      }
+    ]
+  }
+]

@@ -1,39 +1,5702 @@
 [
-  {"title":"Fitxer","children":[
-    {"title":"Nou","command":"New","key":"n"},
-    {"title":"Obre…","command":"Open","key":"o"},
-    {"title":"Obre recents","native":"recents"},
-    {},
-    {"title":"Desa","command":"Save","key":"s"},
-    {"title":"Desa com a…","command":"SaveAs","key":"S"},
-    {"title":"Duplica","native":"duplicate"},
-    {"title":"Model a partir d’una plantilla…","native":"template"},
-    {"title":"Comparteix…","native":"systemShare"},
-    {},
-    {"title":"Tanca la finestra","native":"close","key":"w"}]},
-  {"title":"Edita","children":[
-    {"title":"Desfés","command":"Undo","key":"z"},
-    {"title":"Refés","command":"Redo","key":"Z"},
-    {"title":"Retalla","native":"appkit:cut:","key":"x"},
-    {"title":"Copia","native":"appkit:copy:","key":"c"},
-    {"title":"Enganxa","native":"appkit:paste:","key":"v"},
-    {"title":"Selecciona-ho tot","native":"appkit:selectAll:","key":"a"}]},
-  {"title":"Model","children":[
-    {"title":"Dibuixa una corba","command":"Curve"},
-    {"title":"Crea una caixa","command":"Box"},
-    {"title":"Superfície entre perfils","command":"LoftSections"},
-    {"title":"Opcions d’historial","command":"History"},
-    {"title":"Editor de grafs","command":"Grasshopper"}]},
-  {"title":"Vista","children":[
-    {"title":"Quatre vistes","command":"4View"},
-    {"title":"Una vista","command":"OneView"},
-    {"title":"Nova vista flotant","command":"NewFloatingViewport"},
-    {"title":"Renderitza amb Cycles…","command":"Render"},
-    {"title":"Navegador auxiliar","script":"_-WebBrowser _Visible _Toggle _Enter"}]},
-  {"title":"Finestra","children":[
-    {"title":"Minimitza","native":"minimize","key":"m"},
-    {"title":"Amplia","native":"zoom"},
-    {"title":"Pantalla completa","native":"fullScreen"},
-    {"title":"Posa-ho tot al davant","native":"front"}]},
-  {"title":"Ajuda","children":[{"title":"Dreceres i accessibilitat…","command":"KeyboardShortcuts"}]}
+  {
+    "title": "Fitxer",
+    "children": [
+      {
+        "title": "Nou",
+        "command": "New",
+        "key": "n"
+      },
+      {
+        "title": "Model a partir d’una plantilla…",
+        "native": "template"
+      },
+      {
+        "title": "Obre…",
+        "command": "Open",
+        "key": "o"
+      },
+      {
+        "title": "Obre recents",
+        "native": "recents"
+      },
+      {},
+      {
+        "title": "Tanca la finestra",
+        "native": "close",
+        "key": "w"
+      },
+      {
+        "title": "Tanca tots els documents",
+        "native": "closeAll"
+      },
+      {},
+      {
+        "title": "Desa",
+        "command": "Save",
+        "key": "s"
+      },
+      {
+        "title": "Desa com a…",
+        "command": "SaveAs",
+        "key": "s",
+        "mod": 1
+      },
+      {
+        "title": "Duplica",
+        "native": "duplicate"
+      },
+      {
+        "title": "Canvia el nom…",
+        "native": "rename"
+      },
+      {
+        "title": "Trasllada el document…",
+        "native": "move"
+      },
+      {},
+      {
+        "title": "Desa una còpia reduïda…",
+        "command": "SaveSmall"
+      },
+      {
+        "title": "Desa el model com a plantilla 3DM",
+        "command": "SaveAsTemplate"
+      },
+      {
+        "title": "Desa una còpia del document",
+        "command": "SaveACopy"
+      },
+      {
+        "title": "Torna a obrir la versió desada…",
+        "command": "Revert"
+      },
+      {
+        "title": "Comparteix…",
+        "native": "systemShare"
+      },
+      {
+        "title": "Insereix una instància de bloc",
+        "command": "Insert"
+      },
+      {
+        "title": "Importa…",
+        "command": "ModelImport"
+      },
+      {
+        "title": "Importa elements d’un 3DM",
+        "children": [
+          {
+            "title": "Estils de cota…",
+            "command": "ImportAnnotationStyles"
+          },
+          {
+            "title": "Plànols…",
+            "command": "ImportLayout"
+          },
+          {
+            "title": "Plans de construcció desats…",
+            "command": "ImportNamedCPlanes"
+          },
+          {
+            "title": "Vistes desades…",
+            "command": "ImportNamedViews"
+          },
+          {
+            "title": "Guies…",
+            "command": "ImportGuides"
+          }
+        ]
+      },
+      {
+        "title": "Exporta…",
+        "command": "ModelExport"
+      },
+      {
+        "title": "Exporta la selecció amb origen",
+        "command": "ExportWithOrigin"
+      },
+      {
+        "title": "Sessió de treball",
+        "children": [
+          {
+            "title": "Obre una sessió…",
+            "command": "WorksessionOpen"
+          },
+          {
+            "title": "Desa la sessió…",
+            "command": "WorksessionSave"
+          },
+          {
+            "title": "Adjunta models…",
+            "command": "WorksessionAttach"
+          },
+          {
+            "title": "Sessió de treball…",
+            "command": "Worksession"
+          }
+        ]
+      },
+      {
+        "title": "Propietats i toleràncies del document",
+        "command": "DocProperties"
+      },
+      {
+        "title": "Imprimeix…",
+        "command": "PagePrint",
+        "key": "p"
+      },
+      {},
+      {
+        "title": "Fitxers i atributs de bloc",
+        "children": [
+          {
+            "title": "Afegeix objectes a la definició de bloc",
+            "command": "AddObjectsToBlock"
+          },
+          {
+            "title": "Converteix textos en atributs de bloc",
+            "command": "ConvertTextToBlockAttribute"
+          },
+          {
+            "title": "Desa els fitxers dels blocs enllaçats en un ZIP",
+            "command": "ExportLinkedBlocks"
+          },
+          {
+            "title": "Desa una còpia 3DM numerada",
+            "command": "IncrementalSave"
+          },
+          {
+            "title": "Edita la geometria de la definició del bloc",
+            "command": "BlockEdit"
+          },
+          {
+            "title": "Escriu una còpia de recuperació",
+            "command": "AutoSave"
+          },
+          {
+            "title": "Exporta les propietats i els atributs del bloc",
+            "command": "ExportBlockAttributes"
+          },
+          {
+            "title": "Reconstrueix les malles d’ombrejat de la vista",
+            "command": "RefreshShade"
+          },
+          {
+            "title": "Restableix les preferències de modelatge per defecte",
+            "command": "Reset"
+          },
+          {
+            "title": "Restaura les claus de text dels blocs",
+            "command": "AddMissingBlockAttributeKeys"
+          },
+          {
+            "title": "Suprimeix les malles d’anàlisi del document",
+            "command": "ClearAnalysisMeshes"
+          },
+          {
+            "title": "Suprimeix les malles de render i anàlisi del document",
+            "command": "ClearAllMeshes"
+          },
+          {
+            "title": "Tria la carpeta de treball per obrir i desar models",
+            "command": "SetWorkingFolder"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Edita",
+    "children": [
+      {
+        "title": "Desfés",
+        "command": "Undo",
+        "key": "z"
+      },
+      {
+        "title": "Refés",
+        "command": "Redo",
+        "key": "Z"
+      },
+      {
+        "title": "Retalla",
+        "native": "appkit:cut:",
+        "key": "x"
+      },
+      {
+        "title": "Copia",
+        "native": "appkit:copy:",
+        "key": "c"
+      },
+      {
+        "title": "Enganxa",
+        "native": "appkit:paste:",
+        "key": "v"
+      },
+      {
+        "title": "Selecciona-ho tot",
+        "native": "appkit:selectAll:",
+        "key": "a"
+      },
+      {},
+      {
+        "title": "Desfés diverses operacions",
+        "command": "UndoMultiple"
+      },
+      {
+        "title": "Refés diverses operacions",
+        "command": "RedoMultiple"
+      },
+      {
+        "title": "Elimina",
+        "command": "Delete"
+      },
+      {
+        "title": "Desselecciona-ho tot",
+        "command": "SelNone"
+      },
+      {
+        "title": "Inverteix la selecció",
+        "command": "Invert"
+      },
+      {
+        "title": "Oculta objectes",
+        "command": "Hide"
+      },
+      {
+        "title": "Mostra objectes ocults",
+        "command": "Show"
+      },
+      {
+        "title": "Agrupa objectes",
+        "command": "Group"
+      },
+      {
+        "title": "Desagrupa objectes",
+        "command": "Ungroup"
+      },
+      {},
+      {
+        "title": "Edició",
+        "children": [
+          {
+            "title": "Activa la capa de l’objecte",
+            "command": "SetLayerToObject"
+          },
+          {
+            "title": "Activa una capa",
+            "command": "LayerCurrent"
+          },
+          {
+            "title": "Bloca objectes",
+            "command": "Lock"
+          },
+          {
+            "title": "Canvia objectes de capa",
+            "command": "ChangeLayer"
+          },
+          {
+            "title": "Converteix triangles adjacents en quadrilàters",
+            "command": "QuadrangulateMesh"
+          },
+          {
+            "title": "Copia objectes a una capa",
+            "command": "CopyToLayer"
+          },
+          {
+            "title": "Desbloca objectes",
+            "command": "Unlock"
+          },
+          {
+            "title": "Descompon",
+            "command": "Explode"
+          },
+          {
+            "title": "Elimina cares degenerades de malla",
+            "command": "CullDegenerateMeshFaces"
+          },
+          {
+            "title": "Intercanvia objectes blocats i lliures",
+            "command": "LockSwap"
+          },
+          {
+            "title": "Intercanvia objectes visibles i ocults",
+            "command": "HideSwap"
+          },
+          {
+            "title": "Marca el final de les corbes",
+            "command": "CrvEnd"
+          },
+          {
+            "title": "Marca l’inici de les corbes",
+            "command": "CrvStart"
+          },
+          {
+            "title": "Mostra totes les capes",
+            "command": "LayerShowAll"
+          },
+          {
+            "title": "Mostra un grup ocult",
+            "command": "ShowNamed"
+          },
+          {
+            "title": "Mou a la capa activa",
+            "command": "ChangeToCurrentLayer"
+          },
+          {
+            "title": "Oculta un grup amb nom",
+            "command": "HideNamed"
+          },
+          {
+            "title": "Parteix un núvol de punts amb una línia",
+            "command": "SplitPointCloud"
+          },
+          {
+            "title": "Recalcula les normals de malla",
+            "command": "RebuildMeshNormals"
+          },
+          {
+            "title": "Redueix un núvol de punts",
+            "command": "ReducePointCloud"
+          },
+          {
+            "title": "Redueix un percentatge del núvol",
+            "command": "ReducePointCloudPercent"
+          },
+          {
+            "title": "Treu dels grups",
+            "command": "RemoveFromGroup"
+          },
+          {
+            "title": "Uneix corbes amb còpia",
+            "command": "JoinCopy"
+          }
+        ]
+      },
+      {
+        "title": "Selecció",
+        "children": [
+          {
+            "title": "Selecció anterior",
+            "command": "SelPrev"
+          },
+          {
+            "title": "Selecció circular en pantalla",
+            "command": "SelCircular"
+          },
+          {
+            "title": "Selecció dels darrers objectes modificats",
+            "command": "SelLast"
+          },
+          {
+            "title": "Selecció per caixa",
+            "command": "SelBox"
+          },
+          {
+            "title": "Selecció per esfera",
+            "command": "SelVolumeSphere"
+          },
+          {
+            "title": "Selecció per objecte tancat",
+            "command": "SelVolumeObject"
+          },
+          {
+            "title": "Selecció rectangular en pantalla",
+            "command": "SelRectangular"
+          },
+          {
+            "title": "Selecciona corbes curtes",
+            "command": "SelShortCrv"
+          },
+          {
+            "title": "Selecciona dins d’una corba de contorn",
+            "command": "SelBoundary"
+          },
+          {
+            "title": "Selecciona duplicats",
+            "command": "SelDup"
+          },
+          {
+            "title": "Selecciona els fills de l’historial",
+            "command": "SelChildren"
+          },
+          {
+            "title": "Selecciona els objectes que travessen la línia",
+            "command": "SelFence"
+          },
+          {
+            "title": "Selecciona els pares de l’historial",
+            "command": "SelParents"
+          },
+          {
+            "title": "Selecciona objectes amb historial",
+            "command": "SelObjectsWithHistory"
+          },
+          {
+            "title": "Selecciona objectes petits",
+            "command": "SelSmall"
+          },
+          {
+            "title": "Selecciona per capa",
+            "command": "SelLayer"
+          },
+          {
+            "title": "Selecciona per clau d’usuari",
+            "command": "SelKey"
+          },
+          {
+            "title": "Selecciona per clau i valor",
+            "command": "SelKeyValue"
+          },
+          {
+            "title": "Selecciona per color",
+            "command": "SelColor"
+          },
+          {
+            "title": "Selecciona per identificador",
+            "command": "SelID"
+          },
+          {
+            "title": "Selecciona per índex de capa",
+            "command": "SelLayerNumber"
+          },
+          {
+            "title": "Selecciona per nom",
+            "command": "SelName"
+          },
+          {
+            "title": "Selecciona per valor d’usuari",
+            "command": "SelValue"
+          },
+          {
+            "title": "Selecciona tots els objectes duplicats",
+            "command": "SelDupAll"
+          },
+          {
+            "title": "Selecciona un grup amb nom",
+            "command": "SelGroup"
+          },
+          {
+            "title": "Superposició",
+            "command": "Overlap"
+          }
+        ]
+      },
+      {
+        "title": "Selecció de components",
+        "children": [
+          {
+            "title": "A–R · 1",
+            "children": [
+              {
+                "title": "Activa la transformació suau",
+                "command": "SoftTransformEnable"
+              },
+              {
+                "title": "AddNextU",
+                "command": "AddNextU"
+              },
+              {
+                "title": "AddNextV",
+                "command": "AddNextV"
+              },
+              {
+                "title": "AddPrevU",
+                "command": "AddPrevU"
+              },
+              {
+                "title": "AddPrevV",
+                "command": "AddPrevV"
+              },
+              {
+                "title": "Amaga els controls seleccionats",
+                "command": "HidePt"
+              },
+              {
+                "title": "Amaga els controls visibles que queden fora de la selecció",
+                "command": "HideOtherControls"
+              },
+              {
+                "title": "Arrossegament ControlPolygon",
+                "command": "DragModeControlPolygon"
+              },
+              {
+                "title": "Arrossegament CPlane",
+                "command": "DragModeCPlane"
+              },
+              {
+                "title": "Arrossegament UVN",
+                "command": "DragModeUVN"
+              },
+              {
+                "title": "Arrossegament View",
+                "command": "DragModeView"
+              },
+              {
+                "title": "Arrossegament World",
+                "command": "DragModeWorld"
+              },
+              {
+                "title": "Desactiva controls de la selecció",
+                "command": "PtOffSelected"
+              },
+              {
+                "title": "Desselecciona els controls adjacents al límit de la selecció",
+                "command": "DeselectConnectedControls"
+              },
+              {
+                "title": "Força d’arrossegament",
+                "command": "DragStrength"
+              },
+              {
+                "title": "Inverteix la selecció de components",
+                "command": "InvertSubObjects"
+              },
+              {
+                "title": "Inverteix la selecció de controls visibles",
+                "command": "InvertPt"
+              },
+              {
+                "title": "Mostra els controls amagats",
+                "command": "ShowPt"
+              },
+              {
+                "title": "Mostra o amaga el panell de transformació suau",
+                "command": "SoftTransformPanelToggle"
+              },
+              {
+                "title": "NextU",
+                "command": "NextU"
+              },
+              {
+                "title": "NextV",
+                "command": "NextV"
+              },
+              {
+                "title": "PrevU",
+                "command": "PrevU"
+              },
+              {
+                "title": "PrevV",
+                "command": "PrevV"
+              },
+              {
+                "title": "Rang de controls",
+                "command": "SelControlPointRegion"
+              },
+              {
+                "title": "Restringeix el moviment de punts",
+                "command": "DragMode"
+              }
+            ]
+          },
+          {
+            "title": "S–T · 2",
+            "children": [
+              {
+                "title": "SelConnected",
+                "command": "SelConnected"
+              },
+              {
+                "title": "SelControlPoint",
+                "command": "SelControlPoint"
+              },
+              {
+                "title": "SelectionFilterEdges",
+                "command": "SelectionFilterEdges"
+              },
+              {
+                "title": "SelectionFilterFaces",
+                "command": "SelectionFilterFaces"
+              },
+              {
+                "title": "SelectionFilterVertices",
+                "command": "SelectionFilterVertices"
+              },
+              {
+                "title": "SelEdgeLoop",
+                "command": "SelEdgeLoop"
+              },
+              {
+                "title": "SelEdgeRing",
+                "command": "SelEdgeRing"
+              },
+              {
+                "title": "SelFaceLoop",
+                "command": "SelFaceLoop"
+              },
+              {
+                "title": "SelFacesToBoundary",
+                "command": "SelFacesToBoundary"
+              },
+              {
+                "title": "SelNakedMeshEdgePt",
+                "command": "SelNakedMeshEdgePt"
+              },
+              {
+                "title": "SelSubDEdges",
+                "command": "SelSubDEdges"
+              },
+              {
+                "title": "SelU",
+                "command": "SelU"
+              },
+              {
+                "title": "SelUV",
+                "command": "SelUV"
+              },
+              {
+                "title": "SelV",
+                "command": "SelV"
+              },
+              {
+                "title": "SolidPtOn",
+                "command": "SolidPtOn"
+              },
+              {
+                "title": "ToggleSubDFaceEdgeVertex",
+                "command": "ToggleSubDFaceEdgeVertex"
+              },
+              {
+                "title": "Transformació suau",
+                "command": "SoftTransform"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Porta-retalls",
+        "children": [
+          {
+            "title": "Copia amb un punt base",
+            "command": "CopyToClipboardAt"
+          },
+          {
+            "title": "Copia la selecció al porta-retalls",
+            "command": "CopyToClipboard"
+          },
+          {
+            "title": "Enganxa a la capa actual",
+            "command": "PasteCurrentLayer"
+          },
+          {
+            "title": "Enganxa com a bloc",
+            "command": "PasteAsBlock"
+          },
+          {
+            "title": "Enganxa els objectes",
+            "command": "Paste"
+          },
+          {
+            "title": "Enganxa en un punt",
+            "command": "PasteAt"
+          },
+          {
+            "title": "Retalla amb un punt base",
+            "command": "CutAt"
+          },
+          {
+            "title": "Retalla la selecció",
+            "command": "Cut"
+          }
+        ]
+      },
+      {
+        "title": "Objectes i document",
+        "children": [
+          {
+            "title": "A–P · 1",
+            "children": [
+              {
+                "title": "Aïlla la selecció a les vistes indicades",
+                "command": "IsolateInViewports"
+              },
+              {
+                "title": "Alterna la verificació dels objectes nous",
+                "command": "CheckNewObjects"
+              },
+              {
+                "title": "Amaga la capa de l’objecte",
+                "command": "OneLayerOff"
+              },
+              {
+                "title": "Amaga objectes a les vistes indicades",
+                "command": "HideInViewports"
+              },
+              {
+                "title": "Assigna un enllaç als objectes",
+                "command": "Hyperlink"
+              },
+              {
+                "title": "Audita la geometria del document",
+                "command": "Audit"
+              },
+              {
+                "title": "Avança un nivell en l’ordre de dibuix",
+                "command": "BringForward"
+              },
+              {
+                "title": "Bloca els objectes fora de la selecció",
+                "command": "IsolateLock"
+              },
+              {
+                "title": "Bloca l’edició directa dels resultats amb historial",
+                "command": "HistoryLockOn"
+              },
+              {
+                "title": "Buida l’historial de desfer i refer",
+                "command": "ClearUndo"
+              },
+              {
+                "title": "Cerca text del document",
+                "command": "FindText"
+              },
+              {
+                "title": "Desfés canvis de la selecció",
+                "command": "UndoSelected"
+              },
+              {
+                "title": "Desfés un nombre de canvis de la selecció",
+                "command": "UndoSelectedCount"
+              },
+              {
+                "title": "Duplica una capa",
+                "command": "DupLayer"
+              },
+              {
+                "title": "Elimina l’historial dels resultats seleccionats",
+                "command": "HistoryPurge"
+              },
+              {
+                "title": "Envia al darrere",
+                "command": "SendToBack"
+              },
+              {
+                "title": "Examina o inverteix la direcció de les corbes",
+                "command": "Dir"
+              },
+              {
+                "title": "Iguala el sentit de les corbes al de referència",
+                "command": "MatchCrvDir"
+              },
+              {
+                "title": "Iguala els atributs dels objectes a un objecte de referència",
+                "command": "MatchProperties"
+              },
+              {
+                "title": "Llista la geometria i els atributs de la selecció",
+                "command": "ObjectList"
+              },
+              {
+                "title": "Mostra el domini d’una corba o superfície",
+                "command": "Domain"
+              },
+              {
+                "title": "Mostra els objectes ocults en una vista",
+                "command": "ShowInViewports"
+              },
+              {
+                "title": "Mostra només la capa de l’objecte",
+                "command": "OneLayerOn"
+              },
+              {
+                "title": "Mostra només la selecció",
+                "command": "Isolate"
+              },
+              {
+                "title": "Permet editar resultats amb historial",
+                "command": "HistoryLockOff"
+              }
+            ]
+          },
+          {
+            "title": "P–T · 2",
+            "children": [
+              {
+                "title": "Porta al davant",
+                "command": "BringToFront"
+              },
+              {
+                "title": "Recalcula els resultats amb historial seleccionats",
+                "command": "HistoryUpdate"
+              },
+              {
+                "title": "Recalcula tots els resultats amb historial",
+                "command": "HistoryUpdateAll"
+              },
+              {
+                "title": "Restableix l’ordre de dibuix",
+                "command": "ClearDrawOrder"
+              },
+              {
+                "title": "Restaura el blocatge anterior",
+                "command": "UnisolateLock"
+              },
+              {
+                "title": "Restaura els objectes aïllats",
+                "command": "Unisolate"
+              },
+              {
+                "title": "Restaura els objectes aïllats en una vista",
+                "command": "UnisolateInViewports"
+              },
+              {
+                "title": "Retrocedeix un nivell en l’ordre de dibuix",
+                "command": "SendBackward"
+              },
+              {
+                "title": "Selecciona anotacions per estil",
+                "command": "SelAnnotationStyle"
+              },
+              {
+                "title": "Selecciona corbes que s’autointersequen",
+                "command": "SelSelfIntersectingCrv"
+              },
+              {
+                "title": "Selecciona cotes amb text substituït",
+                "command": "SelDimTextOverride"
+              },
+              {
+                "title": "Selecciona objectes pel tipus de línia",
+                "command": "SelectionLinetype"
+              },
+              {
+                "title": "Selecciona una cadena amb continuïtat de posició",
+                "command": "SelChainPosition"
+              },
+              {
+                "title": "Selecciona una cadena de curvatura contínua",
+                "command": "SelChainCurvature"
+              },
+              {
+                "title": "Selecciona una cadena tangent",
+                "command": "SelChainTangency"
+              },
+              {
+                "title": "Tria objectes blocats per desbloquejar",
+                "command": "UnlockSelected"
+              },
+              {
+                "title": "Tria objectes ocults per mostrar",
+                "command": "ShowSelected"
+              },
+              {
+                "title": "Tria objectes per mostrar a la vista",
+                "command": "ShowSelectedInViewport"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Blocs i grups",
+        "children": [
+          {
+            "title": "Afegeix al grup d’un altre objecte",
+            "command": "AddToGroup"
+          },
+          {
+            "title": "Canvia el nom del grup",
+            "command": "SetGroupName"
+          },
+          {
+            "title": "Crea una definició de bloc independent",
+            "command": "CreateUniqueBlock"
+          },
+          {
+            "title": "Defineix un bloc",
+            "command": "Block"
+          },
+          {
+            "title": "Explota les instàncies de bloc",
+            "command": "ExplodeBlock"
+          },
+          {
+            "title": "Punt base del model",
+            "command": "ModelBasePoint"
+          },
+          {
+            "title": "Recupera l’escala original dels blocs",
+            "command": "BlockResetScale"
+          },
+          {
+            "title": "Selecciona instàncies de bloc pel nom",
+            "command": "SelBlockInstanceNamed"
+          },
+          {
+            "title": "Selecciona instàncies de bloc reflectides",
+            "command": "SelMirroredBlocks"
+          },
+          {
+            "title": "Substitueix la definició dels blocs",
+            "command": "ReplaceBlock"
+          },
+          {
+            "title": "Treu tots els nivells de grup de la selecció",
+            "command": "UngroupAll"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Vista",
+    "children": [
+      {
+        "title": "Quatre vistes",
+        "command": "4View"
+      },
+      {
+        "title": "Una vista",
+        "command": "OneView"
+      },
+      {
+        "title": "Nova vista flotant",
+        "command": "NewFloatingViewport"
+      },
+      {
+        "title": "Navegador auxiliar",
+        "script": "_-WebBrowser _Visible _Toggle _Enter"
+      },
+      {},
+      {
+        "title": "Desfés el pla de construcció",
+        "command": "CPlaneUndo"
+      },
+      {
+        "title": "Refés el pla de construcció",
+        "command": "CPlaneRedo"
+      },
+      {
+        "title": "ZoomExtents",
+        "command": "ZoomExtents"
+      },
+      {
+        "title": "ZoomSelected",
+        "command": "ZoomSelected"
+      },
+      {
+        "title": "Desa una vista amb nom",
+        "command": "NamedViewSave"
+      },
+      {
+        "title": "Restaura una vista amb nom",
+        "command": "NamedViewRestore"
+      },
+      {
+        "title": "Tria un pla de construcció del document",
+        "command": "NamedCPlanePanel"
+      },
+      {
+        "title": "Vista d’impressió · State, Color, Scale, Scope, Viewport, DetailBorder, LayoutLinetypes · Retorn per aplicar",
+        "command": "PrintDisplay"
+      },
+      {},
+      {
+        "title": "Navegació i orientació",
+        "children": [
+          {
+            "title": "A–P · 1",
+            "children": [
+              {
+                "title": "Activa o desactiva la navegació a peu",
+                "command": "WalkAbout"
+              },
+              {
+                "title": "Alterna projecció paral·lela i perspectiva",
+                "command": "ViewProjectionToggle"
+              },
+              {
+                "title": "Angle de perspectiva",
+                "command": "PerspectiveAngle"
+              },
+              {
+                "title": "Compensa el zoom amb la càmera",
+                "command": "DollyZoom"
+              },
+              {
+                "title": "Desfés el canvi de vista",
+                "command": "UndoView"
+              },
+              {
+                "title": "Desplaça la vista",
+                "command": "PanBetween"
+              },
+              {
+                "title": "Divisions d’una volta de càmera",
+                "command": "ViewRotateIncrement"
+              },
+              {
+                "title": "Elevació del pla",
+                "command": "CPlaneElevation"
+              },
+              {
+                "title": "Espaiat de la graella",
+                "command": "GridSpacing"
+              },
+              {
+                "title": "Gira al voltant de la càmera",
+                "command": "RotateCamera"
+              },
+              {
+                "title": "Gira al voltant de la destinació",
+                "command": "RotateView"
+              },
+              {
+                "title": "Gira el pla de construcció",
+                "command": "CPlaneRotate"
+              },
+              {
+                "title": "Longitud focal de la càmera",
+                "command": "ViewLens"
+              },
+              {
+                "title": "Mostra o oculta la càmera",
+                "command": "Camera"
+              },
+              {
+                "title": "Navega · A l’esquerra",
+                "command": "WalkLeft"
+              },
+              {
+                "title": "Navega · A la dreta",
+                "command": "WalkRight"
+              },
+              {
+                "title": "Navega · Amunt",
+                "command": "WalkUp"
+              },
+              {
+                "title": "Navega · Avall",
+                "command": "WalkDown"
+              },
+              {
+                "title": "Navega · Endavant",
+                "command": "WalkForward"
+              },
+              {
+                "title": "Navega · Enrere",
+                "command": "WalkBack"
+              },
+              {
+                "title": "Origen del pla de construcció",
+                "command": "CPlaneOrigin"
+              },
+              {
+                "title": "Pas d’ajust de totes les vistes",
+                "command": "SnapSizeAll"
+              },
+              {
+                "title": "Pas de navegació a peu",
+                "command": "WalkStep"
+              },
+              {
+                "title": "Pla de construcció per tres punts",
+                "command": "CPlaneThreePoints"
+              },
+              {
+                "title": "Pla mundial · Back",
+                "command": "CPlaneWorldBack"
+              }
+            ]
+          },
+          {
+            "title": "P–Z · 2",
+            "children": [
+              {
+                "title": "Pla mundial · Bottom",
+                "command": "CPlaneWorldBottom"
+              },
+              {
+                "title": "Pla mundial · Front",
+                "command": "CPlaneWorldFront"
+              },
+              {
+                "title": "Pla mundial · Left",
+                "command": "CPlaneWorldLeft"
+              },
+              {
+                "title": "Pla mundial · Right",
+                "command": "CPlaneWorldRight"
+              },
+              {
+                "title": "Pla mundial · Top",
+                "command": "CPlaneWorldTop"
+              },
+              {
+                "title": "Pla paral·lel a la vista",
+                "command": "CPlaneView"
+              },
+              {
+                "title": "Pla per origen i eix X",
+                "command": "CPlaneXAxis"
+              },
+              {
+                "title": "Pla per origen i eix Z",
+                "command": "CPlaneZAxis"
+              },
+              {
+                "title": "Pla vertical",
+                "command": "CPlaneVertical"
+              },
+              {
+                "title": "Refés el canvi de vista",
+                "command": "RedoView"
+              },
+              {
+                "title": "Situa la càmera i la destinació",
+                "command": "ViewCameraTarget"
+              },
+              {
+                "title": "Situa la destinació de la càmera",
+                "command": "ViewTarget"
+              },
+              {
+                "title": "Vista isomètrica NE",
+                "command": "IsometricNE"
+              },
+              {
+                "title": "Vista isomètrica NW",
+                "command": "IsometricNW"
+              },
+              {
+                "title": "Vista isomètrica SE",
+                "command": "IsometricSE"
+              },
+              {
+                "title": "Vista isomètrica SW",
+                "command": "IsometricSW"
+              },
+              {
+                "title": "Zoom amb finestra",
+                "command": "ZoomWindow"
+              },
+              {
+                "title": "Zoom centrat en un punt",
+                "command": "ZoomTarget"
+              },
+              {
+                "title": "Zoom per factor",
+                "command": "ZoomFactor"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Disposició de les vistes",
+        "children": [
+          {
+            "title": "Acobla o desacobla la vista",
+            "command": "ToggleFloatingViewport"
+          },
+          {
+            "title": "Crea una vista del model",
+            "command": "NewViewport"
+          },
+          {
+            "title": "Divideix la vista en dues columnes",
+            "command": "SplitViewportVertical"
+          },
+          {
+            "title": "Divideix la vista en dues files",
+            "command": "SplitViewportHorizontal"
+          },
+          {
+            "title": "Obre una perspectiva en una finestra",
+            "command": "FloatingPerspective"
+          },
+          {
+            "title": "Recupera la disposició i les càmeres d’un document 3DM",
+            "command": "ReadViewportsFromFile"
+          },
+          {
+            "title": "Tanca la vista actual",
+            "command": "CloseViewport"
+          }
+        ]
+      },
+      {
+        "title": "Plans de construcció",
+        "children": [
+          {
+            "title": "Desa el pla de construcció amb nom",
+            "command": "NamedCPlaneSave"
+          },
+          {
+            "title": "Pla intrínsec de l’objecte",
+            "command": "CPlaneObject"
+          },
+          {
+            "title": "Pla perpendicular a una corba",
+            "command": "CPlaneCurve"
+          },
+          {
+            "title": "Pla tangent a una superfície",
+            "command": "CPlaneSurface"
+          },
+          {
+            "title": "Recupera un pla de construcció desat",
+            "command": "NamedCPlaneRestore"
+          }
+        ]
+      },
+      {
+        "title": "Posicions amb nom",
+        "children": [
+          {
+            "title": "Desa la posició dels objectes seleccionats",
+            "command": "NamedPositionSave"
+          },
+          {
+            "title": "Restaura una posició",
+            "command": "NamedPositionRestore"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Corbes",
+    "children": [
+      {
+        "title": "Punt",
+        "command": "Point"
+      },
+      {
+        "title": "Crea un núvol a partir dels punts",
+        "command": "PointCloud"
+      },
+      {
+        "title": "Línia",
+        "command": "Line"
+      },
+      {
+        "title": "Polilínia",
+        "command": "Polyline"
+      },
+      {
+        "title": "Rectangle",
+        "command": "Rectangle"
+      },
+      {
+        "title": "Corba de punts de control",
+        "command": "Curve"
+      },
+      {
+        "title": "Arc de tres punts",
+        "command": "Arc"
+      },
+      {
+        "title": "Cercle",
+        "command": "Circle"
+      },
+      {
+        "title": "Uneix corbes",
+        "command": "Join"
+      },
+      {
+        "title": "Fa periòdica una corba o superfície tancada",
+        "command": "MakePeriodic"
+      },
+      {},
+      {
+        "title": "Corbes",
+        "children": [
+          {
+            "title": "A–D · 1",
+            "children": [
+              {
+                "title": "Arc per extrems i radi",
+                "command": "ArcStartEndRadius"
+              },
+              {
+                "title": "Arc tangent a dues corbes per radi",
+                "command": "ArcTangentRadius"
+              },
+              {
+                "title": "Arc tangent a tres corbes",
+                "command": "ArcTangentThree"
+              },
+              {
+                "title": "Arrodoneix entre dues corbes",
+                "command": "Fillet"
+              },
+              {
+                "title": "Arrodoneix les cantonades",
+                "command": "FilletCorners"
+              },
+              {
+                "title": "Arrodoneix parelles repetidament",
+                "command": "FilletRepeat"
+              },
+              {
+                "title": "Bisella entre dues corbes",
+                "command": "Chamfer"
+              },
+              {
+                "title": "Bisella parelles repetidament",
+                "command": "ChamferRepeat"
+              },
+              {
+                "title": "Cercle ajustat als punts",
+                "command": "CircleFitPoints"
+              },
+              {
+                "title": "Cercle NURBS deformable",
+                "command": "CircleDeformable"
+              },
+              {
+                "title": "Cercle perpendicular a corba",
+                "command": "CircleAroundCurve"
+              },
+              {
+                "title": "Cercle tangent a dues corbes per radi",
+                "command": "CircleTangentRadius"
+              },
+              {
+                "title": "Cercle tangent a tres corbes",
+                "command": "CircleTangentThree"
+              },
+              {
+                "title": "Cònica perpendicular a una corba",
+                "command": "ConicPerpendicular"
+              },
+              {
+                "title": "Cònica racional",
+                "command": "Conic"
+              },
+              {
+                "title": "Cònica tangent a dues corbes",
+                "command": "ConicTwoTangents"
+              },
+              {
+                "title": "Cònica tangent a una corba",
+                "command": "ConicTangent"
+              },
+              {
+                "title": "Connecta parelles repetidament",
+                "command": "ConnectRepeat"
+              },
+              {
+                "title": "Contorn a través de punts",
+                "command": "PointCloudContour"
+              },
+              {
+                "title": "Converteix a corba NURBS",
+                "command": "ToNurbsCrv"
+              },
+              {
+                "title": "Corba amb controls als vèrtexs de polilínia",
+                "command": "ControlCurveThroughPolyline"
+              },
+              {
+                "title": "Corba interpolada",
+                "command": "InterpCrv"
+              },
+              {
+                "title": "Corba interpolada per objectes puntuals",
+                "command": "CurveThroughPt"
+              },
+              {
+                "title": "Divideix corbes per longitud",
+                "command": "DivideLength"
+              },
+              {
+                "title": "Divideix corbes per nombre de segments",
+                "command": "Divide"
+              }
+            ]
+          },
+          {
+            "title": "E–P · 2",
+            "children": [
+              {
+                "title": "El·lipse ajustada als punts",
+                "command": "EllipseFitPoints"
+              },
+              {
+                "title": "El·lipse NURBS deformable",
+                "command": "EllipseDeformable"
+              },
+              {
+                "title": "El·lipse perpendicular a corba",
+                "command": "EllipseAroundCurve"
+              },
+              {
+                "title": "El·lipsoide centrat en corba",
+                "command": "EllipsoidAroundCurve"
+              },
+              {
+                "title": "El·lipsoide pel rectangle contenidor",
+                "command": "EllipsoidCorner"
+              },
+              {
+                "title": "El·lipsoide per diàmetre",
+                "command": "EllipsoidDiameter"
+              },
+              {
+                "title": "Esfera ajustada als punts",
+                "command": "SphereFitPoints"
+              },
+              {
+                "title": "Esfera centrada en corba",
+                "command": "SphereAroundCurve"
+              },
+              {
+                "title": "Extreu els punts de control i vèrtexs",
+                "command": "ExtractPt"
+              },
+              {
+                "title": "Hèlix per eix i radi",
+                "command": "Helix"
+              },
+              {
+                "title": "Hèlix vertical",
+                "command": "HelixVertical"
+              },
+              {
+                "title": "Interpola vèrtexs de polilínia",
+                "command": "CurveThroughPolyline"
+              },
+              {
+                "title": "Línia cúbica deformable",
+                "command": "InterpolatedLine"
+              },
+              {
+                "title": "Línia normal a tots dos costats",
+                "command": "MarkNormalLineBoth"
+              },
+              {
+                "title": "Línia normal a una corba o superfície",
+                "command": "MarkNormalLine"
+              },
+              {
+                "title": "Línia tangent a una corba i perpendicular a l’altra",
+                "command": "LineTangentPerp"
+              },
+              {
+                "title": "Paràbola per focus",
+                "command": "Parabola"
+              },
+              {
+                "title": "Paràbola per vèrtex",
+                "command": "ParabolaVertex"
+              },
+              {
+                "title": "Paraboloide per focus",
+                "command": "Paraboloid"
+              },
+              {
+                "title": "Paraboloide per vèrtex",
+                "command": "ParaboloidVertex"
+              },
+              {
+                "title": "Perpendicular a una corba per un punt",
+                "command": "LinePerpPoint"
+              },
+              {
+                "title": "Perpendicular des d’una corba",
+                "command": "LinePerpFrom"
+              },
+              {
+                "title": "Pla ajustat als punts",
+                "command": "PlaneThroughPt"
+              },
+              {
+                "title": "Polilínia per objectes puntuals",
+                "command": "PolylineThroughPoints"
+              },
+              {
+                "title": "Prolonga amb el radi de curvatura",
+                "command": "ExtendArc"
+              }
+            ]
+          },
+          {
+            "title": "P–U · 3",
+            "children": [
+              {
+                "title": "Prolonga amb un arc de centre indicat",
+                "command": "ExtendArcCenter"
+              },
+              {
+                "title": "Prolonga amb un arc tangent fins al punt",
+                "command": "ExtendArcPoint"
+              },
+              {
+                "title": "Prolonga fins als objectes seleccionats",
+                "command": "ExtendBoundary"
+              },
+              {
+                "title": "Prolonga la corba de forma natural",
+                "command": "ExtendNatural"
+              },
+              {
+                "title": "Prolonga la tangent amb una recta",
+                "command": "ExtendLine"
+              },
+              {
+                "title": "Prolonga mantenint la curvatura",
+                "command": "ExtendSmooth"
+              },
+              {
+                "title": "Rectangle amb arcs arrodonits",
+                "command": "RectangleRoundedArc"
+              },
+              {
+                "title": "Rectangle amb cantonades còniques",
+                "command": "RectangleRoundedConic"
+              },
+              {
+                "title": "Retalla o prolonga dues corbes per unir-ne els extrems",
+                "command": "Connect"
+              },
+              {
+                "title": "Secció a través de punts",
+                "command": "PointCloudSection"
+              },
+              {
+                "title": "Tangent comuna a dues corbes",
+                "command": "LineTangentTwo"
+              },
+              {
+                "title": "Tangent des d’una corba plana",
+                "command": "LineTangentFrom"
+              },
+              {
+                "title": "Uneix dues corbes amb dos arcs circulars tangents",
+                "command": "ArcBlend"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Construcció",
+        "children": [
+          {
+            "title": "Ajusta la curvatura a l’extrem",
+            "command": "EndBulge"
+          },
+          {
+            "title": "Caixa per diagonal espacial",
+            "command": "BoxDiagonal"
+          },
+          {
+            "title": "Catenària per altura del vèrtex",
+            "command": "CatenaryApex"
+          },
+          {
+            "title": "Catenària per longitud",
+            "command": "CatenaryLength"
+          },
+          {
+            "title": "Catenària per paràmetre",
+            "command": "CatenaryParameter"
+          },
+          {
+            "title": "Catenària per tres punts",
+            "command": "Catenary"
+          },
+          {
+            "title": "Continua una corba amb punts de control",
+            "command": "ContinueCurve"
+          },
+          {
+            "title": "Continua una corba amb punts interpolats",
+            "command": "ContinueInterpCrv"
+          },
+          {
+            "title": "Corba Bézier amb nanses alternes",
+            "command": "HandleCurve"
+          },
+          {
+            "title": "Corba transversal de perfils",
+            "command": "CSec"
+          },
+          {
+            "title": "Espiral plana",
+            "command": "SpiralFlat"
+          },
+          {
+            "title": "Espiral sobre un eix",
+            "command": "Spiral"
+          },
+          {
+            "title": "Hipèrbola a partir del focus",
+            "command": "Hyperbola"
+          },
+          {
+            "title": "Hipèrbola per coeficients",
+            "command": "HyperbolaFromCoefficient"
+          },
+          {
+            "title": "Hipèrbola per dos focus",
+            "command": "HyperbolaFromFoci"
+          },
+          {
+            "title": "Hipèrbola per vèrtex i focus",
+            "command": "HyperbolaFromVertex"
+          },
+          {
+            "title": "Marca els focus d’una cònica",
+            "command": "MarkFoci"
+          },
+          {
+            "title": "Paràbola per tres punts",
+            "command": "Parabola3Pt"
+          },
+          {
+            "title": "Piràmide",
+            "command": "Pyramid"
+          },
+          {
+            "title": "Recta d’ajust a punts",
+            "command": "LineThroughPt"
+          },
+          {
+            "title": "Retalla la corba per dos punts",
+            "command": "SubCrv"
+          },
+          {
+            "title": "Tronc de piràmide",
+            "command": "TruncatedPyramid"
+          }
+        ]
+      },
+      {
+        "title": "Corbes, punts i deformació",
+        "children": [
+          {
+            "title": "Comprova posició, tangència i curvatura de dos extrems",
+            "command": "GCon"
+          },
+          {
+            "title": "Crea la caixa mínima alineada als eixos del pla de construcció",
+            "command": "BoundingBoxCPlane"
+          },
+          {
+            "title": "Crea una corba de connexió amb tangència als extrems",
+            "command": "BlendCrv"
+          },
+          {
+            "title": "Deforma al voltant d’un eix amb angle variable segons el radi",
+            "command": "Maelstrom"
+          },
+          {
+            "title": "Desactiva l’edició UVN",
+            "command": "MoveUVNOff"
+          },
+          {
+            "title": "Desplaça una nansa Bézier amb l’extrem fix",
+            "command": "HBar"
+          },
+          {
+            "title": "Distància màxima i mínima entre dues polilínies sobre segments paral·lels o rectes",
+            "command": "CrvDeviation"
+          },
+          {
+            "title": "Distribueix els objectes per separació entre caixes en una direcció",
+            "command": "Distribute"
+          },
+          {
+            "title": "Elimina un control de corba",
+            "command": "RemoveControlPoint"
+          },
+          {
+            "title": "Escala un model al pla indicat",
+            "command": "ScaleByPlane"
+          },
+          {
+            "title": "Estira controls de corba dins un rectangle de pantalla",
+            "command": "StretchCrv"
+          },
+          {
+            "title": "Estira els controls de corba envoltats pel llaç",
+            "command": "StretchCrvLasso"
+          },
+          {
+            "title": "Estira la part compresa entre dos plans perpendiculars a l’eix",
+            "command": "Stretch"
+          },
+          {
+            "title": "Genera una corba cúbica uniforme compatible amb subdivisió",
+            "command": "ToSubDCrv"
+          },
+          {
+            "title": "Iguala un extrem a l’altre, amb continuïtat per posició o tangent",
+            "command": "Match"
+          },
+          {
+            "title": "Insereix un control al polígon d’una corba NURBS o polilínia",
+            "command": "InsertControlPoint"
+          },
+          {
+            "title": "Insereix un punt d’edició sobre una corba NURBS",
+            "command": "InsertEditPoint"
+          },
+          {
+            "title": "Mesura la curvatura i crea el cercle osculador",
+            "command": "Curvature"
+          },
+          {
+            "title": "Mou el control més proper en el marc UVN local",
+            "command": "MoveUVN"
+          },
+          {
+            "title": "Reposiciona un vèrtex de polilínia conservant la longitud total",
+            "command": "FixedLengthCrvEdit"
+          },
+          {
+            "title": "Selecciona corbes amb grau, pesos, nusos i extrems compatibles amb subdivisió",
+            "command": "SelSubDCrv"
+          },
+          {
+            "title": "Substitueix un tram d’una corba oberta per una recta",
+            "command": "InsertLineIntoCrv"
+          },
+          {
+            "title": "Trasllada un segment d’una polilínia",
+            "command": "MoveCrv"
+          }
+        ]
+      },
+      {
+        "title": "Edició NURBS",
+        "children": [
+          {
+            "title": "Ajusta una NURBS a la corba",
+            "command": "FitCrv"
+          },
+          {
+            "title": "Converteix a geometria NURBS",
+            "command": "ToNurbs"
+          },
+          {
+            "title": "Coordenades UV del punt de la superfície",
+            "command": "EvaluateUVPt"
+          },
+          {
+            "title": "Modifica el pes d’un punt de control",
+            "command": "Weight"
+          },
+          {
+            "title": "Punt a partir de coordenades UV",
+            "command": "PointsFromUV"
+          },
+          {
+            "title": "Reconstrueix corbes o superfícies",
+            "command": "Rebuild"
+          },
+          {
+            "title": "Reconstrueix la corba amb nusos adaptatius",
+            "command": "RebuildCrvNonUniform"
+          },
+          {
+            "title": "Reconstrueix segons una corba mestra",
+            "command": "RebuildMasterCurve"
+          },
+          {
+            "title": "Suavitza les variacions de curvatura",
+            "command": "Fair"
+          }
+        ]
+      },
+      {
+        "title": "Corbes i superfícies",
+        "children": [
+          {
+            "title": "Aproxima la corba amb arcs i rectes",
+            "command": "ConvertToArcs"
+          },
+          {
+            "title": "Aproxima la corba amb una polilínia",
+            "command": "ConvertToLines"
+          },
+          {
+            "title": "Canvia el grau de la corba o de la superfície",
+            "command": "ChangeDegree"
+          },
+          {
+            "title": "Canvia la costura d’una corba tancada",
+            "command": "CrvSeam"
+          },
+          {
+            "title": "Copia un tram de corba",
+            "command": "SubCrvShortenCopy"
+          },
+          {
+            "title": "Elimina el nus interior més proper",
+            "command": "RemoveKnot"
+          },
+          {
+            "title": "Elimina un segment de policorba",
+            "command": "DeleteSubCrv"
+          },
+          {
+            "title": "Extreu un segment de policorba",
+            "command": "ExtractSubCrv"
+          },
+          {
+            "title": "Insereix un nus sense canviar la forma",
+            "command": "InsertKnot"
+          },
+          {
+            "title": "Redueix les multiplicitats dels nusos interiors",
+            "command": "RemoveMultiKnot"
+          },
+          {
+            "title": "Retalla la corba entre dos extrems",
+            "command": "SubCrvShorten"
+          },
+          {
+            "title": "Tanca les corbes obertes",
+            "command": "CloseCrv"
+          },
+          {
+            "title": "Uniformitza els nusos",
+            "command": "MakeUniform"
+          },
+          {
+            "title": "Uniformitza els nusos de la superfície",
+            "command": "MakeUniformUV"
+          }
+        ]
+      },
+      {
+        "title": "Simetria de corbes i superfícies",
+        "children": [
+          {
+            "title": "Simetria d’una corba o superfície",
+            "command": "Symmetry"
+          },
+          {
+            "title": "Simetria d’una corba oberta",
+            "command": "SymmetryCrv"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Superfícies",
+    "children": [
+      {
+        "title": "Pla rectangular",
+        "command": "Plane"
+      },
+      {
+        "title": "Loft a través de les seccions",
+        "command": "LoftSections"
+      },
+      {
+        "title": "Escombratge sobre una guia",
+        "command": "SweepOneRail"
+      },
+      {
+        "title": "Escombratge entre dues guies",
+        "command": "SweepTwoRails"
+      },
+      {
+        "title": "Revolució",
+        "command": "Revolve"
+      },
+      {
+        "title": "Superfície plana des de corba",
+        "command": "PlanarSrf"
+      },
+      {
+        "title": "Superfície equidistant",
+        "command": "OffsetSrf"
+      },
+      {
+        "title": "Allarga una superfície natural per la vora escollida",
+        "command": "ExtendSrf"
+      },
+      {},
+      {
+        "title": "Superfícies",
+        "children": [
+          {
+            "title": "A–E · 1",
+            "children": [
+              {
+                "title": "Ajusta el domini als retalls",
+                "command": "ShrinkTrimmedSrfToEdge"
+              },
+              {
+                "title": "Aleta normal sobre la superfície",
+                "command": "Fin"
+              },
+              {
+                "title": "Aplana les vores al domini UV",
+                "command": "CreateUVCrv"
+              },
+              {
+                "title": "Aplica corbes UV sobre la superfície",
+                "command": "ApplyCrv"
+              },
+              {
+                "title": "Camí geodèsic sobre la superfície",
+                "command": "ShortPath"
+              },
+              {
+                "title": "Corba a distància normal de la superfície",
+                "command": "OffsetNormal"
+              },
+              {
+                "title": "Corba interpolada sobre una superfície",
+                "command": "InterpCrvOnSrf"
+              },
+              {
+                "title": "Corba paral·lela a sobre la superfície",
+                "command": "OffsetCrvOnSrf"
+              },
+              {
+                "title": "Divideix la superfície en trams Bézier",
+                "command": "ConvertToSingleSpans"
+              },
+              {
+                "title": "Duplica els contorns de les cares",
+                "command": "DupFaceBorder"
+              },
+              {
+                "title": "Duplica les vores obertes",
+                "command": "DupBorderNative"
+              },
+              {
+                "title": "Duplica una aresta exacta",
+                "command": "DupEdgePicked"
+              },
+              {
+                "title": "Elimina cares de polisuperfície o malla",
+                "command": "DeleteFaces"
+              },
+              {
+                "title": "Elimina el forat escollit",
+                "command": "UntrimHoles"
+              },
+              {
+                "title": "Elimina tots els forats",
+                "command": "UntrimAllHoles"
+              },
+              {
+                "title": "Elimina un contorn de retall",
+                "command": "Untrim"
+              },
+              {
+                "title": "Extreu cares de polisuperfície",
+                "command": "ExtractSrf"
+              },
+              {
+                "title": "Extreu les arestes i isocorbes",
+                "command": "ExtractWireframe"
+              },
+              {
+                "title": "Extreu una isocorba de superfície",
+                "command": "ExtractIsoCurve"
+              },
+              {
+                "title": "Extrusió amb angle de sortida",
+                "command": "TaperedExtrusion"
+              },
+              {
+                "title": "Extrusió de corba fins a un punt",
+                "command": "ProfileToPointOpen"
+              },
+              {
+                "title": "Extrusió de corba fins a un punt tapada",
+                "command": "ProfileToPointSolid"
+              },
+              {
+                "title": "Extrusió de corba oberta per trajectòria",
+                "command": "ProfileAlongRailOpen"
+              },
+              {
+                "title": "Extrusió de corba oberta per tram",
+                "command": "ProfileAlongRailOpenBetween"
+              },
+              {
+                "title": "Extrusió de corba tapada per trajectòria",
+                "command": "ProfileAlongRailSolid"
+              }
+            ]
+          },
+          {
+            "title": "E–S · 2",
+            "children": [
+              {
+                "title": "Extrusió de corba tapada per tram",
+                "command": "ProfileAlongRailSolidBetween"
+              },
+              {
+                "title": "Extrusió de superfície fins a un punt tapada",
+                "command": "SurfaceToPointSolid"
+              },
+              {
+                "title": "Extrusió de superfície oberta",
+                "command": "ExtrudeSurfaceOpen"
+              },
+              {
+                "title": "Extrusió de superfície oberta per trajectòria",
+                "command": "SurfaceAlongRailOpen"
+              },
+              {
+                "title": "Extrusió de superfície oberta per tram",
+                "command": "SurfaceAlongRailOpenBetween"
+              },
+              {
+                "title": "Extrusió de superfície per trajectòria amb substitució",
+                "command": "SurfaceAlongRailDelete"
+              },
+              {
+                "title": "Extrusió de superfície tapada",
+                "command": "ExtrudeSurface"
+              },
+              {
+                "title": "Extrusió de superfície tapada per trajectòria",
+                "command": "SurfaceAlongRailSolid"
+              },
+              {
+                "title": "Extrusió de superfície tapada per tram",
+                "command": "SurfaceAlongRailSolidBetween"
+              },
+              {
+                "title": "Extrusió i elimina la superfície d’entrada",
+                "command": "ExtrudeSurfaceDelete"
+              },
+              {
+                "title": "Extrusió sense tapes",
+                "command": "ExtrudeOpen"
+              },
+              {
+                "title": "Mou una isocorba extreta amb historial",
+                "command": "MoveExtractedIsocurve"
+              },
+              {
+                "title": "Parteix la superfície per isocorba",
+                "command": "SplitSurfaceIso"
+              },
+              {
+                "title": "Pla infinit",
+                "command": "InfinitePlane"
+              },
+              {
+                "title": "Pla per tres punts",
+                "command": "PlaneThreePoint"
+              },
+              {
+                "title": "Pla rectangular vertical",
+                "command": "PlaneVertical"
+              },
+              {
+                "title": "Recupera el contorn exterior de la superfície",
+                "command": "UntrimBorder"
+              },
+              {
+                "title": "Recupera la superfície i conserva els contorns",
+                "command": "UntrimAllKeep"
+              },
+              {
+                "title": "Recupera tota la superfície subjacent",
+                "command": "UntrimAll"
+              },
+              {
+                "title": "Redueix la superfície subjacent fins als retalls",
+                "command": "ShrinkTrimmedSrf"
+              },
+              {
+                "title": "Revolució per dos angles",
+                "command": "RevolveRhino"
+              },
+              {
+                "title": "Separa el contorn del forat escollit",
+                "command": "UntrimHolesKeep"
+              },
+              {
+                "title": "Separa i conserva el contorn exterior",
+                "command": "UntrimBorderKeep"
+              },
+              {
+                "title": "Separa i conserva tots els contorns interiors",
+                "command": "UntrimAllHolesKeep"
+              },
+              {
+                "title": "Separa les cares defectuoses de les polisuperfícies",
+                "command": "ExtractBadSrf"
+              }
+            ]
+          },
+          {
+            "title": "S–T · 3",
+            "children": [
+              {
+                "title": "Separa un contorn de retall",
+                "command": "UntrimKeep"
+              },
+              {
+                "title": "Superfície a partir de dues, tres o quatre vores",
+                "command": "EdgeSrf"
+              },
+              {
+                "title": "Superfície interpolada per punts",
+                "command": "SrfPtGrid"
+              },
+              {
+                "title": "Superfície per cantonades",
+                "command": "FourPointSurface"
+              },
+              {
+                "title": "Superfície per una graella de controls",
+                "command": "SrfControlPtGrid"
+              },
+              {
+                "title": "Superfície per xarxa de corbes",
+                "command": "NetworkSrf"
+              },
+              {
+                "title": "Superfície reglada",
+                "command": "Loft"
+              },
+              {
+                "title": "Superfícies intermèdies",
+                "command": "TweenSurfaces"
+              },
+              {
+                "title": "Tub al llarg de corba",
+                "command": "Pipe"
+              },
+              {
+                "title": "Tub amb tapes arrodonides",
+                "command": "PipeRound"
+              },
+              {
+                "title": "Tub amb tapes planes",
+                "command": "PipeFlat"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Unions i superfícies",
+        "children": [
+          {
+            "title": "Allarga dues vores rectes paral·leles a la intersecció de les cares",
+            "command": "ConnectSrf"
+          },
+          {
+            "title": "Arrodoneix la intersecció de dues cares planes amb un arc tangent",
+            "command": "FilletSrf"
+          },
+          {
+            "title": "Arrodoniment tangent de radi variable entre cares planes",
+            "command": "VariableFilletSrf"
+          },
+          {
+            "title": "Desenvolupa una superfície plana o un cilindre recte a escala real",
+            "command": "UnrollSrf"
+          },
+          {
+            "title": "Fusiona dues cares quadrangulars coplanàries per la vora completa",
+            "command": "MergeSrf"
+          },
+          {
+            "title": "Reconstrueix les direccions d’una superfície quadrangular plana",
+            "command": "RebuildUV"
+          },
+          {
+            "title": "Superfície de quatre distàncies normals",
+            "command": "VariableOffsetSrf"
+          },
+          {
+            "title": "Unió de curvatura contínua amb amplada variable",
+            "command": "VariableBlendSrf"
+          },
+          {
+            "title": "Unió de curvatura contínua entre dues cares planes",
+            "command": "BlendSrf"
+          },
+          {
+            "title": "Xamfrà amb distància variable al llarg d’una intersecció",
+            "command": "VariableChamferSrf"
+          },
+          {
+            "title": "Xamfrà entre dues cares planes",
+            "command": "ChamferSrf"
+          }
+        ]
+      },
+      {
+        "title": "Topologia de superfícies",
+        "children": [
+          {
+            "title": "Canvia la costura d’una superfície tancada",
+            "command": "SrfSeam"
+          },
+          {
+            "title": "Divideix superfícies per plecs i tangències",
+            "command": "DivideAlongCreases"
+          },
+          {
+            "title": "Divideix una aresta de superfície",
+            "command": "SplitEdge"
+          },
+          {
+            "title": "Fusiona arestes tangents adjacents",
+            "command": "MergeEdge"
+          },
+          {
+            "title": "Fusiona totes les arestes tangents",
+            "command": "MergeAllEdges"
+          },
+          {
+            "title": "Orienta una corba sobre una aresta",
+            "command": "OrientCrvToEdge"
+          },
+          {
+            "title": "Reconstrueix arestes a partir dels retalls",
+            "command": "RebuildEdges"
+          },
+          {
+            "title": "Separa una aresta compartida",
+            "command": "UnjoinEdge"
+          },
+          {
+            "title": "Uneix dues arestes nues",
+            "command": "JoinEdge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Sòlids",
+    "children": [
+      {
+        "title": "Caixa",
+        "command": "Box"
+      },
+      {
+        "title": "Esfera",
+        "command": "Sphere"
+      },
+      {
+        "title": "Cilindre",
+        "command": "Cylinder"
+      },
+      {
+        "title": "Con",
+        "command": "Cone"
+      },
+      {
+        "title": "Extrusió de corbes",
+        "command": "ExtrudeCrv"
+      },
+      {
+        "title": "Buida el sòlid i obre la cara indicada",
+        "command": "Shell"
+      },
+      {
+        "title": "Arrodoneix una aresta convexa de dues cares planes",
+        "command": "FilletEdge"
+      },
+      {
+        "title": "Tapa els contorns nus plans",
+        "command": "Cap"
+      },
+      {
+        "title": "Unió de sòlids",
+        "command": "SolidUnion"
+      },
+      {
+        "title": "Diferència de sòlids",
+        "command": "SolidDifference"
+      },
+      {
+        "title": "Intersecció de sòlids",
+        "command": "SolidIntersection"
+      },
+      {
+        "title": "Intersecció, unió o diferència de dos sòlids",
+        "command": "Boolean2Objects"
+      },
+      {
+        "title": "Xamfrana una aresta convexa de dues cares planes",
+        "command": "ChamferEdge"
+      },
+      {},
+      {
+        "title": "Sòlids",
+        "children": [
+          {
+            "title": "Caixa amb base per tres punts",
+            "command": "BoxThreePoint"
+          },
+          {
+            "title": "Caixa des del centre de la base",
+            "command": "BoxCenter"
+          },
+          {
+            "title": "Divideix sòlids amb sòlids",
+            "command": "SolidSplit"
+          },
+          {
+            "title": "Divideix una cara dibuixant una polilínia",
+            "command": "SplitFace"
+          },
+          {
+            "title": "El·lipsoide per centre i semieixos",
+            "command": "Ellipsoid"
+          },
+          {
+            "title": "El·lipsoide per focus",
+            "command": "EllipsoidFoci"
+          },
+          {
+            "title": "Empeny o estira la cara plana",
+            "command": "PushPull"
+          },
+          {
+            "title": "Esfera per diàmetre",
+            "command": "SphereDiameter"
+          },
+          {
+            "title": "Esfera per quatre punts",
+            "command": "SphereFourPoint"
+          },
+          {
+            "title": "Esfera per tres punts equatorials",
+            "command": "SphereThreePoint"
+          },
+          {
+            "title": "Fusiona les cares coplanàries seleccionades",
+            "command": "MergeCoplanarFace"
+          },
+          {
+            "title": "Fusiona totes les cares coplanàries",
+            "command": "MergeAllCoplanarFaces"
+          },
+          {
+            "title": "Insereix un contorn a la cara",
+            "command": "Inset"
+          },
+          {
+            "title": "Intersecció de superfícies planes",
+            "command": "PlanarIntersection"
+          },
+          {
+            "title": "Mou cares conservant els plans adjacents",
+            "command": "MoveFace"
+          },
+          {
+            "title": "Mou la cara fins al límit",
+            "command": "MoveFaceToBoundary"
+          },
+          {
+            "title": "Objecte de text",
+            "command": "TextObject"
+          },
+          {
+            "title": "Resta de superfícies planes",
+            "command": "PlanarDifference"
+          },
+          {
+            "title": "Situa la geometria del text",
+            "command": "PlaceTextObject"
+          },
+          {
+            "title": "Tor",
+            "command": "Torus"
+          },
+          {
+            "title": "Tronc de con",
+            "command": "TruncatedCone"
+          },
+          {
+            "title": "Tub cilíndric",
+            "command": "Tube"
+          },
+          {
+            "title": "Unió de superfícies planes",
+            "command": "PlanarUnion"
+          }
+        ]
+      },
+      {
+        "title": "Volums i funcions de sòlid",
+        "children": [
+          {
+            "title": "Canvia la mida d’un arrodoniment o xamfrà enregistrat",
+            "command": "EditSolidEdge"
+          },
+          {
+            "title": "Copia un forat enregistrat",
+            "command": "CopyHole"
+          },
+          {
+            "title": "Crea una transició amb curvatura contínua entre cares planes",
+            "command": "BlendEdge"
+          },
+          {
+            "title": "Desplaça un forat enregistrat",
+            "command": "MoveHole"
+          },
+          {
+            "title": "Desplaçament, centre de carena, superfície mullada i flotació",
+            "command": "Hydrostatics"
+          },
+          {
+            "title": "Distribueix un forat al voltant d’un eix",
+            "command": "ArrayHolePolar"
+          },
+          {
+            "title": "Distribueix un forat en una matriu ortogonal",
+            "command": "ArrayHole"
+          },
+          {
+            "title": "Gira un forat enregistrat",
+            "command": "RotateHole"
+          },
+          {
+            "title": "Perfora amb un perfil pla tancat de revolució",
+            "command": "RevolvedHole"
+          },
+          {
+            "title": "Reflecteix forats respecte d’un eix de la cara",
+            "command": "MirrorHole"
+          }
+        ]
+      },
+      {
+        "title": "Construcció i anàlisi geomètrica",
+        "children": [
+          {
+            "title": "Avalua posició, tangència i curvatura a les unions planes del B-rep",
+            "command": "GlobalEdgeContinuity"
+          },
+          {
+            "title": "Combina dues projeccions poligonals en una única corba espacial",
+            "command": "Crv2View"
+          },
+          {
+            "title": "Construeix el recinte convex delimitat per cares planes",
+            "command": "CreateSolid"
+          },
+          {
+            "title": "Crea un sòlid per separació lateral i alçada",
+            "command": "Slab"
+          },
+          {
+            "title": "Doblega una cara plana al voltant d’un eix de plec",
+            "command": "FoldFace"
+          },
+          {
+            "title": "Extreu la regió de corbes planes que conté el punt",
+            "command": "CurveBoolean"
+          },
+          {
+            "title": "Extreu la regió i elimina les corbes d’entrada",
+            "command": "CurveBooleanDelete"
+          },
+          {
+            "title": "Extrudeix la cara fins a una frontera plana paral·lela",
+            "command": "ExtrudeSurfaceToBoundary"
+          },
+          {
+            "title": "Extrusió sòlida de cara quadrangular amb angle de sortida",
+            "command": "ExtrudeSurfaceTapered"
+          },
+          {
+            "title": "Localitza interferències i distàncies lliures entre conjunts de sòlids",
+            "command": "Clash"
+          },
+          {
+            "title": "Mesura la continuïtat entre dues vores planes i les ressalta",
+            "command": "EdgeContinuity"
+          },
+          {
+            "title": "Talla un sòlid amb un fil recte perpendicular al pla actiu",
+            "command": "WireCut"
+          },
+          {
+            "title": "Trasllada una vora de cara quadrangular i estira les veïnes",
+            "command": "MoveEdge"
+          },
+          {
+            "title": "Trasllada una vora natural d’una superfície quadrangular",
+            "command": "MoveUntrimmedEdge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "SubD",
+    "children": [
+      {
+        "title": "Converteix a SubD",
+        "command": "ToSubD"
+      },
+      {
+        "title": "Caixa SubD",
+        "command": "SubDBox"
+      },
+      {
+        "title": "Esfera UV SubD",
+        "command": "SubDSphere"
+      },
+      {
+        "title": "Loft de subdivisió",
+        "command": "LoftSubD"
+      },
+      {
+        "title": "Escombratge SubD sobre una guia",
+        "command": "Sweep1SubD"
+      },
+      {
+        "title": "Escombratge SubD entre dues guies",
+        "command": "Sweep2SubD"
+      },
+      {
+        "title": "Subdivideix una superfície SubD",
+        "command": "Subdivide"
+      },
+      {
+        "title": "Reflecteix i uneix una meitat del SubD",
+        "command": "Reflect"
+      },
+      {},
+      {
+        "title": "SubD",
+        "children": [
+          {
+            "title": "Cara SubD",
+            "command": "SubDFace"
+          },
+          {
+            "title": "Cilindre SubD",
+            "command": "SubDCylinder"
+          },
+          {
+            "title": "El·lipsoide SubD",
+            "command": "SubDEllipsoid"
+          },
+          {
+            "title": "Extreu el polígon de control",
+            "command": "ExtractControlPolygon"
+          },
+          {
+            "title": "Extreu la malla de control SubD",
+            "command": "ExtractSubDControlNet"
+          },
+          {
+            "title": "Pla SubD",
+            "command": "SubDPlane"
+          },
+          {
+            "title": "Tor SubD",
+            "command": "SubDTorus"
+          },
+          {
+            "title": "Tronc de con SubD",
+            "command": "SubDTruncatedCone"
+          }
+        ]
+      },
+      {
+        "title": "SubD i malla",
+        "children": [
+          {
+            "title": "Afegeix una cara a un SubD",
+            "command": "SubDAppendFace"
+          },
+          {
+            "title": "Agrupa cares soldades planes en n-gons natius",
+            "command": "AddNgonsToMesh"
+          },
+          {
+            "title": "Aplica els colors natius dels paquets de cares SubD",
+            "command": "SetPerFaceColorByFacePack"
+          },
+          {
+            "title": "Con SubD",
+            "command": "SubDCone"
+          },
+          {
+            "title": "Crea una cresta SubD dura",
+            "command": "Crease"
+          },
+          {
+            "title": "Desagrupa els n-gons i conserva les cares de malla",
+            "command": "DeleteMeshNgons"
+          },
+          {
+            "title": "Desplaça la xarxa SubD al llarg de les normals",
+            "command": "OffsetSubD"
+          },
+          {
+            "title": "Extrudeix una cara SubD",
+            "command": "ExtrudeSubD"
+          },
+          {
+            "title": "Fusiona cares adjacents de malla o SubD",
+            "command": "MergeFacesSubD"
+          },
+          {
+            "title": "Gira una aresta entre cares SubD",
+            "command": "SpinSubDEdge"
+          },
+          {
+            "title": "Insereix arestes al llarg d’un anell",
+            "command": "InsertEdgeRing"
+          },
+          {
+            "title": "Insereix una nova fila al costat del bucle",
+            "command": "InsertEdgeLoop"
+          },
+          {
+            "title": "Revolució de la corba en SubD",
+            "command": "RevolveSubD"
+          },
+          {
+            "title": "Suavitza una cresta SubD",
+            "command": "RemoveCrease"
+          }
+        ]
+      },
+      {
+        "title": "Malla i SubD",
+        "children": [
+          {
+            "title": "Agrupa en un atles UV les cares d’una graella SubD",
+            "command": "PackSubDFaces"
+          },
+          {
+            "title": "Ajusta el pes de cresta d’una aresta SubD",
+            "command": "CreaseSubDEdge"
+          },
+          {
+            "title": "Ajusta la posició d’una cadena SubD a una corba",
+            "command": "MatchSubD"
+          },
+          {
+            "title": "Alterna la xarxa de control i la superfície SubD",
+            "command": "ToggleSubDDisplay"
+          },
+          {
+            "title": "Bisella les arestes de malla o SubD",
+            "command": "Bevel"
+          },
+          {
+            "title": "Expandeix una aresta SubD en dues cares noves",
+            "command": "ExpandSubDEdges"
+          },
+          {
+            "title": "Llisca un vèrtex o una aresta pels seus costats",
+            "command": "Slide"
+          },
+          {
+            "title": "Repara les arestes de filferro, no-manifold i els components SubD malmesos",
+            "command": "RepairSubD"
+          },
+          {
+            "title": "Talla el SubD amb una polilínia a la vista",
+            "command": "Knife"
+          }
+        ]
+      },
+      {
+        "title": "Simetria SubD",
+        "children": [
+          {
+            "title": "Retira les relacions de simetria dels SubD seleccionats",
+            "command": "RemoveSymmetry"
+          }
+        ]
+      },
+      {
+        "title": "Escultura",
+        "children": [
+          {
+            "title": "Aplana la cera",
+            "command": "WaxFlatten"
+          },
+          {
+            "title": "Escultura amb pinzell",
+            "command": "SculptBrush"
+          },
+          {
+            "title": "Infla la cera",
+            "command": "WaxInflate"
+          },
+          {
+            "title": "Suavitza la cera",
+            "command": "WaxSmooth"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Malles",
+    "children": [
+      {
+        "title": "Caixa de malla",
+        "command": "MeshBox"
+      },
+      {
+        "title": "Esfera de malla",
+        "command": "MeshSphere"
+      },
+      {
+        "title": "Desplaça una malla per les normals",
+        "command": "OffsetMesh"
+      },
+      {
+        "title": "Aplica les UV d’una malla a la superfície",
+        "command": "ApplyMesh"
+      },
+      {
+        "title": "Embolcalla malles, punts i núvols sobre una superfície",
+        "command": "ApplyMeshUVN"
+      },
+      {
+        "title": "Repara cares duplicades, degenerades i incoherències d’orientació de malla",
+        "command": "MeshRepair"
+      },
+      {
+        "title": "Triangula les cares de malla",
+        "command": "TriangulateMesh"
+      },
+      {
+        "title": "Redueix els triangles de la malla",
+        "command": "ReduceMesh"
+      },
+      {},
+      {
+        "title": "Malles",
+        "children": [
+          {
+            "title": "C–E · 1",
+            "children": [
+              {
+                "title": "Cara de malla",
+                "command": "MeshFace"
+              },
+              {
+                "title": "Cilindre de malla",
+                "command": "MeshCylinder"
+              },
+              {
+                "title": "Col·lapsa cares per àrea",
+                "command": "CollapseMeshFacesByArea"
+              },
+              {
+                "title": "Col·lapsa cares per longitud d’aresta",
+                "command": "CollapseMeshFacesByEdgeLength"
+              },
+              {
+                "title": "Col·lapsa cares per proporció",
+                "command": "CollapseMeshFacesByAspectRatio"
+              },
+              {
+                "title": "Col·lapsa les cares de malla",
+                "command": "CollapseMeshFace"
+              },
+              {
+                "title": "Col·lapsa un vèrtex al seu veí",
+                "command": "CollapseMeshVertex"
+              },
+              {
+                "title": "Col·lapsa una aresta de malla",
+                "command": "CollapseMeshEdge"
+              },
+              {
+                "title": "Con de malla",
+                "command": "MeshCone"
+              },
+              {
+                "title": "Dessolda la malla per angle",
+                "command": "Unweld"
+              },
+              {
+                "title": "Dessolda un vèrtex de malla",
+                "command": "UnweldVertex"
+              },
+              {
+                "title": "Dessolda una aresta de malla",
+                "command": "UnweldEdge"
+              },
+              {
+                "title": "Diferència de malles",
+                "command": "MeshBooleanDifference"
+              },
+              {
+                "title": "Divideix dos conjunts de malles",
+                "command": "MeshSetSplit"
+              },
+              {
+                "title": "Divideix una aresta de malla",
+                "command": "SplitMeshEdge"
+              },
+              {
+                "title": "Duplica el contorn de forat",
+                "command": "DupMeshHoleBoundary"
+              },
+              {
+                "title": "Duplica una aresta de malla",
+                "command": "DupMeshEdge"
+              },
+              {
+                "title": "El·lipsoide de malla",
+                "command": "MeshEllipsoid"
+              },
+              {
+                "title": "Esborra els colors assignats a les cares de la polisuperfície",
+                "command": "RemovePerFaceColors"
+              },
+              {
+                "title": "Extreu arestes per angle",
+                "command": "ExtractMeshEdges"
+              },
+              {
+                "title": "Extreu cares connectades per angle",
+                "command": "ExtractConnectedMeshFaces"
+              },
+              {
+                "title": "Extreu cares de malla duplicades",
+                "command": "ExtractDuplicateMeshFaces"
+              },
+              {
+                "title": "Extreu cares per angle respecte a la vista",
+                "command": "ExtractMeshFacesByDraftAngle"
+              },
+              {
+                "title": "Extreu cares per àrea",
+                "command": "ExtractMeshFacesByArea"
+              },
+              {
+                "title": "Extreu cares per longitud d’aresta",
+                "command": "ExtractMeshFacesByEdgeLength"
+              }
+            ]
+          },
+          {
+            "title": "E–U · 2",
+            "children": [
+              {
+                "title": "Extreu cares per proporció",
+                "command": "ExtractMeshFacesByAspectRatio"
+              },
+              {
+                "title": "Extreu la malla de renderització",
+                "command": "ExtractRenderMesh"
+              },
+              {
+                "title": "Extreu la part soldada de la malla",
+                "command": "ExtractMeshPart"
+              },
+              {
+                "title": "Extreu les cares de malla seleccionades",
+                "command": "ExtractMeshFaces"
+              },
+              {
+                "title": "Intercanvia la diagonal de la malla",
+                "command": "SwapMeshEdge"
+              },
+              {
+                "title": "Interseca dos conjunts de malles",
+                "command": "MeshSetIntersection"
+              },
+              {
+                "title": "Intersecció de malles",
+                "command": "MeshBooleanIntersection"
+              },
+              {
+                "title": "Malla a partir de superfícies",
+                "command": "TessellateObjects"
+              },
+              {
+                "title": "Omple els forats de la malla",
+                "command": "FillMeshHoles"
+              },
+              {
+                "title": "Omple un forat de malla",
+                "command": "FillMeshHole"
+              },
+              {
+                "title": "Pla de malla",
+                "command": "MeshPlane"
+              },
+              {
+                "title": "Resta dos conjunts de malles",
+                "command": "MeshSetDifference"
+              },
+              {
+                "title": "Separa les parts disjuntes de la malla",
+                "command": "SplitDisjointMesh"
+              },
+              {
+                "title": "Solda els vèrtexs coincidents",
+                "command": "WeldVertices"
+              },
+              {
+                "title": "Solda la malla per angle",
+                "command": "Weld"
+              },
+              {
+                "title": "Solda una aresta coincident",
+                "command": "WeldEdge"
+              },
+              {
+                "title": "Tor de malla",
+                "command": "MeshTorus"
+              },
+              {
+                "title": "Triangula les cares quadrangulars no planes",
+                "command": "TriangulateNonPlanarQuads"
+              },
+              {
+                "title": "Triangula polilínies tancades",
+                "command": "MeshPolyline"
+              },
+              {
+                "title": "Tronc de con de malla",
+                "command": "MeshTruncatedCone"
+              },
+              {
+                "title": "Unifica les normals de la malla",
+                "command": "UnifyMeshNormals"
+              },
+              {
+                "title": "Unió booleana d’un conjunt de malles",
+                "command": "MeshSetUnion"
+              },
+              {
+                "title": "Unió de malles",
+                "command": "MeshBooleanUnion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Reparació i topologia de malles",
+        "children": [
+          {
+            "title": "Ajusta i uneix dues arestes nues dins la tolerància indicada",
+            "command": "MatchMeshEdge"
+          },
+          {
+            "title": "Connecta dos contorns oberts amb files de quadrilàters",
+            "command": "Bridge"
+          },
+          {
+            "title": "Construeix una malla de quadrilàters amb un nombre objectiu de cares",
+            "command": "QuadRemesh"
+          },
+          {
+            "title": "Cus dos vèrtexs al mateix punt en una malla",
+            "command": "Stitch"
+          },
+          {
+            "title": "Elimina les arestes nues menors que la tolerància del model",
+            "command": "RemoveAllNakedMicroEdges"
+          },
+          {
+            "title": "Insereix un vèrtex sobre una aresta i divideix les cares incidents",
+            "command": "InsertPoint"
+          },
+          {
+            "title": "Tanca un contorn de malla amb una cara o un ventall pla",
+            "command": "Fill"
+          },
+          {
+            "title": "Tapa un forat triangular o quadrangular amb una sola cara",
+            "command": "PatchSingleFace"
+          }
+        ]
+      },
+      {
+        "title": "Malles i relleu",
+        "children": [
+          {
+            "title": "Afegeix una cara a una malla",
+            "command": "MeshAppendFace"
+          },
+          {
+            "title": "Ajusta una superfície a punts i corbes",
+            "command": "Patch"
+          },
+          {
+            "title": "Compta cares triangulars i quadrangulars",
+            "command": "PolygonCount"
+          },
+          {
+            "title": "Extrudeix la malla",
+            "command": "ExtrudeMesh"
+          },
+          {
+            "title": "Infla el contorn pla en una malla oberta",
+            "command": "InflateCrv"
+          },
+          {
+            "title": "Malla de punts i corbes de contorn",
+            "command": "MeshPatch"
+          },
+          {
+            "title": "Polilínia projectada sobre una malla",
+            "command": "PolylineOnMesh"
+          },
+          {
+            "title": "Punts projectats sobre el model",
+            "command": "DrapePt"
+          },
+          {
+            "title": "Superfície projectada sobre el model",
+            "command": "Drape"
+          },
+          {
+            "title": "Triangula punts 3D",
+            "command": "MeshFromPoints"
+          }
+        ]
+      },
+      {
+        "title": "Edició geomètrica",
+        "children": [
+          {
+            "title": "Afegeix punts al núvol",
+            "command": "PointCloudAdd"
+          },
+          {
+            "title": "Alinea vèrtexs per proximitat",
+            "command": "AlignVertices"
+          },
+          {
+            "title": "Construeix malles des de regions de línies",
+            "command": "MeshFromLines"
+          },
+          {
+            "title": "Estableix coordenades dels punts de control",
+            "command": "SetPt"
+          },
+          {
+            "title": "Extreu punts individuals del núvol",
+            "command": "PointCloudRemove"
+          },
+          {
+            "title": "Mesura la desviació dels punts",
+            "command": "PointDeviation"
+          },
+          {
+            "title": "Reconstrueix els canals i les normals de la malla",
+            "command": "RebuildMesh"
+          },
+          {
+            "title": "Suavitza les posicions de control",
+            "command": "Smooth"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Dibuix",
+    "children": [
+      {
+        "title": "Cota lineal",
+        "command": "DimensionAuto"
+      },
+      {
+        "title": "Cota de radi",
+        "command": "DimRadius"
+      },
+      {
+        "title": "Cota de diàmetre",
+        "command": "DimDiameter"
+      },
+      {
+        "title": "Cota angular entre dues línies",
+        "command": "DimAngle"
+      },
+      {
+        "title": "Text del model",
+        "command": "Text"
+      },
+      {
+        "title": "Gestiona les pàgines",
+        "command": "Layouts"
+      },
+      {
+        "title": "Crea una disposició de pàgina",
+        "command": "Layout"
+      },
+      {
+        "title": "Estils de secció…",
+        "command": "SectionStyles"
+      },
+      {
+        "title": "Mou o copia objectes entre el model i el paper",
+        "command": "ChangeSpace"
+      },
+      {
+        "title": "Projecta la geometria visible a un dibuix 2D",
+        "command": "Make2D"
+      },
+      {},
+      {
+        "title": "Dibuix",
+        "children": [
+          {
+            "title": "Arc per centre i angle",
+            "command": "ArcCenter"
+          },
+          {
+            "title": "Arc per extrems i punt interior",
+            "command": "ArcStartEndPoint"
+          },
+          {
+            "title": "Arc per extrems i tangent",
+            "command": "ArcStartEndDirection"
+          },
+          {
+            "title": "Arc per tangent inicial",
+            "command": "ArcStartDirectionEnd"
+          },
+          {
+            "title": "Bisectriu",
+            "command": "LineBisector"
+          },
+          {
+            "title": "Bisectriu als dos costats",
+            "command": "LineBisectorBoth"
+          },
+          {
+            "title": "Cercle per diàmetre",
+            "command": "CircleDiameter"
+          },
+          {
+            "title": "Cercle per tres punts",
+            "command": "CircleThreePoint"
+          },
+          {
+            "title": "Cercle vertical",
+            "command": "CircleVertical"
+          },
+          {
+            "title": "Cercle vertical per diàmetre",
+            "command": "CircleVerticalDiameter"
+          },
+          {
+            "title": "El·lipse inscrita en un rectangle",
+            "command": "EllipseCorner"
+          },
+          {
+            "title": "El·lipse per centre i eixos",
+            "command": "Ellipse"
+          },
+          {
+            "title": "El·lipse per diàmetre",
+            "command": "EllipseDiameter"
+          },
+          {
+            "title": "El·lipse per focus",
+            "command": "EllipseFoci"
+          },
+          {
+            "title": "Línia als dos costats",
+            "command": "LineBothSides"
+          },
+          {
+            "title": "Línia en angle",
+            "command": "LineAngled"
+          },
+          {
+            "title": "Línia en angle als dos costats",
+            "command": "LineAngledBoth"
+          },
+          {
+            "title": "Línia per direcció de referència",
+            "command": "LineFourPoint"
+          },
+          {
+            "title": "Línia per referència als dos costats",
+            "command": "LineFourPointBoth"
+          },
+          {
+            "title": "Línia vertical",
+            "command": "LineVertical"
+          },
+          {
+            "title": "Línia vertical als dos costats",
+            "command": "LineVerticalBoth"
+          },
+          {
+            "title": "Polígon circumscrit",
+            "command": "PolygonAround"
+          },
+          {
+            "title": "Polígon estrellat",
+            "command": "PolygonStar"
+          },
+          {
+            "title": "Polígon inscrit",
+            "command": "Polygon"
+          },
+          {
+            "title": "Polígon per costat",
+            "command": "PolygonEdge"
+          },
+          {
+            "title": "Rectangle des del centre",
+            "command": "RectangleCenter"
+          },
+          {
+            "title": "Rectangle per tres punts",
+            "command": "RectangleThreePoint"
+          },
+          {
+            "title": "Rectangle vertical",
+            "command": "RectangleVertical"
+          },
+          {
+            "title": "Segments de línia consecutius",
+            "command": "Lines"
+          },
+          {
+            "title": "Sèrie de punts",
+            "command": "Points"
+          }
+        ]
+      },
+      {
+        "title": "Anotació",
+        "children": [
+          {
+            "title": "Cota alineada",
+            "command": "DimensionAligned"
+          },
+          {
+            "title": "Cota alineada contínua",
+            "command": "DimensionAlignedChain"
+          },
+          {
+            "title": "Cota girada",
+            "command": "DimensionRotated"
+          },
+          {
+            "title": "Cota girada contínua",
+            "command": "DimensionRotatedChain"
+          },
+          {
+            "title": "Cota horitzontal",
+            "command": "DimensionHorizontal"
+          },
+          {
+            "title": "Cota horitzontal contínua",
+            "command": "DimensionHorizontalChain"
+          },
+          {
+            "title": "Cota lineal contínua",
+            "command": "DimensionAutoChain"
+          },
+          {
+            "title": "Cota vertical",
+            "command": "DimensionVertical"
+          },
+          {
+            "title": "Cota vertical contínua",
+            "command": "DimensionVerticalChain"
+          }
+        ]
+      },
+      {
+        "title": "Cotes",
+        "children": [
+          {
+            "title": "Cota angular entre cares planes",
+            "command": "DimCreaseAngle"
+          },
+          {
+            "title": "Cota angular per tres punts",
+            "command": "DimAnglePoints"
+          },
+          {
+            "title": "Edita la tolerància geomètrica",
+            "command": "GeometricToleranceEdit"
+          },
+          {
+            "title": "Situa el quadre de tolerància",
+            "command": "PlaceGeometricTolerance"
+          },
+          {
+            "title": "Text d’àrea",
+            "command": "DimArea"
+          },
+          {
+            "title": "Text de longitud de corba",
+            "command": "DimCurveLength"
+          },
+          {
+            "title": "Text de volum",
+            "command": "DimVolume"
+          },
+          {
+            "title": "Tolerància geomètrica",
+            "command": "GeometricTolerance"
+          }
+        ]
+      },
+      {
+        "title": "Plànols i estils de secció",
+        "children": [
+          {
+            "title": "Activa el detall anterior",
+            "command": "PrevDetail"
+          },
+          {
+            "title": "Activa el detall següent",
+            "command": "NextDetail"
+          },
+          {
+            "title": "Afegeix un detall rectangular",
+            "command": "DetailAdd"
+          },
+          {
+            "title": "Amaga objectes al detall",
+            "command": "HideInDetail"
+          },
+          {
+            "title": "Amaga una capa al detall",
+            "command": "HideLayersInDetail"
+          },
+          {
+            "title": "Copia la càmera d’un detall a una vista del model",
+            "command": "CopyDetailToViewport"
+          },
+          {
+            "title": "Copia o mou una vista del model a un detall nou",
+            "command": "CopyViewportToDetail"
+          },
+          {
+            "title": "Crea un detall amb una corba tancada del pla del paper",
+            "command": "DetailFromCurve"
+          },
+          {
+            "title": "Duplica la pàgina",
+            "command": "CopyLayout"
+          },
+          {
+            "title": "Edita el paper i el títol",
+            "command": "LayoutProperties"
+          },
+          {
+            "title": "Exporta plànols seleccionats en 3DM",
+            "command": "ExportLayout"
+          },
+          {
+            "title": "Mostra els objectes del detall",
+            "command": "ShowInDetail"
+          },
+          {
+            "title": "Mostra les capes amagades del detall",
+            "command": "ShowLayersInDetail"
+          },
+          {
+            "title": "Mostra objectes ocults que triïs del detall",
+            "command": "ShowSelectedInDetail"
+          },
+          {
+            "title": "Pàgina amb quatre detalls",
+            "command": "LayoutFour"
+          },
+          {
+            "title": "Pàgina amb un detall",
+            "command": "LayoutOne"
+          },
+          {
+            "title": "Substitueix el contorn del detall per una corba tancada del pla del paper",
+            "command": "SetDetailBorder"
+          }
+        ]
+      },
+      {
+        "title": "Seccions",
+        "children": [
+          {
+            "title": "Activa els plans de retall",
+            "command": "EnableClippingPlane"
+          },
+          {
+            "title": "Desa els plans de construcció de secció",
+            "command": "SaveClippingSectionCPlanes"
+          },
+          {
+            "title": "Desa les vistes de secció",
+            "command": "SaveClippingSectionViews"
+          },
+          {
+            "title": "Desactiva els plans de retall",
+            "command": "DisableClippingPlane"
+          },
+          {
+            "title": "Desactiva les seccions de la vista",
+            "command": "ClearClippingSections"
+          },
+          {
+            "title": "Extreu seccions",
+            "command": "ExtractClippingSections"
+          },
+          {
+            "title": "Extreu talls dels plans de retall",
+            "command": "ExtractClippingSlices"
+          },
+          {
+            "title": "Mostra les seccions",
+            "command": "ViewClippingSections"
+          },
+          {
+            "title": "Pla de retall",
+            "command": "ClippingPlane"
+          },
+          {
+            "title": "Propietats del pla de retall",
+            "command": "ClippingPlaneProperties"
+          },
+          {
+            "title": "Seccions paral·leles al pla XY mundial",
+            "command": "ClippingSectionsWorld"
+          },
+          {
+            "title": "Seccions segons CPlane",
+            "command": "ClippingSectionsCPlane"
+          },
+          {
+            "title": "Seccions segons Custom",
+            "command": "ClippingSectionsCustom"
+          },
+          {
+            "title": "Seccions segons X",
+            "command": "ClippingSectionsX"
+          },
+          {
+            "title": "Seccions segons Y",
+            "command": "ClippingSectionsY"
+          },
+          {
+            "title": "Selecciona els plans que retallen la vista",
+            "command": "SelClippingPlaneInViewport"
+          }
+        ]
+      },
+      {
+        "title": "Projecció i seccions",
+        "children": [
+          {
+            "title": "Actualitza els dibuixos de secció",
+            "command": "UpdateClippingDrawings"
+          },
+          {
+            "title": "Alinea dos dibuixos de secció",
+            "command": "AlignClippingDrawings"
+          },
+          {
+            "title": "Contorn projectat de malla",
+            "command": "MeshOutline"
+          },
+          {
+            "title": "Crea dibuixos de secció",
+            "command": "ClippingDrawings"
+          },
+          {
+            "title": "Crea les capes de dibuix de secció",
+            "command": "CreateClippingDrawingTemplate"
+          },
+          {
+            "title": "Distribueix les seccions al pla XY",
+            "command": "NestedClippingDrawing"
+          },
+          {
+            "title": "Edita les opcions dels dibuixos de secció",
+            "command": "EditClippingDrawings"
+          },
+          {
+            "title": "Elimina dibuixos amb plans de secció suprimits",
+            "command": "PurgeOrphanDrawings"
+          },
+          {
+            "title": "Enquadra els dibuixos de secció",
+            "command": "ZoomClippingDrawings"
+          },
+          {
+            "title": "Selecciona dibuixos sense pla de secció",
+            "command": "SelOrphanDrawings"
+          },
+          {
+            "title": "Siluetes originals de la geometria",
+            "command": "Silhouette"
+          }
+        ]
+      },
+      {
+        "title": "Modelatge i anotació",
+        "children": [
+          {
+            "title": "A–M · 1",
+            "children": [
+              {
+                "title": "Afegeix una guia infinita",
+                "command": "AddGuide"
+              },
+              {
+                "title": "Alterna les guies durant la selecció de punts",
+                "command": "GuideAutoHide"
+              },
+              {
+                "title": "Assigna la capa de les cotes",
+                "command": "SetDimensionLayer"
+              },
+              {
+                "title": "Canvia el text d’una cota, <> insereix la mesura",
+                "command": "DimUserText"
+              },
+              {
+                "title": "Centra el text de la cota",
+                "command": "DimRecenterText"
+              },
+              {
+                "title": "Col·loca el perfil i perfora un cos al pla actiu",
+                "command": "PlaceHole"
+              },
+              {
+                "title": "Construeix la perpendicular comuna a dos segments",
+                "command": "LinePerpTwo"
+              },
+              {
+                "title": "Converteix punts de text en anotacions",
+                "command": "ConvertDots"
+              },
+              {
+                "title": "Copia una selecció segons els marcs UV de la superfície",
+                "command": "ArraySrf"
+              },
+              {
+                "title": "Crea paral·leles de corba al pla actiu",
+                "command": "OffsetCurves18"
+              },
+              {
+                "title": "Crea un indicador amb text",
+                "command": "Leader"
+              },
+              {
+                "title": "Crea una cinta de perfil tancat",
+                "command": "RibbonOffset"
+              },
+              {
+                "title": "Crea una cota de coordenada",
+                "command": "DimOrdinate"
+              },
+              {
+                "title": "Deforma per cisallament en el pla de construcció",
+                "command": "Shear"
+              },
+              {
+                "title": "Desplaça diverses corbes al seu pla",
+                "command": "OffsetMultiple"
+              },
+              {
+                "title": "Desplaça els objectes en la direcció normal",
+                "command": "MoveNormal"
+              },
+              {
+                "title": "Desplaça la cara completa d’una superfície lliure",
+                "command": "MoveUntrimmedFace"
+              },
+              {
+                "title": "Distribueix la selecció per longitud d’arc",
+                "command": "ArrayCrv"
+              },
+              {
+                "title": "Elimina la guia més pròxima al punt",
+                "command": "RemoveGuide"
+              },
+              {
+                "title": "Fixa els extrems d’una NURBS periòdica",
+                "command": "MakeNonPeriodic"
+              },
+              {
+                "title": "Insereix un nus de multiplicitat completa",
+                "command": "InsertKink"
+              },
+              {
+                "title": "Llegeix les coordenades del punt",
+                "command": "EvaluatePt"
+              },
+              {
+                "title": "Marca el centre d’un cercle o arc",
+                "command": "Centermark"
+              },
+              {
+                "title": "Matriu per longitud d’arc amb orientació tangent",
+                "command": "ArrayCrvOld"
+              },
+              {
+                "title": "Multiplica l’alçada de l’anotació",
+                "command": "ScaleTextHeight"
+              }
+            ]
+          },
+          {
+            "title": "O–U · 2",
+            "children": [
+              {
+                "title": "Orienta còpies al pla tangent de la superfície",
+                "command": "OrientOnSrf"
+              },
+              {
+                "title": "Orienta una còpia perpendicularment a la corba",
+                "command": "OrientOnCrvPerp"
+              },
+              {
+                "title": "Perfora un cos tancat amb un perfil del pla actiu",
+                "command": "MakeHole"
+              },
+              {
+                "title": "Perfora una cara plana amb un cilindre",
+                "command": "RoundHole"
+              },
+              {
+                "title": "Revoluciona un perfil segons una guia circular coaxial",
+                "command": "RailRevolve"
+              },
+              {
+                "title": "Simplifica corbes lineals, circulars i poligonals",
+                "command": "SimplifyCrv"
+              },
+              {
+                "title": "Uneix una corba amb la seva paral·lela per una superfície reglada",
+                "command": "Ribbon"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Imatges i relleu",
+        "children": [
+          {
+            "title": "Alinea dos punts de la imatge amb dos punts del model",
+            "command": "BitmapAlign"
+          },
+          {
+            "title": "Col·loca una imatge de fons a la vista",
+            "command": "BitmapPlace"
+          },
+          {
+            "title": "Crea un relleu dels nivells de gris d’una imatge",
+            "command": "Heightfield"
+          },
+          {
+            "title": "Escala la imatge de fons",
+            "command": "BitmapScale"
+          },
+          {
+            "title": "Insereix una superfície amb una imatge local",
+            "command": "Picture"
+          },
+          {
+            "title": "Mostra els colors de la imatge de fons",
+            "command": "BitmapColor"
+          },
+          {
+            "title": "Mostra la imatge de fons",
+            "command": "BitmapShow"
+          },
+          {
+            "title": "Mostra la imatge de fons en escala de grisos",
+            "command": "BitmapGrayscale"
+          },
+          {
+            "title": "Mou la imatge de fons",
+            "command": "BitmapMove"
+          },
+          {
+            "title": "Oculta la imatge de fons",
+            "command": "BitmapHide"
+          },
+          {
+            "title": "Retira la imatge de fons",
+            "command": "BitmapRemove"
+          },
+          {
+            "title": "Selecciona superfícies amb imatge",
+            "command": "SelPicture"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Transforma",
+    "children": [
+      {
+        "title": "Mou",
+        "command": "Move"
+      },
+      {
+        "title": "Copia",
+        "command": "Copy"
+      },
+      {
+        "title": "Gira",
+        "command": "Rotate"
+      },
+      {
+        "title": "Gira sobre un eix 3D",
+        "command": "Rotate3D"
+      },
+      {
+        "title": "Escala",
+        "command": "Scale"
+      },
+      {
+        "title": "Simetria",
+        "command": "Mirror"
+      },
+      {
+        "title": "Matriu lineal",
+        "command": "ArrayLinear"
+      },
+      {},
+      {
+        "title": "Transformació",
+        "children": [
+          {
+            "title": "A–P · 1",
+            "children": [
+              {
+                "title": "Alinea a baix",
+                "command": "AlignBottom"
+              },
+              {
+                "title": "Alinea a dalt",
+                "command": "AlignTop"
+              },
+              {
+                "title": "Alinea a l’esquerra",
+                "command": "AlignLeft"
+              },
+              {
+                "title": "Alinea a la dreta",
+                "command": "AlignRight"
+              },
+              {
+                "title": "Alinea els centres",
+                "command": "AlignConcentric"
+              },
+              {
+                "title": "Alinea objectes",
+                "command": "Align"
+              },
+              {
+                "title": "Aplana sobre el pla de construcció",
+                "command": "ProjectToCPlane"
+              },
+              {
+                "title": "Assigna la capa de referència",
+                "command": "MatchLayer"
+              },
+              {
+                "title": "Centra horitzontalment",
+                "command": "AlignHorizCenter"
+              },
+              {
+                "title": "Centra verticalment",
+                "command": "AlignVertCenter"
+              },
+              {
+                "title": "Copia al mateix lloc",
+                "command": "CopyInPlace"
+              },
+              {
+                "title": "Corbes intermèdies",
+                "command": "TweenCurves"
+              },
+              {
+                "title": "Escala al pla",
+                "command": "Scale2D"
+              },
+              {
+                "title": "Escala cada objecte entorn del seu centre",
+                "command": "ScaleEach"
+              },
+              {
+                "title": "Escala en una direcció",
+                "command": "Scale1D"
+              },
+              {
+                "title": "Escala independent per eixos",
+                "command": "ScaleNU"
+              },
+              {
+                "title": "Escala les posicions dels objectes",
+                "command": "ScalePositions"
+              },
+              {
+                "title": "Graella de punts",
+                "command": "PointGrid"
+              },
+              {
+                "title": "Inverteix la direcció dels objectes",
+                "command": "Flip"
+              },
+              {
+                "title": "Matriu polar",
+                "command": "ArrayPolar"
+              },
+              {
+                "title": "Matriu rectangular",
+                "command": "Array"
+              },
+              {
+                "title": "Mou verticalment",
+                "command": "MoveVertical"
+              },
+              {
+                "title": "Orienta amb dos punts",
+                "command": "Orient"
+              },
+              {
+                "title": "Orienta amb tres punts",
+                "command": "Orient3Pt"
+              },
+              {
+                "title": "Pla de tall perpendicular al pla de construcció",
+                "command": "CutPlane"
+              }
+            ]
+          },
+          {
+            "title": "P–S · 2",
+            "children": [
+              {
+                "title": "Porta els controls a la superfície més propera",
+                "command": "PullLoose"
+              },
+              {
+                "title": "Porta la geometria a la superfície més propera",
+                "command": "Pull"
+              },
+              {
+                "title": "Projecta els punts de control",
+                "command": "ProjectLoose"
+              },
+              {
+                "title": "Projecta sobre superfícies i malles",
+                "command": "Project"
+              },
+              {
+                "title": "Reorienta en un altre pla de construcció",
+                "command": "RemapCPlane"
+              },
+              {
+                "title": "Simetria amb còpia",
+                "command": "MirrorCopy"
+              },
+              {
+                "title": "Simetria per tres punts amb còpia",
+                "command": "MirrorThreePoint"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Gàbies de deformació",
+        "children": [
+          {
+            "title": "Crea una xarxa de control tridimensional alineada amb el pla actiu",
+            "command": "Cage"
+          },
+          {
+            "title": "Desvincula els captius seleccionats mantenint la forma",
+            "command": "ReleaseFromCage"
+          },
+          {
+            "title": "Recupera una còpia de la geometria anterior a la deformació",
+            "command": "ExtractOriginalCaptives"
+          },
+          {
+            "title": "Selecciona els controls que governen les geometries seleccionades",
+            "command": "SelControls"
+          },
+          {
+            "title": "Selecciona les geometries vinculades a la gàbia",
+            "command": "SelCaptives"
+          },
+          {
+            "title": "Vincula les geometries seleccionades a una gàbia",
+            "command": "CageEdit"
+          }
+        ]
+      },
+      {
+        "title": "Deformació",
+        "children": [
+          {
+            "title": "Adapta des d’una corba a una altra",
+            "command": "Flow"
+          },
+          {
+            "title": "Adapta entre dues superfícies",
+            "command": "FlowAlongSrf"
+          },
+          {
+            "title": "Corba al voltant d’una espina",
+            "command": "Bend"
+          },
+          {
+            "title": "Deforma amb conicitat",
+            "command": "Taper"
+          },
+          {
+            "title": "Desplaçament amb zona d’influència",
+            "command": "SoftMove"
+          },
+          {
+            "title": "Edició amb caiguda al llarg de la corba",
+            "command": "SoftEditCrv"
+          },
+          {
+            "title": "Edició amb caiguda en U i V",
+            "command": "SoftEditSrf"
+          },
+          {
+            "title": "Torsió al voltant d’un eix",
+            "command": "Twist"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Eines",
+    "children": [
+      {
+        "title": "Editor de grafs",
+        "command": "Grasshopper"
+      },
+      {
+        "title": "Obre un graf compatible…",
+        "command": "GrasshopperPlayer"
+      },
+      {
+        "title": "Gestiona connectors de Traça…",
+        "command": "PackageManager"
+      },
+      {
+        "title": "Historial d’ordres",
+        "command": "History"
+      },
+      {
+        "title": "Calculadora algebraica",
+        "command": "Calc"
+      },
+      {
+        "title": "Gestiona les definicions de bloc",
+        "command": "BlockManager"
+      },
+      {
+        "title": "Elimina recursos sense ús",
+        "command": "Purge"
+      },
+      {
+        "title": "Mostra o amaga el navegador web",
+        "command": "WebBrowserToggle"
+      },
+      {
+        "title": "Migra les preferències des d’un perfil de Rhino anterior",
+        "command": "OptionsMigrate"
+      },
+      {
+        "title": "Exporta les preferències de modelatge per al Mac",
+        "command": "OptionsExport"
+      },
+      {
+        "title": "Importa preferències de modelatge del Mac",
+        "command": "OptionsImport"
+      },
+      {},
+      {
+        "title": "Document, anotació i eines de treball",
+        "children": [
+          {
+            "title": "A–M · 1",
+            "children": [
+              {
+                "title": "Activa els patrons de línia al visor",
+                "command": "LinetypeDisplayOn"
+              },
+              {
+                "title": "Activa o desactiva una punta de fletxa a l’extrem triat",
+                "command": "Arrowhead"
+              },
+              {
+                "title": "Alterna l’ocultació posterior del polígon de control",
+                "command": "CullControlPolygon"
+              },
+              {
+                "title": "Assigna un tipus de línia 3DM als objectes",
+                "command": "SetLineType"
+              },
+              {
+                "title": "Audita la llegibilitat i la validesa de cada geometria d’un 3DM local",
+                "command": "Audit3dmFile"
+              },
+              {
+                "title": "Calculadora de notació polonesa inversa",
+                "command": "CalcRPN"
+              },
+              {
+                "title": "Consulta les textures de material incrustades i obre la imatge",
+                "command": "TexturePanel"
+              },
+              {
+                "title": "Defineix el modificador de canonada de corba del 3DM",
+                "command": "CurvePipingProperties"
+              },
+              {
+                "title": "Defineix el modificador de desplaçament per textura del 3DM",
+                "command": "DisplacementProperties"
+              },
+              {
+                "title": "Defineix el modificador de gruix del 3DM",
+                "command": "ThicknessProperties"
+              },
+              {
+                "title": "Defineix un patró de línia al document",
+                "command": "DocumentLinetypes"
+              },
+              {
+                "title": "Defineix una ranura de superfície guiada per corba al 3DM",
+                "command": "ShutliningProperties"
+              },
+              {
+                "title": "Dibuixa un núvol de revisió d’arcs sobre el pla actiu",
+                "command": "RevCloud"
+              },
+              {
+                "title": "Dibuixa un traç de marcatge sobre el pla actiu",
+                "command": "Markup"
+              },
+              {
+                "title": "Edita, desa i executa una macro de document",
+                "command": "MacroEditor"
+              },
+              {
+                "title": "Executa una seqüència de macros de document",
+                "command": "Macros"
+              },
+              {
+                "title": "Exporta les barres i les macros RUI del paquet seleccionat",
+                "command": "ExportRUIFile"
+              },
+              {
+                "title": "Extreu els mapes de bits de fons de les vistes",
+                "command": "ExportBitmaps"
+              },
+              {
+                "title": "Extreu els trams visibles del patró de la corba",
+                "command": "ExtractLineTypeSegments"
+              },
+              {
+                "title": "Extreu les textures incrustades a un ZIP",
+                "command": "UnpackTextures"
+              },
+              {
+                "title": "Genera un núvol de revisió sobre una polilínia tancada",
+                "command": "RevCloudFromCurve"
+              },
+              {
+                "title": "Gestiona i alterna la visibilitat dels marcatges del document",
+                "command": "MarkupPanel"
+              },
+              {
+                "title": "Incrusta imatges de material a l’arxiu 3DM",
+                "command": "PackTextures"
+              },
+              {
+                "title": "Llegeix i executa instruccions CAD d’un fitxer de text",
+                "command": "ReadCommandFile"
+              },
+              {
+                "title": "Mostra el fitxer de treball al Finder",
+                "command": "FileExplorer"
+              }
+            ]
+          },
+          {
+            "title": "O–V · 2",
+            "children": [
+              {
+                "title": "Obre la documentació de Grasshopper",
+                "command": "GrasshopperHelp"
+              },
+              {
+                "title": "Recupera un pla de construcció amb nom",
+                "command": "NamedPlaneSelect"
+              },
+              {
+                "title": "Renderització del document amb Cycles",
+                "command": "RenderInWindow"
+              },
+              {
+                "title": "Renderització del document amb Cycles",
+                "command": "RenderPreviewInWindow"
+              },
+              {
+                "title": "Renderització del document amb Cycles",
+                "command": "RenderPreviewWindow"
+              },
+              {
+                "title": "Renderització progressiva a la vista activa",
+                "command": "RaytracedActive"
+              },
+              {
+                "title": "Renderització progressiva a totes les vistes",
+                "command": "RaytracedAll"
+              },
+              {
+                "title": "Repeteix les instruccions de modelatge un nombre de vegades",
+                "command": "Repeat"
+              },
+              {
+                "title": "Situa el model geogràficament",
+                "command": "EarthAnchorPoint"
+              },
+              {
+                "title": "Visualització dels patrons de línia",
+                "command": "LinetypeDisplay"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Edició avançada",
+        "children": [
+          {
+            "title": "A–D · 1",
+            "children": [
+              {
+                "title": "Activa la vista de detall seleccionada al plànol",
+                "command": "DetailEnable"
+              },
+              {
+                "title": "Ajusta i projecta una corba sobre una superfície",
+                "command": "FitCurveToSurface"
+              },
+              {
+                "title": "Ajusta l’escala de la vista de detall seleccionada",
+                "command": "DetailScale"
+              },
+              {
+                "title": "Ajusta la perspectiva de la vista a una imatge de fons",
+                "command": "PerspectiveMatch"
+              },
+              {
+                "title": "Amaga els controls de mapatge de textures",
+                "command": "MappingWidgetOff"
+              },
+              {
+                "title": "Aplana una superfície de doble curvatura",
+                "command": "Smash"
+              },
+              {
+                "title": "Aplana una superfície enregistrant la correspondència UV",
+                "command": "Squish"
+              },
+              {
+                "title": "Aplana una superfície sobre el pla actiu",
+                "command": "FlattenSrf"
+              },
+              {
+                "title": "Aplica simetria radial al voltant d’un eix",
+                "command": "Radiate"
+              },
+              {
+                "title": "Calcula les línies d’autointersecció d’una malla",
+                "command": "MeshSelfIntersect"
+              },
+              {
+                "title": "Comprova si falten textures o fitxers externs al document",
+                "command": "MissingAssets"
+              },
+              {
+                "title": "Consolida les coordenades UV del canal de mapatge a la malla",
+                "command": "BakeMapping"
+              },
+              {
+                "title": "Consulta les opcions de la graella del document",
+                "command": "GridOptions"
+              },
+              {
+                "title": "Consulta les opcions de malla de renderitzat del document",
+                "command": "MeshSettings"
+              },
+              {
+                "title": "Copia, escala i orienta objectes sobre una superfície",
+                "command": "Splop"
+              },
+              {
+                "title": "Crea una cadena d’arcs passant pels punts indicats",
+                "command": "ArcsThroughPoints"
+              },
+              {
+                "title": "Crea una caixa sòlida a partir d’una base vertical",
+                "command": "BoxVertical"
+              },
+              {
+                "title": "Crea una canonada suavitzada sobre una xarxa de corbes",
+                "command": "MultiPipe"
+              },
+              {
+                "title": "Crea una canonada SubD al llarg de la corba seleccionada",
+                "command": "PipeSubD"
+              },
+              {
+                "title": "Crea una esfera tangent a dues corbes amb radi indicat",
+                "command": "SphereTangent"
+              },
+              {
+                "title": "Crea una nervadura sòlida a partir d’una corba oberta",
+                "command": "Rib"
+              },
+              {
+                "title": "Defineix la direcció de tangència d’una vora de superfície",
+                "command": "SetSurfaceTangent"
+              },
+              {
+                "title": "Desa o recupera posicions guardades dels objectes",
+                "command": "NamedPosition"
+              },
+              {
+                "title": "Desenvolupa una superfície conservant els paràmetres UV",
+                "command": "UnrollSrfUV"
+              },
+              {
+                "title": "Desfasa una superfície plana i la tanca com a sòlid",
+                "command": "OffsetSrfSolid"
+              }
+            ]
+          },
+          {
+            "title": "D–O · 2",
+            "children": [
+              {
+                "title": "Desplega coordenades UV sobre les malles seleccionades",
+                "command": "Unwrap"
+              },
+              {
+                "title": "Detecta l’ordre de simetria radial de la geometria seleccionada",
+                "command": "RadiateFind"
+              },
+              {
+                "title": "Divideix les cares autointersecants d’una malla",
+                "command": "MeshSelfSplit"
+              },
+              {
+                "title": "Embolcalla la geometria seleccionada en una malla tancada estanca",
+                "command": "ShrinkWrap"
+              },
+              {
+                "title": "Empalme entre dues superfícies seguint un carril",
+                "command": "FilletSrfToRail"
+              },
+              {
+                "title": "Empalme entre una superfície i una corba",
+                "command": "FilletSrfCrv"
+              },
+              {
+                "title": "Estén una corba sobre la superfície fins al seu contorn",
+                "command": "ExtendCrvOnSrf"
+              },
+              {
+                "title": "Extreu el mapa de bits de fons de la vista activa",
+                "command": "BitmapExtract"
+              },
+              {
+                "title": "Extrudeix un perfil tancat com a relleu sòlid",
+                "command": "Boss"
+              },
+              {
+                "title": "Extrudeix una cara plana al llarg d’una corba com a sòlid",
+                "command": "ExtrudeSrfAlongCrvBoundary"
+              },
+              {
+                "title": "Extrudeix una cara plana amb angle de sortida com a sòlid",
+                "command": "ExtrudeSrfTaperedBoundary"
+              },
+              {
+                "title": "Extrudeix una cara plana cap a un vèrtex formant una piràmide sòlida",
+                "command": "ExtrudeSrfToPointBoundary"
+              },
+              {
+                "title": "Extrudeix una corba al llarg d’un carril en SubD",
+                "command": "ExtrudeCrvAlongCrvSubD"
+              },
+              {
+                "title": "Extrudeix una corba cap a un vèrtex en SubD",
+                "command": "ExtrudeCrvToPointSubD"
+              },
+              {
+                "title": "Extrudeix una corba en una superfície SubD",
+                "command": "ExtrudeCrvSubD"
+              },
+              {
+                "title": "Fusiona dues cares triangulars adjacents d’una malla en un quadrilàter",
+                "command": "Merge2MeshFaces"
+              },
+              {
+                "title": "Gestiona instantànies de l’estat de la vista",
+                "command": "Snapshots"
+              },
+              {
+                "title": "Iguala una vora de superfície a una corba o vora objectiu",
+                "command": "MatchSrf"
+              },
+              {
+                "title": "Inspecciona o inicialitza les coordenades UV de les malles",
+                "command": "UVEditor"
+              },
+              {
+                "title": "Limita l’abast visible del model de referència",
+                "command": "LimitReferenceModel"
+              },
+              {
+                "title": "Matriu d’objectes al llarg d’una corba sobre una superfície",
+                "command": "ArrayCrvOnSrf"
+              },
+              {
+                "title": "Mostra el fitxer actiu a l’explorador del sistema",
+                "command": "FileExplorerPanel"
+              },
+              {
+                "title": "Mostra els controls de mapatge de textures",
+                "command": "MappingWidget"
+              },
+              {
+                "title": "Mostra les notificacions recents del document",
+                "command": "Notifications"
+              },
+              {
+                "title": "Obre els tutorials i exemples inclosos",
+                "command": "Tutorials"
+              }
+            ]
+          },
+          {
+            "title": "O–V · 3",
+            "children": [
+              {
+                "title": "Obre o alterna el panell de llibreries",
+                "command": "Libraries"
+              },
+              {
+                "title": "Obre o alterna els ajustos d’entorns de renderitzat",
+                "command": "Environments"
+              },
+              {
+                "title": "Orienta i copia objectes sobre una corba segons la seva tangent",
+                "command": "OrientOnCrv"
+              },
+              {
+                "title": "Parteix la malla o SubD per un bucle d’arestes",
+                "command": "SplitEdgeLoop"
+              },
+              {
+                "title": "Parteix una superfície NURBS per una isocorba al punt indicat",
+                "command": "SplitRefitSurface"
+              },
+              {
+                "title": "Projecta corbes o punts de la superfície aplanada a la 3D original",
+                "command": "SquishBack"
+              },
+              {
+                "title": "Reajusta una superfície NURBS dins la tolerància indicada",
+                "command": "FitSrf"
+              },
+              {
+                "title": "Reconstrueix una superfície simple a partir dels seus límits naturals",
+                "command": "RefitTrim"
+              },
+              {
+                "title": "Rescata geometries vàlides d’un fitxer 3DM",
+                "command": "Rescue3dmFile"
+              },
+              {
+                "title": "Selecciona objectes dins d’una canonada al llarg d’una corba",
+                "command": "SelVolumePipe"
+              },
+              {
+                "title": "Selecciona punts dins el radi del pinzell al llarg d’un punt o traç",
+                "command": "SelBrushPoints"
+              },
+              {
+                "title": "Substitueix una vora d’una superfície quadrangular plana",
+                "command": "ReplaceEdge"
+              },
+              {
+                "title": "Superfície reglada desenvolupable entre dues corbes guia",
+                "command": "DevLoft"
+              },
+              {
+                "title": "Torna a carregar el mapa de bits de fons de la vista activa",
+                "command": "BitmapRefresh"
+              },
+              {
+                "title": "Vincula un pla de construcció mòbil a l’objecte seleccionat",
+                "command": "MPlane"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Dades del document i enllaços",
+        "children": [
+          {
+            "title": "Actualitza tots els blocs vinculats",
+            "command": "UpdateBlocks"
+          },
+          {
+            "title": "Afegeix patrons de trama al model",
+            "command": "HatchPatternAdd"
+          },
+          {
+            "title": "Ajusta el factor de trama a l’espai del model",
+            "command": "HatchScale"
+          },
+          {
+            "title": "Alterna l’escala de trama del model",
+            "command": "HatchScaleToggle"
+          },
+          {
+            "title": "Consulta els vincles del model",
+            "command": "HyperlinkList"
+          },
+          {
+            "title": "Edita el sol del document",
+            "command": "Sun"
+          },
+          {
+            "title": "Edita el text d’usuari del document",
+            "command": "DocumentUserText"
+          },
+          {
+            "title": "Esborra l’hipervincle dels objectes",
+            "command": "HyperlinkDetach"
+          },
+          {
+            "title": "Explora els símbols i les definicions de bloc",
+            "command": "BlockContent"
+          },
+          {
+            "title": "Obre el navegador web",
+            "command": "WebBrowser"
+          },
+          {
+            "title": "Obre un hipervincle de la selecció",
+            "command": "HyperlinkOpen"
+          },
+          {
+            "title": "Ressalta les capes dels objectes seleccionats",
+            "command": "HighlightObjectLayers"
+          },
+          {
+            "title": "Selecciona per adreça del vincle",
+            "command": "HyperlinkSelect"
+          }
+        ]
+      },
+      {
+        "title": "Document i vistes",
+        "children": [
+          {
+            "title": "A–E · 1",
+            "children": [
+              {
+                "title": "Activa o desactiva el cursor 3D de teclat",
+                "command": "KeyboardCursor"
+              },
+              {
+                "title": "Alterna el blocatge de la vista",
+                "command": "LockViewport"
+              },
+              {
+                "title": "Alterna el panell Edició de caixa",
+                "command": "BoxEditToggle"
+              },
+              {
+                "title": "Alterna l’ajust sobre objectes blocats",
+                "command": "SnapLocked"
+              },
+              {
+                "title": "Amaga el panell de capes",
+                "command": "LayerPanelOff"
+              },
+              {
+                "title": "Amplia l’escala de la interfície",
+                "command": "UIZoomIn"
+              },
+              {
+                "title": "Angle del mode ortogonal",
+                "command": "OrthoAngle"
+              },
+              {
+                "title": "Apropa o allunya arrossegant",
+                "command": "ZoomDynamic"
+              },
+              {
+                "title": "Canvia l’idioma de la interfície (ca, es, en, fr, de, it)",
+                "command": "Language"
+              },
+              {
+                "title": "Commuta entre ombrejat pla i suavitzat",
+                "command": "FlatShade"
+              },
+              {
+                "title": "Comparteix un pla de construcció entre vistes",
+                "command": "UniversalCPlanes"
+              },
+              {
+                "title": "Configura el registre i el blocatge de l’historial",
+                "command": "HistoryOptions"
+              },
+              {
+                "title": "Consulta els connectors de Grasshopper instal·lats",
+                "command": "GrasshopperPlugInList"
+              },
+              {
+                "title": "Consulta l’ajuda de les ordres",
+                "command": "CommandHelp"
+              },
+              {
+                "title": "Crea o recupera una selecció amb nom",
+                "command": "NamedSelections"
+              },
+              {
+                "title": "Desa el resultat de renderització",
+                "command": "LastRenderSave"
+              },
+              {
+                "title": "Desa i restaura estats de les capes",
+                "command": "NamedSelectionLayerState"
+              },
+              {
+                "title": "Desa l’historial d’ordres",
+                "command": "NotesCommandFile"
+              },
+              {
+                "title": "Desa la geometria compacta sense dades de plugins",
+                "command": "GeometryOnly3dm"
+              },
+              {
+                "title": "Distància d’ajust de la vista",
+                "command": "SnapSize"
+              },
+              {
+                "title": "Edició numèrica de la caixa envolupant",
+                "command": "BoxEdit"
+              },
+              {
+                "title": "Edita el terra del render",
+                "command": "RenderGround"
+              },
+              {
+                "title": "Edita els ajustos de visualització",
+                "command": "ControlsPanel"
+              },
+              {
+                "title": "Edita els atributs del llum seleccionat",
+                "command": "LightProperties"
+              },
+              {
+                "title": "Edita l’entorn de renderització",
+                "command": "RenderEnvironment"
+              }
+            ]
+          },
+          {
+            "title": "E–T · 2",
+            "children": [
+              {
+                "title": "Edita text i atributs d’anotació",
+                "command": "TextProperties"
+              },
+              {
+                "title": "Gestiona els llums del document",
+                "command": "SceneLights"
+              },
+              {
+                "title": "Gira la càmera al voltant del model",
+                "command": "TurnTable"
+              },
+              {
+                "title": "Llegeix i edita les notes del document",
+                "command": "Notes"
+              },
+              {
+                "title": "Llista les ordres disponibles",
+                "command": "Commands"
+              },
+              {
+                "title": "Mode de visualització per objecte",
+                "command": "SetObjectDisplayMode"
+              },
+              {
+                "title": "Mode de visualització renderitzada",
+                "command": "RenderedViewport"
+              },
+              {
+                "title": "Mostra o amaga les pestanyes de vista",
+                "command": "ViewTabs"
+              },
+              {
+                "title": "Obre la col·lecció de materials",
+                "command": "SceneMaterials"
+              },
+              {
+                "title": "Ombrejat temporal",
+                "command": "ShadeTemporary"
+              },
+              {
+                "title": "Ombrejat temporal de totes les vistes",
+                "command": "ShadeAllTemporary"
+              },
+              {
+                "title": "Ombrejat temporal dels objectes seleccionats",
+                "command": "ShadeSelected"
+              },
+              {
+                "title": "Opcions i resultat de renderització",
+                "command": "RenderPanelToggle"
+              },
+              {
+                "title": "Plans de construcció independents",
+                "command": "StandardCPlanes"
+              },
+              {
+                "title": "Redueix l’escala de la interfície",
+                "command": "UIZoomOut"
+              },
+              {
+                "title": "Restableix l’escala de la interfície al 100%",
+                "command": "UIZoomReset"
+              },
+              {
+                "title": "Restringeix els clics a una malla",
+                "command": "SnapToMeshObject"
+              },
+              {
+                "title": "Restringeix els clics a una SubD",
+                "command": "SnapToSubDObject"
+              },
+              {
+                "title": "Sincronitza el centre i l’escala de les vistes",
+                "command": "SynchronizeViews"
+              },
+              {
+                "title": "Situa la diana al centre dels objectes",
+                "command": "ViewTargetSelection"
+              },
+              {
+                "title": "Suspèn temporalment el redibuix",
+                "command": "RedrawDisable"
+              },
+              {
+                "title": "Tanca el panell Edició de caixa",
+                "command": "BoxEditHide"
+              },
+              {
+                "title": "Torna a dibuixar les vistes",
+                "command": "RedrawEnable"
+              },
+              {
+                "title": "Tres vistes i enquadrament total",
+                "command": "ThreeViewExtents"
+              },
+              {
+                "title": "Tres vistes mundials",
+                "command": "ThreeView"
+              }
+            ]
+          },
+          {
+            "title": "T–V · 3",
+            "children": [
+              {
+                "title": "Tria una barra d’eines",
+                "command": "Toolbar"
+              },
+              {
+                "title": "Una volta completa al voltant del model",
+                "command": "TurnTableOnce"
+              },
+              {
+                "title": "Vista perpendicular al pla de construcció",
+                "command": "ViewPlan"
+              },
+              {
+                "title": "Visualització Artistic",
+                "command": "ArtisticView"
+              },
+              {
+                "title": "Visualització Artistic a totes les vistes",
+                "command": "ArtisticAllView"
+              },
+              {
+                "title": "Visualització Concept",
+                "command": "ConceptView"
+              },
+              {
+                "title": "Visualització Concept a totes les vistes",
+                "command": "ConceptAllView"
+              },
+              {
+                "title": "Visualització Pen",
+                "command": "PenView"
+              },
+              {
+                "title": "Visualització Pen a totes les vistes",
+                "command": "PenAllView"
+              },
+              {
+                "title": "Visualització Technical",
+                "command": "TechnicalView"
+              },
+              {
+                "title": "Visualització Technical a totes les vistes",
+                "command": "TechnicalAllView"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Referències durant la selecció d’un punt",
+        "children": [
+          {
+            "title": "Ajusta al percentatge de longitud d’una corba",
+            "command": "PercentageSnap"
+          },
+          {
+            "title": "Ajusta un punt a la corba",
+            "command": "OnCurve"
+          },
+          {
+            "title": "Ajusta un punt a la malla",
+            "command": "OnMesh"
+          },
+          {
+            "title": "Ajusta un punt a la polisuperfície",
+            "command": "OnPolysurface"
+          },
+          {
+            "title": "Ajusta un punt a la superfície",
+            "command": "OnSurface"
+          },
+          {
+            "title": "Estableix un origen temporal",
+            "command": "From"
+          },
+          {
+            "title": "Punt mig de dues referències",
+            "command": "Between"
+          },
+          {
+            "title": "Segueix la corba fins al final de l’ordre",
+            "command": "PersistentOnCurve"
+          },
+          {
+            "title": "Segueix la malla fins al final de l’ordre",
+            "command": "PersistentOnMesh"
+          },
+          {
+            "title": "Segueix la perpendicular",
+            "command": "PerpendicularFrom"
+          },
+          {
+            "title": "Segueix la polisuperfície fins al final de l’ordre",
+            "command": "PersistentOnPolysurface"
+          },
+          {
+            "title": "Segueix la recta entre dos punts",
+            "command": "AlongLine"
+          },
+          {
+            "title": "Segueix la superfície fins al final de l’ordre",
+            "command": "PersistentOnSurface"
+          },
+          {
+            "title": "Segueix la tangent",
+            "command": "TangentFrom"
+          },
+          {
+            "title": "Segueix una paral·lela pel punt indicat",
+            "command": "AlongParallel"
+          }
+        ]
+      },
+      {
+        "title": "Ratolí i construcció",
+        "children": [
+          {
+            "title": "Activa o desactiva l’alineació del pla amb la cara sota el cursor",
+            "command": "AutoPlaneEnabled"
+          },
+          {
+            "title": "Alinea el manipulador amb el món",
+            "command": "GumballWorld"
+          },
+          {
+            "title": "Alinea el manipulador amb el pla de construcció",
+            "command": "GumballCPlane"
+          },
+          {
+            "title": "Alinea el manipulador amb l’objecte",
+            "command": "GumballObject"
+          },
+          {
+            "title": "Alterna la recuperació automàtica de la posició inicial del manipulador",
+            "command": "GumballAutoReset"
+          },
+          {
+            "title": "Canvia el punt base i els eixos del manipulador",
+            "command": "GumballRelocate"
+          },
+          {
+            "title": "Dibuixa a mà alçada al pla",
+            "command": "Sketch"
+          },
+          {
+            "title": "Dibuixa a mà alçada sobre la malla",
+            "command": "SketchOnMesh"
+          },
+          {
+            "title": "Dibuixa sobre una superfície",
+            "command": "SketchOnSurface"
+          },
+          {
+            "title": "Mantén el pla de la cara fins a triar-ne una altra",
+            "command": "AutoPlaneSticky"
+          },
+          {
+            "title": "Pinta la selecció d’objectes amb un pinzell",
+            "command": "SelBrush"
+          },
+          {
+            "title": "Selecciona els objectes dins d’un llaç dibuixat",
+            "command": "Lasso"
+          }
+        ]
+      },
+      {
+        "title": "Gemmes",
+        "children": [
+          {
+            "title": "Gemma ovalada",
+            "command": "OvalGem"
+          },
+          {
+            "title": "Gemma rodona",
+            "command": "RoundGem"
+          },
+          {
+            "title": "Talla de pera",
+            "command": "PearGem"
+          },
+          {
+            "title": "Talla esglaonada",
+            "command": "StepGem"
+          },
+          {
+            "title": "Talla marquesa",
+            "command": "MarquiseGem"
+          },
+          {
+            "title": "Talla princesa",
+            "command": "PrincessGem"
+          }
+        ]
+      },
+      {
+        "title": "Encastaments",
+        "children": [
+          {
+            "title": "Encast de bisell",
+            "command": "BezelSetting"
+          },
+          {
+            "title": "Encast de grapes",
+            "command": "ProngSetting"
+          },
+          {
+            "title": "Guia de gemma sobre superfície",
+            "command": "SurfaceGemGuide"
+          },
+          {
+            "title": "Guia de grapa sobre superfície",
+            "command": "SurfaceProngGuide"
+          }
+        ]
+      },
+      {
+        "title": "Pavé",
+        "children": [
+          {
+            "title": "Pavé circular",
+            "command": "PaveCircle"
+          },
+          {
+            "title": "Pavé en línia",
+            "command": "PaveLine"
+          },
+          {
+            "title": "Pavé hexagonal",
+            "command": "PaveGrid"
+          },
+          {
+            "title": "Pavé sobre corba",
+            "command": "PaveCurve"
+          }
+        ]
+      },
+      {
+        "title": "Talladors",
+        "children": [
+          {
+            "title": "Tallador amb guia",
+            "command": "PilotCutter"
+          },
+          {
+            "title": "Tallador de seient",
+            "command": "SeatCutter"
+          }
+        ]
+      },
+      {
+        "title": "Anells",
+        "children": [
+          {
+            "title": "Anella a mida",
+            "command": "RingBand"
+          },
+          {
+            "title": "Anella de mitja canya",
+            "command": "HalfRoundBand"
+          }
+        ]
+      },
+      {
+        "title": "Eines de joieria",
+        "children": [
+          {
+            "title": "Guia de talla",
+            "command": "RingRail"
+          },
+          {
+            "title": "Pes del metall",
+            "command": "MetalWeight"
+          }
+        ]
+      },
+      {
+        "title": "Tall i intersecció",
+        "children": [
+          {
+            "title": "Corbes de nivell en plans equidistants",
+            "command": "Contour"
+          },
+          {
+            "title": "Divideix amb objectes de tall",
+            "command": "Split"
+          },
+          {
+            "title": "Divideix malles amb les superfícies de tall",
+            "command": "MeshSplit"
+          },
+          {
+            "title": "Interseca dos conjunts d’objectes",
+            "command": "IntersectTwoSets"
+          },
+          {
+            "title": "Interseca els objectes",
+            "command": "Intersect"
+          },
+          {
+            "title": "Interseca malles",
+            "command": "MeshIntersect"
+          },
+          {
+            "title": "Punt més proper",
+            "command": "ClosestPt"
+          },
+          {
+            "title": "Punts més propers entre objectes",
+            "command": "ClosestPtObject"
+          },
+          {
+            "title": "Retalla la part indicada",
+            "command": "Trim"
+          },
+          {
+            "title": "Retalla la regió indicada de la malla",
+            "command": "MeshTrim"
+          },
+          {
+            "title": "Secció pel pla vertical",
+            "command": "Section"
+          },
+          {
+            "title": "Traça un raig amb rebots",
+            "command": "Bounce"
+          },
+          {
+            "title": "Troba autointerseccions",
+            "command": "IntersectSelf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Analitza",
+    "children": [
+      {
+        "title": "Mesura distància",
+        "command": "Distance"
+      },
+      {
+        "title": "Longitud",
+        "command": "Length"
+      },
+      {
+        "title": "Àrea de corbes planes",
+        "command": "Area"
+      },
+      {
+        "title": "Angle entre dos segments",
+        "command": "Angle"
+      },
+      {
+        "title": "Caixa delimitadora",
+        "command": "BoundingBox"
+      },
+      {
+        "title": "Comprova la geometria",
+        "command": "Check"
+      },
+      {
+        "title": "Mostra les vores",
+        "command": "ShowEdges"
+      },
+      {
+        "title": "Anàlisi de curvatura",
+        "command": "CurvatureAnalysis"
+      },
+      {},
+      {
+        "title": "Anàlisi",
+        "children": [
+          {
+            "title": "Amaga els extrems",
+            "command": "ShowEndsOff"
+          },
+          {
+            "title": "Amaga la pinta de curvatura",
+            "command": "CurvatureGraphOff"
+          },
+          {
+            "title": "Amaga les direccions",
+            "command": "ShowDirOff"
+          },
+          {
+            "title": "Amaga les vores analitzades",
+            "command": "ShowEdgesOff"
+          },
+          {
+            "title": "Anàlisi amb franges reflectides",
+            "command": "Zebra"
+          },
+          {
+            "title": "Anàlisi amb mapa de reflexió",
+            "command": "EMap"
+          },
+          {
+            "title": "Anàlisi de gruix",
+            "command": "ThicknessAnalysis"
+          },
+          {
+            "title": "Anotació de punt",
+            "command": "Dot"
+          },
+          {
+            "title": "Centroide d’àrea",
+            "command": "AreaCentroid"
+          },
+          {
+            "title": "Centroide de volum",
+            "command": "VolumeCentroid"
+          },
+          {
+            "title": "Desactiva anàlisi amb franges reflectides",
+            "command": "ZebraOff"
+          },
+          {
+            "title": "Desactiva anàlisi amb mapa de reflexió",
+            "command": "EMapOff"
+          },
+          {
+            "title": "Desactiva anàlisi de curvatura",
+            "command": "CurvatureAnalysisOff"
+          },
+          {
+            "title": "Desactiva anàlisi de gruix",
+            "command": "ThicknessAnalysisOff"
+          },
+          {
+            "title": "Diàmetre",
+            "command": "Diameter"
+          },
+          {
+            "title": "Enquadra i marca les vores nues",
+            "command": "ZoomNakedMark"
+          },
+          {
+            "title": "Enquadra la vora nua actual",
+            "command": "ZoomNakedCurrent"
+          },
+          {
+            "title": "Enquadra totes les vores nues",
+            "command": "ZoomNakedAll"
+          },
+          {
+            "title": "Moments d’àrea",
+            "command": "AreaMoments"
+          },
+          {
+            "title": "Moments de volum",
+            "command": "VolumeMoments"
+          },
+          {
+            "title": "Mostra els extrems oberts",
+            "command": "ShowEnds"
+          },
+          {
+            "title": "Mostra els punts d’edició de les corbes",
+            "command": "EditPtOn"
+          },
+          {
+            "title": "Mostra les direccions",
+            "command": "ShowDir"
+          },
+          {
+            "title": "Pinta de curvatura",
+            "command": "CurvatureGraph"
+          },
+          {
+            "title": "Radi",
+            "command": "Radius"
+          },
+          {
+            "title": "Volum",
+            "command": "Volume"
+          },
+          {
+            "title": "Vora nua anterior",
+            "command": "ZoomNakedPrevious"
+          },
+          {
+            "title": "Vora nua següent",
+            "command": "ZoomNakedNext"
+          }
+        ]
+      },
+      {
+        "title": "Mesura",
+        "children": [
+          {
+            "title": "Detalls dels objectes",
+            "command": "What"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Renderitza",
+    "children": [
+      {
+        "title": "Renderitza amb Cycles…",
+        "command": "Render"
+      },
+      {
+        "title": "Renderització del document amb Cycles",
+        "command": "RenderPreview"
+      },
+      {
+        "title": "Mostra el resultat de renderització",
+        "command": "RenderWindow"
+      },
+      {
+        "title": "Renderitza les vistes desades per lots…",
+        "command": "BatchRenderNamedViews"
+      },
+      {
+        "title": "Llum puntual",
+        "command": "PointLight"
+      },
+      {
+        "title": "Llum direccional",
+        "command": "DirectionalLight"
+      },
+      {
+        "title": "Llum rectangular",
+        "command": "RectangularLight"
+      },
+      {
+        "title": "Llum lineal",
+        "command": "LinearLight"
+      },
+      {
+        "title": "Fusiona materials de renderitzat amb els mateixos paràmetres",
+        "command": "RenderMergeIdenticalMaterials"
+      },
+      {
+        "title": "Materials",
+        "command": "MaterialsPanel"
+      },
+      {
+        "title": "Mostra o amaga el panell solar",
+        "command": "SunPanelToggle"
+      },
+      {
+        "title": "Mostra o amaga el marc segur de renderitzat",
+        "command": "ToggleSafeFrame"
+      },
+      {},
+      {
+        "title": "Render",
+        "children": [
+          {
+            "title": "Focus de llum",
+            "command": "Spotlight"
+          }
+        ]
+      },
+      {
+        "title": "Materials i dibuix",
+        "children": [
+          {
+            "title": "A–E · 1",
+            "children": [
+              {
+                "title": "Activa la textura Bitmap",
+                "command": "MaterialBitmapOn"
+              },
+              {
+                "title": "Activa la textura Bump",
+                "command": "MaterialBumpOn"
+              },
+              {
+                "title": "Activa la textura Environment",
+                "command": "MaterialEnvironmentOn"
+              },
+              {
+                "title": "Activa la textura Transparency",
+                "command": "MaterialTransparencyOn"
+              },
+              {
+                "title": "Activa un estil d’anotació",
+                "command": "SetCurrentAnnotationStyle"
+              },
+              {
+                "title": "Aplica els colors de totes les capes als seus materials",
+                "command": "SynchronizeAllLayerColors"
+              },
+              {
+                "title": "Aplica els colors de visualització als materials · AllLayers per a totes les capes",
+                "command": "SynchronizeRenderColors"
+              },
+              {
+                "title": "Aplica la projecció de superfície als objectes",
+                "command": "ApplySurfaceMapping"
+              },
+              {
+                "title": "Aplica una superfície o malla de projecció",
+                "command": "ApplyCustomMapping"
+              },
+              {
+                "title": "Canvia el color difús de l’objecte",
+                "command": "ObjectDiffuseColor"
+              },
+              {
+                "title": "Canvia el color especular de l’objecte",
+                "command": "ObjectSpecularColor"
+              },
+              {
+                "title": "Canvia el factor de repetició",
+                "command": "HatchSetScale"
+              },
+              {
+                "title": "Canvia el punt base de les trames",
+                "command": "HatchBase"
+              },
+              {
+                "title": "Coordenades UV de malla per projecció plana",
+                "command": "ApplyPlanarMapping"
+              },
+              {
+                "title": "Coordenades UV per projecció cilíndrica",
+                "command": "ApplyCylindricalMapping"
+              },
+              {
+                "title": "Coordenades UV per projecció de caixa",
+                "command": "ApplyBoxMapping"
+              },
+              {
+                "title": "Coordenades UV per projecció esfèrica",
+                "command": "ApplySphericalMapping"
+              },
+              {
+                "title": "Copia el material de l’objecte de referència",
+                "command": "ObjectMatchMaterial"
+              },
+              {
+                "title": "Copia els canals de projecció de la referència",
+                "command": "MatchMapping"
+              },
+              {
+                "title": "Desactiva la textura Bitmap",
+                "command": "MaterialBitmapOff"
+              },
+              {
+                "title": "Desactiva la textura Bump",
+                "command": "MaterialBumpOff"
+              },
+              {
+                "title": "Desactiva la textura Environment",
+                "command": "MaterialEnvironmentOff"
+              },
+              {
+                "title": "Desactiva la textura Transparency",
+                "command": "MaterialTransparencyOff"
+              },
+              {
+                "title": "Duplica un estil d’anotació",
+                "command": "DupAnnotationStyle"
+              },
+              {
+                "title": "Elimina el canal de projecció dels objectes",
+                "command": "RemoveMappingChannel"
+              }
+            ]
+          },
+          {
+            "title": "E–T · 2",
+            "children": [
+              {
+                "title": "Estils d’anotació del document",
+                "command": "DocumentAnnotationStyles"
+              },
+              {
+                "title": "Extreu la geometria de projecció a la capa actual",
+                "command": "ExtractCustomMappingObject"
+              },
+              {
+                "title": "Orienta la textura respecte de l’objecte",
+                "command": "ApplyOCSMapping"
+              },
+              {
+                "title": "Pren el material de la capa",
+                "command": "ObjectMaterialFromLayer"
+              },
+              {
+                "title": "Selecciona anotacions amb propietats d’estil substituïdes",
+                "command": "SelDimOverride"
+              },
+              {
+                "title": "Selecciona anotacions per nom de lletra",
+                "command": "SelFontUse"
+              },
+              {
+                "title": "Torna a llegir les textures de les vistes",
+                "command": "RefreshAllTextures"
+              },
+              {
+                "title": "Trama del patró actual en una cara plana o un contorn tancat",
+                "command": "Hatch"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Llums, càmera i calibratge",
+        "children": [
+          {
+            "title": "Calibra la mida física de la pantalla amb una regla",
+            "command": "Zoom1To1Calibrate"
+          },
+          {
+            "title": "Crea un focus des de la càmera de la vista",
+            "command": "EditLightByLookingNew"
+          },
+          {
+            "title": "Dibuixa la direcció especular del llum per a aquesta vista",
+            "command": "EditLightByHighlightLine"
+          },
+          {
+            "title": "Inclina la vista al voltant de la direcció de mirada",
+            "command": "TiltView"
+          },
+          {
+            "title": "Mostra una unitat del model a escala física 1:1",
+            "command": "Zoom1To1"
+          },
+          {
+            "title": "Orienta la càmera segons la normal a la superfície indicada",
+            "command": "OrientCameraToSrf"
+          },
+          {
+            "title": "Orienta un focus mirant per la seva càmera",
+            "command": "EditLightByLooking"
+          },
+          {
+            "title": "Situa el reflex d’un llum al punt de superfície triat",
+            "command": "EditLightByHighlight"
+          },
+          {
+            "title": "Situa la càmera al focus i iguala el seu angle de con",
+            "command": "SetViewToSpotlight"
+          }
+        ]
+      },
+      {
+        "title": "Animació de la càmera",
+        "children": [
+          {
+            "title": "Anima la càmera i el seu blanc amb corbes o punts fixos",
+            "command": "SetPathAnimation"
+          },
+          {
+            "title": "Avança un fotograma",
+            "command": "ViewNextFrame"
+          },
+          {
+            "title": "Configura una volta al voltant del blanc de càmera",
+            "command": "SetTurnTableAnimation"
+          },
+          {
+            "title": "Desa les captures de la vista com a PNG numerats en un ZIP",
+            "command": "RecordAnimation"
+          },
+          {
+            "title": "Estudi solar d’un dia",
+            "command": "SetOneDaySunAnimation"
+          },
+          {
+            "title": "Estudi solar estacional",
+            "command": "SetSeasonalSunAnimation"
+          },
+          {
+            "title": "Mostra el primer fotograma",
+            "command": "ViewFirstFrame"
+          },
+          {
+            "title": "Mostra l’últim fotograma",
+            "command": "ViewLastFrame"
+          },
+          {
+            "title": "Mostra un fotograma concret",
+            "command": "ViewFrameNumber"
+          },
+          {
+            "title": "Mou la càmera per una corba mirant en la direcció del recorregut",
+            "command": "SetFlythroughAnimation"
+          },
+          {
+            "title": "Previsualitza el recorregut de la càmera",
+            "command": "PlayAnimation"
+          },
+          {
+            "title": "Retrocedeix un fotograma",
+            "command": "ViewPreviousFrame"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Finestra",
+    "children": [
+      {
+        "title": "Minimitza",
+        "native": "minimize",
+        "key": "m"
+      },
+      {
+        "title": "Amplia",
+        "native": "zoom"
+      },
+      {
+        "title": "Pantalla completa",
+        "native": "fullScreen"
+      },
+      {
+        "title": "Posa-ho tot al davant",
+        "native": "front"
+      },
+      {},
+      {
+        "title": "Panells",
+        "children": [
+          {
+            "title": "Capes",
+            "command": "LayersPanel"
+          },
+          {
+            "title": "Propietats",
+            "command": "PropertiesPanel"
+          },
+          {
+            "title": "Vistes desades",
+            "command": "NamedViewsPanel"
+          },
+          {
+            "title": "Objectes",
+            "command": "ObjectsPanel"
+          }
+        ]
+      },
+      {},
+      {
+        "title": "Contenidors i disposició de la finestra",
+        "children": [
+          {
+            "title": "Activa o desactiva SmartTrack",
+            "command": "SmartTrackToggle"
+          },
+          {
+            "title": "Barra lateral",
+            "command": "ContainerRail"
+          },
+          {
+            "title": "Barra lateral de malla",
+            "command": "ContainerMesh"
+          },
+          {
+            "title": "Barra lateral de renderització",
+            "command": "ContainerRender"
+          },
+          {
+            "title": "Barra lateral de sòlids",
+            "command": "ContainerSolids"
+          },
+          {
+            "title": "Barra lateral de superfícies",
+            "command": "ContainerSurface"
+          },
+          {
+            "title": "Barra lateral SubD",
+            "command": "ContainerSubD"
+          },
+          {
+            "title": "Barres estàndard",
+            "command": "ContainerTools"
+          },
+          {
+            "title": "Clàssic (Mac)",
+            "command": "LayoutMac"
+          },
+          {
+            "title": "Clàssic (Windows)",
+            "command": "LayoutWindows"
+          },
+          {
+            "title": "Contenidor dret",
+            "command": "ContainerRight"
+          },
+          {
+            "title": "Desa la disposició actual",
+            "command": "SaveWindowLayout"
+          },
+          {
+            "title": "Dibuix",
+            "command": "LayoutDrafting"
+          },
+          {
+            "title": "Dibuix de corbes",
+            "command": "ContainerCurve"
+          },
+          {
+            "title": "Filtres de selecció",
+            "command": "ContainerFilters"
+          },
+          {
+            "title": "Gestiona els contenidors",
+            "command": "Containers"
+          },
+          {
+            "title": "Gestiona les disposicions desades",
+            "command": "WindowLayout"
+          },
+          {
+            "title": "Historial d’ordres",
+            "command": "ContainerHistory"
+          },
+          {
+            "title": "Mostra les referències sota el cursor",
+            "command": "ToggleSnapCursor"
+          },
+          {
+            "title": "Predeterminat",
+            "command": "LayoutDefault"
+          },
+          {
+            "title": "Principal",
+            "command": "ContainerMain"
+          },
+          {
+            "title": "Referències a objectes",
+            "command": "ContainerOsnap"
+          },
+          {
+            "title": "Renderització",
+            "command": "LayoutRendering"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Ajuda",
+    "children": [
+      {
+        "title": "Dreceres i accessibilitat…",
+        "command": "KeyboardShortcuts"
+      },
+      {},
+      {
+        "title": "Mostra la informació del sistema i del renderitzador",
+        "command": "SystemInfo"
+      }
+    ]
+  }
 ]

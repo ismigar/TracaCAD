@@ -1,61 +1,57 @@
-/* The cell names address the original Mac resources independently of source drawing order. */
-:root {--rhino-panel-art:none}
-:root[data-theme=dark] {--rhino-panel-art:none}
+/* Original symbolic icons for Traça panels and snaps. No external atlas. */
 [data-rhino-panel-icon] {
-  --p-size:var(--panel-icon-size,16px);--p-grid:calc(var(--p-size) * 1.125);display:inline-block;flex:none;box-sizing:content-box;width:var(--p-size);height:var(--p-size);
-  background-image:var(--rhino-panel-art);background-repeat:no-repeat;pointer-events:none;vertical-align:middle;
-  background-size:calc(8 * var(--p-grid)) calc(7 * var(--p-grid));
-  background-position:calc(-1 * var(--p-col) * var(--p-grid)) calc(-1 * var(--p-row) * var(--p-grid));
+  --p-size:var(--panel-icon-size,16px);
+  display:inline-block;flex:none;width:var(--p-size);height:var(--p-size);
+  background-color:var(--panel-glyph-color,currentColor);
+  mask:var(--panel-glyph) center / contain no-repeat;
+  -webkit-mask:var(--panel-glyph) center / contain no-repeat;
+  pointer-events:none;vertical-align:middle;
 }
-[data-rhino-panel-icon^="snap-"] {--p-size:var(--panel-icon-size,18px);--p-grid:var(--p-size)}
-[data-rhino-panel-icon="layer-new"] {--p-col:0;--p-row:0}
-[data-rhino-panel-icon="layer-child"] {--p-col:1;--p-row:0}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-child"] {--p-col:1;--p-row:5}
-[data-rhino-panel-icon="layer-delete"] {--p-col:2;--p-row:0}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-delete"] {--p-col:2;--p-row:5}
-[data-rhino-panel-icon="layer-purge"] {--p-col:3;--p-row:0}
-[data-rhino-panel-icon="layer-copy"] {--p-col:4;--p-row:0}
-[data-rhino-panel-icon="layer-up"] {--p-col:5;--p-row:0}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-up"] {--p-col:3;--p-row:5}
-[data-rhino-panel-icon="layer-down"] {--p-col:6;--p-row:0}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-down"] {--p-col:4;--p-row:5}
-[data-rhino-panel-icon="layer-back"] {--p-col:7;--p-row:0}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-back"] {--p-col:5;--p-row:5}
-[data-rhino-panel-icon="layer-filter"] {--p-col:0;--p-row:1}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-filter"] {--p-col:6;--p-row:5}
-[data-rhino-panel-icon="layer-table"] {--p-col:1;--p-row:1}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-table"] {--p-col:7;--p-row:5}
-[data-rhino-panel-icon="layer-menu"] {--p-col:2;--p-row:1}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-menu"] {--p-col:0;--p-row:6}
-[data-rhino-panel-icon="layer-help"] {--p-col:3;--p-row:1}
-[data-rhino-panel-icon="layer-current"] {--p-col:4;--p-row:1}
-[data-rhino-panel-icon="layer-on"] {--p-col:5;--p-row:1}
-[data-rhino-panel-icon="layer-off"] {--p-col:6;--p-row:1}
-[data-rhino-panel-icon="layer-lock"] {--p-col:7;--p-row:1}
-[data-rhino-panel-icon="layer-unlock"] {--p-col:0;--p-row:2}
-[data-rhino-panel-icon="layer-change-current"] {--p-col:1;--p-row:2}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="layer-change-current"] {--p-col:1;--p-row:6}
-[data-rhino-panel-icon="panel-layers"] {--p-col:2;--p-row:2}
-[data-rhino-panel-icon="panel-materials"] {--p-col:3;--p-row:2}
-[data-rhino-panel-icon="panel-properties"] {--p-col:4;--p-row:2}
-[data-rhino-panel-icon="panel-display"] {--p-col:5;--p-row:2}
-[data-rhino-panel-icon="panel-layouts"] {--p-col:6;--p-row:2}
-[data-rhino-panel-icon="panel-render"] {--p-col:7;--p-row:2}
-[data-rhino-panel-icon="panel-help"] {--p-col:0;--p-row:3}
-[data-rhino-panel-icon="snap-end"] {--p-col:1;--p-row:3}
-[data-rhino-panel-icon="snap-near"] {--p-col:2;--p-row:3}
-[data-rhino-panel-icon="snap-point"] {--p-col:3;--p-row:3}
-[data-rhino-panel-icon="snap-mid"] {--p-col:4;--p-row:3}
-[data-rhino-panel-icon="snap-center"] {--p-col:5;--p-row:3}
-[data-rhino-panel-icon="snap-int"] {--p-col:6;--p-row:3}
-[data-rhino-panel-icon="snap-perp"] {--p-col:7;--p-row:3}
-[data-rhino-panel-icon="snap-tan"] {--p-col:0;--p-row:4}
-[data-rhino-panel-icon="snap-quad"] {--p-col:1;--p-row:4}
-[data-rhino-panel-icon="snap-knot"] {--p-col:2;--p-row:4}
-[data-rhino-panel-icon="snap-vertex"] {--p-col:3;--p-row:4}
-[data-rhino-panel-icon="snap-project"] {--p-col:4;--p-row:4}
-[data-rhino-panel-icon="snap-disable"] {--p-col:5;--p-row:4}
-[data-rhino-panel-icon="panel-options"] {--p-col:6;--p-row:4}
-:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon="panel-options"] {--p-col:2;--p-row:6}
-[data-rhino-panel-icon="panel-add"] {--p-col:7;--p-row:4}
-[data-rhino-panel-icon="panel-objects"] {--p-col:0;--p-row:5}
+[data-rhino-panel-icon^="snap-"] {--p-size:var(--panel-icon-size,18px)}
+#panel-tabs [data-rhino-panel-icon="panel-layers"] {--panel-glyph-color:#67a995}
+#panel-tabs [data-rhino-panel-icon="panel-materials"] {--panel-glyph-color:#ad86cf}
+#panel-tabs [data-rhino-panel-icon="panel-objects"] {--panel-glyph-color:#6e9bd7}
+#panel-tabs [data-rhino-panel-icon="panel-layouts"] {--panel-glyph-color:#af924d}
+#panel-tabs [data-rhino-panel-icon="panel-render"] {--panel-glyph-color:#d28d5a}
+:is(button:disabled,[aria-disabled=true]) [data-rhino-panel-icon] {opacity:.42}
+[data-rhino-panel-icon="panel-add"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204%20V20%20M4%2012%20H20%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-options"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202%20V5%20M12%2019%20V22%20M2%2012%20H5%20M19%2012%20H22%20M5%205%20L7%207%20M17%2017%20L19%2019%20M5%2019%20L7%2017%20M17%207%20L19%205%20M12%206%20A6%206%200%201%200%2012%2018%20A6%206%200%201%200%2012%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-layers"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%208%20L12%203%20L22%208%20L12%2013%20Z%20M2%2012%20L12%2017%20L22%2012%20M2%2016%20L12%2021%20L22%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-materials"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203%20A9%209%200%201%200%2012%2021%20A9%209%200%201%200%2012%203%20M4%2014%20Q12%2017%2019%207%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-objects"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%208%20L12%203%20L21%208%20V17%20L12%2022%20L3%2017%20Z%20M3%208%20L12%2013%20L21%208%20M12%2013%20V22%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-properties"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205%20H21%20M6%203%20V7%20M3%2012%20H21%20M15%2010%20V14%20M3%2019%20H21%20M9%2017%20V21%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-display"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204%20H21%20V17%20H3%20Z%20M8%2021%20H16%20M12%2017%20V21%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-layouts"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%203%20H20%20V21%20H4%20Z%20M7%206%20H17%20V15%20H7%20Z%20M7%2018%20H13%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-render"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%207%20H7%20L9%204%20H15%20L17%207%20H22%20V20%20H2%20Z%20M12%209%20A4%204%200%201%200%2012%2017%20A4%204%200%201%200%2012%209%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="panel-help"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2012%20A9%209%200%201%200%2021%2012%20A9%209%200%201%200%203%2012%20M9%208%20Q9%205%2013%206%20Q17%207%2014%2010%20L12%2013%20M12%2017%20H12.1%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-new"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2010%20L10%206%20L17%2010%20L10%2014%20Z%20M3%2014%20L10%2018%20L17%2014%20M18%202%20V9%20M14.5%205.5%20H21.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-child"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%204%20V13%20H12%20M15%2010%20V19%20M10%2015%20H20%20M7%205%20L12%207%20L17%205%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-delete"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%206%20H19%20M8%206%20V3%20H16%20V6%20M7%206%20L8%2021%20H16%20L17%206%20M10%209%20V17%20M14%209%20V17%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-purge"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2018%20L15%205%20L19%209%20L9%2021%20Z%20M9%2012%20L14%2016%20M18%202%20V5%20M16%203.5%20H20%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-copy"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%203%20H14%20V15%20H3%20Z%20M10%209%20H21%20V21%20H10%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-up"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2020%20V4%20M5%2011%20L12%204%20L19%2011%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-down"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204%20V20%20M5%2013%20L12%2020%20L19%2013%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-back"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2012%20L10%205%20M3%2012%20L10%2019%20M3%2012%20H21%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-filter"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M10%203%20A7%207%200%201%200%2010%2017%20A7%207%200%201%200%2010%203%20M15%2015%20L22%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-table"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204%20H21%20V20%20H3%20Z%20M3%209%20H21%20M3%2014%20H21%20M10%204%20V20%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-menu"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%206%20H20%20M4%2012%20H20%20M4%2018%20H20%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-current"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2012%20L9%2017%20L20%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-on"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2012%20Q12%201%2022%2012%20Q12%2023%202%2012%20Z%20M12%209%20A3%203%200%201%200%2012%2015%20A3%203%200%201%200%2012%209%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-off"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2012%20Q12%201%2022%2012%20Q12%2023%202%2012%20Z%20M4%203%20L21%2021%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-lock"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%2010%20H18%20V21%20H6%20Z%20M8%2010%20V7%20A4%204%200%200%201%2016%207%20V10%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-unlock"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%2010%20H18%20V21%20H6%20Z%20M8%2010%20V7%20A4%204%200%200%201%2016%207%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-change-current"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2016%20L10%2012%20L17%2016%20L10%2020%20Z%20M18%202%20V11%20M14%207%20L18%2011%20L22%207%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-end"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2018%20L19%206%20M17%204%20H21%20V8%20H17%20Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-near"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2016%20L21%208%20M12%2013%20L16%2017%20M17%2015%20L15%2019%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-point"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M10%2010%20H14%20V14%20H10%20Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-mid"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2017%20L21%207%20M9%2015%20L12%208%20L15%2015%20Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-center"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204%20A8%208%200%201%200%2012%2020%20A8%208%200%201%200%2012%204%20M9%2012%20H15%20M12%209%20V15%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-int"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%203%20L21%2021%20M3%2021%20L21%203%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-perp"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2019%20H21%20M8%2019%20V4%20M8%2012%20H15%20V19%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-tan"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%208%20H21%20M12%208%20A7%207%200%201%200%2012%2022%20A7%207%200%201%200%2012%208%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-quad"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203%20A9%209%200%201%200%2012%2021%20A9%209%200%201%200%2012%203%20M3%209%20V15%20M9%203%20H15%20M21%209%20V15%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-knot"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2018%20Q12%201%2021%2017%20M10%207%20H14%20V11%20H10%20Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-vertex"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2017%20L12%206%20L21%2017%20M10%204%20H14%20V8%20H10%20Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-project"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2018%20H21%20M12%203%20V16%20M8%2012%20L12%2016%20L16%2012%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="snap-disable"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203%20A9%209%200%201%200%2012%2021%20A9%209%200%201%200%2012%203%20M5%205%20L19%2019%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+[data-rhino-panel-icon="layer-help"]{--panel-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2012%20A9%209%200%201%200%2021%2012%20A9%209%200%201%200%203%2012%20M9%208%20Q9%205%2013%206%20Q17%207%2014%2010%20L12%2013%20M12%2017%20H12.1%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
