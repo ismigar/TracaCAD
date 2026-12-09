@@ -4,7 +4,14 @@ Això no és una declaració de redistribució resolta per al conjunt del paquet
 
 AppImage runtime: AppImageKit effcebc1d81c5e174a48b870cb420f490fb5fb4d
 https://github.com/AppImage/AppImageKit/tree/effcebc1d81c5e174a48b870cb420f490fb5fb4d
-Inclou squashfuse 0.1.100: https://github.com/vasi/squashfuse/tree/0.1.100
+La recepta exacta del runtime declara libappimage 13f401a, squashfuse (0.1.100,
+commit 1f98030 amb pedaços del build) i liblzma de XZ 5.2.3. S’adjunten els avisos.
+https://github.com/AppImage/AppImageKit/blob/effcebc1d81c5e174a48b870cb420f490fb5fb4d/src/build-runtime.cmake
+https://github.com/AppImage/libappimage/tree/13f401a4a384ec59ec9a144e2a7006adf751571f
+https://github.com/AppImage/libappimage/blob/13f401a4a384ec59ec9a144e2a7006adf751571f/cmake/dependencies.cmake
+https://github.com/vasi/squashfuse/tree/1f98030
+https://github.com/tukaani-project/xz/tree/v5.2.3
+libz i FUSE 2 en execució normal els aporta el sistema, no s’empaqueten.
 Runtime i launcher empaquetats pel toolset appimage-12.0.1:
 https://github.com/electron-userland/electron-builder-binaries/releases/tag/appimage-12.0.1
 Suma de l’arxiu oficial:
