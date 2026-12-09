@@ -67,6 +67,22 @@ try {
       level='Packaged executable; NSIS installation not tested'
     }
   }
+  const expectedNotices={
+    linux:['AppImageKit-MIT.txt','squashfuse-0.1.100-LICENSE.txt','Rhino3dm-8.6.0-MIT.txt','Linux-fonts-i-avisos.txt'],
+    win32:['NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt','UAC-License.txt','nsis7z-19.00-License.txt',
+      'StdUtils-1.14-LGPL.txt','StdUtils-1.14-LGPL-clarification.txt','StdUtils-1.14-RHash.txt','StdUtils-1.14-BLAKE2.txt'],
+  }
+  for(const name of expectedNotices[process.platform]??[]){
+    const expected=readFileSync(resolve(root,'tools/desktop-packaging/notices',name))
+    const actual=readFileSync(resolve(resources,'traca-web/Licenses/desktop',name))
+    assert.deepEqual(actual,expected,'Avís de tercer absent o alterat: '+name)
+  }
+  if(process.platform==='linux'){
+    const lib=resolve(scratch,'squashfs-root/usr/lib')
+    let files=[]
+    try{files=readdirSync(lib)}catch(e){if(e.code!=='ENOENT')throw e}
+    assert.deepEqual(files,[],'L’AppImage porta biblioteques del sistema no esperades')
+  }
   const actualWeb=createHash('sha256').update(readFileSync(resolve(resources,'traca-web/app.js'))).digest('hex')
   assert.equal(actualWeb,buildSource.webSha256,'Els recursos empaquetats no coincideixen amb la compilació.')
   const fixture=resolve(scratch,'fixtures')

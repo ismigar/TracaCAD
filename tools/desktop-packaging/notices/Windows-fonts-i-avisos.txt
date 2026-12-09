@@ -13,7 +13,23 @@ StdUtils.dll, UAC.dll i nsis7z.dll provenen del toolset nsis-resources 3.4.1.
 https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-resources-3.4.1
 Suma de l’arxiu oficial:
 593a9a92ef958321293ac6a2ee61e64bf1bd543142a5bd6b3d310709cc924103
-Continua pendent verificar les fonts i avisos corresponents de tots tres DLL,
-la procedència d’elevate.exe i els termes redistribuïbles de d3dcompiler_47.dll.
+Les tres DLL coincideixen byte a byte amb les x86-unicode del toolset 2.0.4, que
+inclou els avisos exactes; aquests acompanyen el paquet amb les seves pròpies llicències.
+https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis%402.0.4
+
+Fonts i binaris originals (SHA-256 i URLs fixats al build del toolset):
+https://github.com/electron-userland/electron-builder-binaries/blob/86fee8e23303809781a28d44d784dd9c24ddce25/packages/nsis/assets/nsis-windows.sh
+StdUtils 1.14 — https://github.com/lordmulder/stdutils/tree/1.14
+https://github.com/lordmulder/stdutils/releases/download/1.14/StdUtils.2018-10-27.zip
+3ffe893dc7477fdb1cac551a86ae017509e1f2d0ebdc7185fd0fbaf20870688c
+UAC — https://nsis.sourceforge.io/UAC_plug-in
+https://nsis.sourceforge.io/mediawiki/images/8/8f/UAC.zip
+20e3192af5598568887c16d88de59a52c2ce4a26e42c5fb8bee8105dcbbd1760
+nsis7z 19.00 — https://nsis.sourceforge.io/Nsis7z_plug-in
+https://nsis.sourceforge.io/mediawiki/images/6/69/Nsis7z_19.00.7z
+6f2f3730049926f40442ee0c8b7d3e3dee7ace544d82467ff8059ea3f4201c58
+
+Continua pendent la font/llicència original de la variant d’elevate.exe del 2007
+i els termes redistribuïbles de d3dcompiler_47.dll 10.0.28000.2270.
 Inventari detallat:
 https://github.com/ismigar/TracaCAD/blob/main/docs/inventari-distribucio-preview.3.md

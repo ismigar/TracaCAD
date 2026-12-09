@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { prepareLinuxAppImageToolset } from './linux-appimage-toolset.mjs'
 
 const here=dirname(fileURLToPath(import.meta.url))
 const root=resolve(here,'../..')
@@ -41,7 +42,10 @@ const [platform,arch,targets]=variant
 const resources=[{from:web,to:'traca-web',filter:['**/*']}]
 const additionalNotices={
   'linux-x64':['AppImageKit-MIT.txt','squashfuse-0.1.100-LICENSE.txt','Rhino3dm-8.6.0-MIT.txt','Linux-fonts-i-avisos.txt'],
-  'win32-x64':['NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt'],
+  'win32-x64':[
+    'NSIS-3.0.4.1-COPYING.txt','Windows-fonts-i-avisos.txt','UAC-License.txt','nsis7z-19.00-License.txt',
+    'StdUtils-1.14-LGPL.txt','StdUtils-1.14-LGPL-clarification.txt','StdUtils-1.14-RHash.txt','StdUtils-1.14-BLAKE2.txt',
+  ],
 }
 if(additionalNotices[key]){
   const notices=resolve(here,'notices')
@@ -61,29 +65,40 @@ if(nativeVariants[key]){
   resources.push({from:native,to:'traca-native',filter:files})
 }
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
-await build({
-  projectDir:desktop,
-  publish:'never',
-  targets:platform.createTarget(targets,arch),
-  config:{
-    appId:'org.tracacad.desktop.preview',
-    productName:'Traca CAD Desktop',
-    executableName:'traca-cad-desktop',
-    copyright:'Copyright © 2026 Traça CAD contributors',
-    electronVersion,
-    npmRebuild:false,
-    asar:true,
-    files:['*.cjs','package.json','!*.test.cjs'],
-    extraResources:resources,
-    directories:{output},
-    artifactName:'Traca-CAD-Desktop-${version}-${os}-${arch}.${ext}',
-    mac:{identity:'-',hardenedRuntime:false,notarize:false},
-    dmg:{sign:false},
-    win:{signAndEditExecutable:false},
-    nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
-    linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
-  },
-})
+const previousToolset=process.env.APPIMAGE_TOOLS_PATH
+const appImage=key==='linux-x64'?prepareLinuxAppImageToolset():null
+if(appImage)process.env.APPIMAGE_TOOLS_PATH=appImage.toolset
+try {
+  await build({
+    projectDir:desktop,
+    publish:'never',
+    targets:platform.createTarget(targets,arch),
+    config:{
+      appId:'org.tracacad.desktop.preview',
+      productName:'Traca CAD Desktop',
+      executableName:'traca-cad-desktop',
+      copyright:'Copyright © 2026 Traça CAD contributors',
+      electronVersion,
+      npmRebuild:false,
+      asar:true,
+      files:['*.cjs','package.json','!*.test.cjs'],
+      extraResources:resources,
+      directories:{output},
+      artifactName:'Traca-CAD-Desktop-${version}-${os}-${arch}.${ext}',
+      mac:{identity:'-',hardenedRuntime:false,notarize:false},
+      dmg:{sign:false},
+      win:{signAndEditExecutable:false},
+      nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false},
+      linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
+    },
+  })
+} finally {
+  if(appImage){
+    appImage.cleanup()
+    if(previousToolset===undefined)delete process.env.APPIMAGE_TOOLS_PATH
+    else process.env.APPIMAGE_TOOLS_PATH=previousToolset
+  }
+}
 
 if(revision()!==commit)throw new Error('El codi ha canviat durant l’empaquetament.')
 const webSha256=createHash('sha256').update(readFileSync(resolve(web,'app.js'))).digest('hex')
