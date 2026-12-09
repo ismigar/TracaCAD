@@ -1,6 +1,6 @@
 # Distribució de Traça CAD
 
-El codi font validat és públic a [ismigar/TracaCAD](https://github.com/ismigar/TracaCAD), amb un historial nou. Les versions anteriors, els models personals i els instal·ladors antics no formen part d'aquest repositori. No hi ha cap instal·lador públic.
+El codi font validat és públic a [ismigar/TracaCAD](https://github.com/ismigar/TracaCAD), amb un historial nou. Les versions anteriors, els models personals i els instal·ladors antics no formen part d'aquest repositori. El DMG d’Apple Silicon es publica com a [preversió](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1), no com a versió estable.
 
 Per contribuir, cloneu la branca pública `main` en una carpeta nova. No hi pugeu branques, etiquetes ni historial de l'antic repositori, encara que la còpia antiga apunti al mateix URL.
 
@@ -49,6 +49,12 @@ es pot generar el mateix informe sense convertir la revisió pendent en
 un error del procés. El control és informatiu per a la còpia privada i
 obligatori abans de distribuir; no verifica per si sol tots els drets ni
 aprova una publicació.
+
+## Prova del DMG en un entorn net
+
+La [prova en dues màquines virtuals noves de GitHub](https://github.com/ismigar/TracaCAD/actions/runs/48340310955) va descarregar el DMG públic sense iniciar sessió, en va comprovar l’empremta i va copiar l’app fora de la imatge muntada. En macOS 15.8.2 i 26.7.2 Apple Silicon, sense Rhino ni Blender, l’app va obrir i tornar a desar el Loft de prova, preservant els quatre objectes i el registre d’historial.
+
+La comprovació de Gatekeeper va rebutjar la preversió no notaritzada en ambdós casos. L’obertura automatitzada no valida la primera obertura des del Finder ni la compatibilitat de totes les ordres.
 
 ## Preparar i verificar un paquet local
 

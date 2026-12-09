@@ -2,7 +2,7 @@
 
 Traça CAD és un modelador 3D amb edició de fitxers `.3dm` i un editor de grafs paramètrics. És un projecte independent i no està afiliat a McNeel.
 
-Aquest és el repositori públic del codi font. El codi propi s’ofereix sota [GPL-3.0-only](LICENSE); les biblioteques, fonts i dades de tercers conserven les seves [llicències i avisos](NOTICE.md). Encara no hi ha cap instal·lador públic.
+Aquest és el repositori públic del codi font. El codi propi s’ofereix sota [GPL-3.0-only](LICENSE); les biblioteques, fonts i dades de tercers conserven les seves [llicències i avisos](NOTICE.md). La [preversió del DMG](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1) és pública. Està signada localment i no està notaritzada.
 
 ## Començar
 
@@ -25,7 +25,7 @@ Traça no executa complements externs de Rhino o Grasshopper. La importació loc
 
 ## Aplicació de macOS i render
 
-El repositori inclou el [codi i les instruccions per compilar l’app nativa de macOS per a Apple Silicon](docs/app-nativa-mac.md). La compilació genera una app local de prova, no un instal·lador públic.
+El repositori inclou el [codi i les instruccions per compilar l’app nativa de macOS per a Apple Silicon](docs/app-nativa-mac.md). La compilació genera una còpia local. Per descarregar el DMG precompilat, consulta [GitHub Releases](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1). És per a Apple Silicon amb macOS 14 o posterior.
 
 El render de Cycles és opcional: Traça pot exportar l’escena i utilitzar un [Blender instal·lat al teu ordinador](docs/render-blender.md).
 

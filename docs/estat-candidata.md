@@ -1,6 +1,6 @@
 # Comprovacions de la candidata GPLv3
 
-2026-12-09. Comprovacions del codi font publicat i dels paquets de prova locals. Encara no hi ha cap instal·lador públic.
+2026-12-09. Comprovacions del codi font publicat i dels paquets de prova locals. Hi ha un [DMG públic de preversió](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1), no notaritzat ni marcat com a estable.
 
 - 29 proves amb una instal·lació neta; auditoria dels catàlegs i del conjunt
   OEIS; llicències de les dependències del paquet identificades.
@@ -18,6 +18,5 @@
   S’han reemprat les biblioteques estàtiques de la imatge. No és una compilació
   de zero de totes les biblioteques C++ ni una determinació jurídica.
 
-El DMG de prova i els binaris precompilats no formen part de la publicació del
-codi font. Una futura demo allotjada també distribuiria el WASM i requeriria
+El DMG de preversió, els avisos i els arxius de codi font es distribueixen per separat a GitHub Releases. Una futura demo allotjada també distribuiria el WASM i requeriria
 una revisió separada.
