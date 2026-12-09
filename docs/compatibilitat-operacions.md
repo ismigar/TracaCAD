@@ -9,8 +9,8 @@ Objectiu: continuar el treball amb **un únic 3DM v8**, sense barrejar els nivel
 | **Symmetry**, corba oberta i continuïtat de posició | Sí. La meitat reflectida segueix la font. | Sí: després d’editar a Rhino, la corba passa a `[0,3,2] → [-6,7,2]`; el retorn recalcula i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractIsoCurve**, superfície d’una cara i domini complet | Sí. La corba conserva el paràmetre relatiu en moure la superfície. | Sí: després d’editar a Rhino, els extrems són `[0,1,2] → [8,1,2]`; Traça torna a editar i conserva l’identificador. | Pendent de provar amb l’app. |
 | **ExtractClippingSlices**, tall pla d’una esfera | Sí. En moure l’esfera 1 mm en X, el tall es mou 1 mm en X; conserva la identitat. | Rhino obre geometria i detecta el registre. El tall **no** ha seguit l’edició en la prova de Rhino executada; no s’ha verificat el recàlcul en Rhino. | Pendent de provar amb l’app. |
-| **Mirror**, còpia d’una línia amb pla fix | Sí, a partir d’un registre natiu de Rhino v8 reconegut. | Sí: la línia segueix l’entrada de Z=2 a Z=4. | Pendent de provar. |
-| **ExtrudeCrv**, un rectangle horitzontal tancat, direcció +Z i sense tapes | Sí, a partir d’un registre natiu de Rhino v8 amb les opcions del cas verificat. | Sí: l’extrusió passa de Z=2–6 a Z=4–8. | Pendent de provar. |
+| **Mirror**, còpia d’una línia, polilínia oberta, NURBS oberta o caixa B-rep amb pla fix | Sí, a partir d’un registre natiu de Rhino v8 reconegut. | Sí, inclòs un pla desplaçat. El sòlid manté el volum de 27 unitats cúbiques i l’orientació cap enfora. | Pendent de provar. |
+| **ExtrudeCrv**, direcció +Z amb una polilínia horitzontal, un cercle o una NURBS tancada no periòdica | Sí, per als registres natius verificats, amb o sense tapes en els casos indicats. | Sí: la polilínia tancada i la NURBS mantenen les dues tapes, i l’extrusió circular de dos costats passa de Z=−2–6 a Z=0–8. | Pendent de provar. |
 | Registre desconegut o amb una peça d’origen absent | **Preservat, no recalculable**. Es bloqueja desar si la sortida perd el registre. | Es conserva el registre, no es promet el recàlcul. | Mateix límit. |
 | 3DM sense historial natiu | **Només geometria** pel que fa a Rhino. Pot contenir historial propi de Traça. | L’extrusió bessona generada a Rhino 8 sense gravar historial s’obre com a geometria sola. | Mateix límit. |
 
@@ -116,20 +116,36 @@ TRACA_RHINO8_PROOF_MIRROR=/tmp/traca-rhino8-prova-nova node --test tests/rhino8-
 
 ### Mirall i extrusió amb recàlcul a Traça
 
-El codi nou adopta dos casos limitats d’historial **creat a Rhino**. No
+El codi nou adopta variants verificades de dues ordres d’historial **creat a Rhino**. No
 genera registres natius nous per a aquestes dues ordres de Traça.
 Quan s’edita la font, desa la geometria i conserva el registre original
 byte a byte en el mateix **.3dm v8**. Els fitxers amb una variant no
 reconeguda, una referència absent o geometria que no concorda amb el
-registre es conserven sense prometre recàlcul. Per exemple, no es dona
-suport aquí a miralls de superfícies o subcorbes, ni a extrusions amb
-tapes, dos costats, conicitat, direcció obliqua o perfils múltiples.
+registre es conserven sense prometre recàlcul. El mirall requereix una
+reflexió plana fixa i un objecte complet. En sòlids, s’adopta una B-rep
+simple amb sis cares planes d’un únic contorn, dotze arestes rectes i
+vuit vèrtexs valents a tres arestes. La prova verifica que es conserva
+el volum, l’orientació cap enfora i el mateix identificador. No inclou
+sòlids complexos, superfícies obertes, subcorbes o plans vinculats a un
+altre objecte.
+
+L’extrusió exigeix un perfil horitzontal únic i els camps verificats
+(distància positiva en direcció +Z). En un cercle, la paret conserva
+la representació NURBS racional exacta, sense poligonització. També
+s’ha provat una NURBS de grau 3, tancada i no periòdica. En canvi, la
+sonda amb perfil **periòdic** va detectar que Rhino canvia els nusos
+a la costura, mentre que el nucli de Traça conserva la distribució
+periòdica. No es dona per equivalent només perquè visualment coincideixi:
+es manté el registre sense recàlcul. S’aplica la mateixa protecció a
+direcció obliqua, distància negativa, conicitat, dos costats sense
+tapes i perfils múltiples.
 
 La implementació és pròpia, a partir de fitxers sintètics creats amb Rhino
 8.37 i de les referències públiques de McNeel:
 [Transform.Mirror](https://developer.rhino3d.com/api/rhinocommon/rhino.geometry.transform/mirror),
 [ExtrudeCrv](https://docs.mcneel.com/rhino/8/help/en-us/commands/extrudecrv.htm)
-i [Extrusion](https://developer.rhino3d.com/api/rhinocommon/type/rhino.geometry.extrusion/).
+i [Extrusion](https://developer.rhino3d.com/api/rhinocommon/type/rhino.geometry.extrusion/)
+i [Brep.SolidOrientation](https://developer.rhino3d.com/api/rhinocommon/type/rhino.geometry.brep/?member=solidorientation).
 No distribueix els executables de Rhino, els fitxers de prova generats
 per Rhino ni el seu codi.
 
@@ -152,3 +168,19 @@ l’usuari. Després verifica el retorn amb les dues variables
 `TRACA_RHINO8_SIMPLE_INPUT` i `TRACA_RHINO8_SIMPLE_RETURN` (directori
 d’intercanvi) i el mateix test. El test també comprova que la desaparició
 de la font no s’anunciï com a recàlcul.
+
+Per repetir l’ampliació, copia `scripts/create-rhino8-simple-variants.py`
+a un directori nou. Executa-la amb `rhinocode script` a Rhino 8 en
+macOS: crea finestres separades per als models de prova, sense editar
+documents oberts prèviament, i només desa fitxers sintètics amb noms nous.
+Indica aquest directori amb `TRACA_RHINO8_SIMPLE_VARIANTS`. Indica un
+directori nou amb `TRACA_RHINO8_SIMPLE_EXCHANGE` per preparar l’anada,
+executa la sonda de verificació de Rhino des d’aquest directori i torna a
+executar el test amb `TRACA_RHINO8_SIMPLE_VARIANTS_RETURN` apuntant-hi.
+Les variants de l’ampliació verifiquen el recompte de tapes, els UUID,
+els límits geomètrics en els tres eixos i els bytes del registre natiu.
+
+Per provar també el sòlid, el cercle, la NURBS amb tapes i el control
+periòdic, indica el mateix directori d’entrada amb
+`TRACA_RHINO8_SIMPLE_SOLIDS` i el directori dels fitxers que retorna Rhino
+amb `TRACA_RHINO8_SIMPLE_SOLIDS_RETURN`.
