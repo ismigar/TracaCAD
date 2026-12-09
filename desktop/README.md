@@ -50,7 +50,8 @@ servir el seu pont propi, que aquesta ampliació no modifica.
 
 Obre un 3DM v9 que tingui estils de secció amb nom i executa `SectionStyles`.
 Tria un estil, edita el color visible i el factor de gruix de la vora, aplica el
-canvi i desa el 3DM. Els objectes i les capes que en fan ús mantenen el mateix
+canvi i desa el 3DM. Si el color és heretat, l’edició del gruix no el canvia
+llevat que marquis «Fixa un color de vora». Els objectes i les capes que en fan ús mantenen el mateix
 vincle, i no es modifica el patró de trama ni el fons. Es conserva el 3DM v9:
 no cal cap fitxer addicional. El flux no crea ni elimina estils, no canvia els
 estils assignats i no permet editar tots els camps de Rhino.

@@ -58,7 +58,7 @@ if (ipcRenderer.sendSync('traca:named-styles-available') === true) {
     const message = { operation, geometry: {archive3dm:version,opennurbs:0,data} }
     if (operation === 'section-styles-edit') {
       message.id = string(request.id,36)
-      message.color = string(request.color,7)
+      message.color = request.color===null?null:string(request.color,7)
       message.width = request.width
     }
     if (operation === 'section-styles-attach') {

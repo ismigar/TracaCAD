@@ -2,7 +2,7 @@
 #include <cstring>
 
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc != 2 && !(argc==3 && std::strcmp(argv[2],"inherited")==0)) return 2;
     ON::Begin();
     ONX_Model model;
     ON_DimStyle annotations(ON_DimStyle::Default);
@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
     ON_SectionStyle style;
     style.SetId(ON_UuidFromString("15cb40ac-3316-443a-bda0-6a36fa4cc001"));
     style.SetName(L"Secció de prova");
-    style.SetBoundaryColor(ON_Color(12, 34, 56), false);
+    if (argc==2) style.SetBoundaryColor(ON_Color(12, 34, 56), false);
     style.SetBoundaryWidthScale(2.5);
     style.SetHatchIndex(-2);
     style.SetHatchScale(2.0);

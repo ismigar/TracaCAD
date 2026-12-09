@@ -866,12 +866,12 @@ async function boot() {
     const styles=await namedStyles(source)
     const previous=styles.find(row=>row.id===id)
     if (!previous) throw Error('L’estil ja no és al document.')
-    if (previous.style.width===width && previous.style.color===color) return
+    if (previous.style.width===width && (color===null || previous.style.color===color)) return
     const bytes=decodeLayoutArchive(await namedStyleRequest({
       operation:'section-styles-edit',geometry:layoutArchive(source),id,width,color,
     }),source)
     await verifyNamedStyleEdit(source,bytes,nativeLayoutSignatures)
-    const expected=styles.map(row=>row.id===id?{...row,style:{...row.style,width,color}}:row)
+    const expected=styles.map(row=>row.id===id?{...row,style:{...row.style,width,color:color??row.style.color}}:row)
     const current=await namedStyles(bytes)
     if (!sameNamedStyles(expected,current))
       throw Error('L’edició no ha conservat tots els estils de secció.')

@@ -25,7 +25,7 @@ style = styles[0]
 identity = style["id"].lower().encode("ascii")
 assert style["name"] == "Secció de prova"
 assert style["style"]["width"] == 2.5 and style["style"]["color"] == "#0c2238"
-updated = invoke("section-styles-edit", original, identity + struct.pack("<d", 3.75) + b"\x91\x52\x13", 1)
+updated = invoke("section-styles-edit", original, identity + struct.pack("<d", 3.75) + b"\x01\x91\x52\x13", 1)
 assert updated[:32] == original[:32]
 expected = style["style"] | {"width": 3.75, "color": "#915213"}
 assert json.loads(invoke("section-styles-read", updated))["styles"] == [style | {"style": expected}]
@@ -40,9 +40,21 @@ detached = invoke("section-styles-detach", updated)
 assert json.loads(invoke("section-styles-read", detached))["styles"] == []
 restored = invoke("section-styles-attach", detached, struct.pack("<I", len(updated)) + updated)
 assert section_report(restored) == after
+inherited_path = root / "Seccio-heretada-v9.3dm"
+subprocess.run([fixture, inherited_path, "inherited"], check=True)
+inherited = inherited_path.read_bytes()
+untouched = json.loads(invoke("section-styles-read", inherited))["styles"][0]
+assert untouched["style"]["color"] is None
+new_width = invoke("section-styles-edit", inherited, identity + struct.pack("<d", 3.75) + bytes(4), 1)
+assert json.loads(invoke("section-styles-read", new_width))["styles"] == [untouched | {"style": untouched["style"] | {"width": 3.75}}]
+fixed_color = invoke("section-styles-edit", inherited, identity + struct.pack("<d", 3.75) + b"\x01\x91\x52\x13", 1)
+assert json.loads(invoke("section-styles-read", fixed_color))["styles"] == [untouched | {"style": untouched["style"] | {"width": 3.75, "color": "#915213"}}]
 for operation, payload, count, version in (
-    ("section-styles-edit", identity + struct.pack("<d", float("nan")) + b"\x91\x52\x13", 1, 90),
+    ("section-styles-edit", identity + struct.pack("<d", float("nan")) + b"\x01\x91\x52\x13", 1, 90),
     ("section-styles-edit", b"", 0, 90),
+    ("section-styles-edit", identity + struct.pack("<d", 3.75) + b"\x02\x00\x00\x00", 1, 90),
+    ("section-styles-edit", identity + struct.pack("<d", 3.75) + b"\x00\x00\x00\x01", 1, 90),
+    ("section-styles-edit", identity + struct.pack("<d", 3.75) + bytes(3), 1, 90),
     ("section-styles-read", b"", 0, 80),
     ("layout-write", b"", 0, 90),
 ):

@@ -268,9 +268,10 @@ extern "C" int named_section_styles(void* document, bool edit) {
     if (edit) {
         char id[37]{};
         double width;
-        unsigned char rgb[3];
+        unsigned char color[4];
         if (std::fread(id,1,36,stdin)!=36 || std::fread(&width,sizeof(width),1,stdin)!=1 ||
-            std::fread(rgb,1,3,stdin)!=3 || std::fgetc(stdin)!=EOF ||
+            std::fread(color,1,4,stdin)!=4 || color[0]>1 ||
+            (!color[0] && (color[1] || color[2] || color[3])) || std::fgetc(stdin)!=EOF ||
             !std::isfinite(width) || width<0.01 || width>100) return -1;
         const auto uuid=ON_UuidFromString(id);
         if (ON_UuidIsNil(uuid)) return -1;
@@ -284,7 +285,7 @@ extern "C" int named_section_styles(void* document, bool edit) {
         auto* style=ON_SectionStyle::Cast(ref.ExclusiveModelComponent());
         if (!style || style->Id()!=uuid) return -1;
         style->SetBoundaryWidthScale(width);
-        style->SetBoundaryColor(ON_Color(rgb[0],rgb[1],rgb[2]),false);
+        if (color[0]) style->SetBoundaryColor(ON_Color(color[1],color[2],color[3]),false);
         return 1;
     }
     if (std::fgetc(stdin)!=EOF) return -1;
