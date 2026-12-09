@@ -4,8 +4,13 @@ set -euo pipefail
 [[ -c /dev/fuse ]]
 p=$(mktemp -d "$RUNNER_TEMP/traca-fuse.XXXXXX")
 pkg="$p/Traca-CAD.AppImage"
-curl --retry 2 -fsSL --proto '=https' https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.3/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage -o "$pkg"
-printf '%s  %s\n' '0a08e76d5110f3ebc788418be996c22343c697688da8fa352caebe952f57a8ba' "$pkg" | sha256sum -c
+if [[ -n "${TRACA_TEST_LOCAL:-}" ]]; then
+  cp "$TRACA_TEST_LOCAL" "$pkg"
+  printf '%s  %s\n' '7cdcb0b1056286a87f8fafc76668f54fdd61603190fb41d6a7d8adeef82d2304' "$pkg" | sha256sum -c
+else
+  curl --retry 2 -fsSL --proto '=https' https://github.com/ismigar/TracaCAD/releases/download/v2.160.3-preview.3/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage -o "$pkg"
+  printf '%s  %s\n' '0a08e76d5110f3ebc788418be996c22343c697688da8fa352caebe952f57a8ba' "$pkg" | sha256sum -c
+fi
 chmod 700 "$pkg"
 node scripts/make-rhino8-loft-proof.mjs "$p/fixtures"
 export TRACA_P="$p" TRACA_PKG="$pkg"
