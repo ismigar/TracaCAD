@@ -319,8 +319,9 @@ function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
 const worldAxes={x:[1,0,0],y:[0,1,0],n:[0,0,1]}
 const nil='00000000-0000-0000-0000-000000000000'
 function readExtrudeRecord(bytes,{child,parent,id,fields}) {
-  // Measured Rhino 8.37: single retained closed XY polyline, plus Z,
-  // uncapped, untapered, single-sided lightweight extrusion. Match
+  // Measured Rhino 8.37: single retained horizontal polyline, plus Z,
+  // default straight extrusion (uncapped or capped, with both sides
+  // allowed for a capped profile). Match
   // every field so additional or changed options stay opaque.
   const v=view(bytes)
   if (v.getUint32(fields.start+8,true)!==24) return null
@@ -341,16 +342,21 @@ function readExtrudeRecord(bytes,{child,parent,id,fields}) {
   const num=(key,a)=>val(3,key,1,doubles([a]))
   const bool=(key,a)=>val(1,key,1,Uint8Array.of(a))
   const ref=(key,guid,type)=>val(9,key,1,nested(objRef(guid,type)))
-  const expected=(x,y)=>chunk(anon,[...version(),uint(24),
+  const expected=(x,y,cap,both)=>chunk(anon,[...version(),uint(24),
     point(1,[unset,unset,unset]),point(2,anchor),val(6,3,1,doubles([x,y,1])),
     bool(5,0),num(6,unset),num(7,unset),bool(8,0),ref(9,nil,0),bool(10,0),
-    ref(11,nil,0),bool(12,0),num(13,height),num(14,Math.PI/36),val(2,15,1,uint(1)),
-    bool(16,0),bool(17,0),ref(18,nil,0),bool(19,1),bool(20,1),bool(21,1),
+    ref(11,nil,0),bool(12,both),num(13,height),num(14,Math.PI/36),val(2,15,1,uint(1)),
+    bool(16,cap),bool(17,0),ref(18,nil,0),bool(19,1),bool(20,1),bool(21,1),
     bool(22,0),bool(23,1),ref(100,parent,4),ref(101,nil,0)])
   // Serialized signed zeros can appear in the direction.
   const original=bytes.subarray(fields.p,fields.end)
-  if (![0,-0].some(x=>[0,-0].some(y=>equal(expected(x,y),original)))) return null
-  return {record:r,managed:false}
+  for (const [cap,both] of [[false,false],[true,false],[true,true]]) {
+    if ([0,-0].some(x=>[0,-0].some(y=>equal(expected(x,y,Number(cap),Number(both)),original)))) {
+      if (cap || both) r.args=[height,cap,both]
+      return {record:r,managed:false}
+    }
+  }
+  return null
 }
 function readIsoRecord(bytes, {parent,child,id,fields,managed}) {
   const v = view(bytes)
