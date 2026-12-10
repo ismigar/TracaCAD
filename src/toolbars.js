@@ -3,7 +3,9 @@ import { principalKeyHints } from './principal-shortcuts.js'
 import shippedToolbars from './default-toolbars.json' with { type: 'json' }
 import { icon, toolbarColor } from './icons.js'
 import { commands } from './commands.js'
-import { jewelryTools } from './jewelry-tools.js'
+import { workspaceTabs, workspaceAlternates } from './public-workspace.js'
+import { installRovingToolbar } from './accessibility.js'
+import { jewelryToolbars, jewelryTools } from './jewelry-tools.js'
 
 const labels = {
   ViewCaptureToFile: 'Desa la vista en PNG',
@@ -259,5 +261,95 @@ export function makeToolbars(submit) {
     cell.append(tip)
   }
   nav.replaceChildren(grid)
-  return close
+  const tabs=document.querySelector('#tool-tabs'), actions=document.querySelector('#ribbon-actions')
+  const picker=document.querySelector('#toolbar-picker'), families=document.createElement('div')
+  const stock=new Map(workspaceTabs.map(([,key,label,items])=>[key,{label,items}]))
+  stock.set('Joieria',{label:'Joieria',items:groups.Joieria})
+  let extra=new Map(), active='Estàndard', family=localStorage.getItem('traca.jewelryFamily')||'Totes'
+  if(!Object.hasOwn(jewelryToolbars,family))family='Totes'
+  families.id='jewelry-families';families.setAttribute('aria-label','Famílies de joieria')
+  actions.parentElement.before(families)
+  for(const name of Object.keys(jewelryToolbars)){
+    const b=button(name,'');b.textContent=name;b.dataset.family=name
+    b.onclick=()=>{family=name;localStorage.setItem('traca.jewelryFamily',name);activate('Joieria');b.focus()}
+    families.append(b)
+  }
+  function ribbonButton(cmd,alt,label=desc(cmd),altLabel=alt&&desc(alt)) {
+    const title=label+' · '+cmd+(alt?' · Clic secundari: '+altLabel:'')
+    const cell=document.createElement('div'), b=button(title,'ribbon-tool')
+    cell.className='rhino-toolbar-slot';cell.setAttribute('role','presentation')
+    b.dataset.cmd=cmd;b.setAttribute('aria-label',title)
+    const canvas=document.createElement('canvas')
+    canvas.setAttribute('aria-hidden','true');icon(canvas,cmd,toolbarColor(cmd,'#387a9a'))
+    b.append(canvas);cell.append(b)
+    if(!alt)return cell
+    b.dataset.rightCmd=alt;b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false')
+    const pop=()=>open(b,label,[[cmd,label],[alt,altLabel+' · clic secundari']])
+    b.oncontextmenu=e=>{e.preventDefault();close();submit(alt)}
+    b.onkeydown=e=>{
+      if(e.shiftKey&&e.key==='Enter'){e.preventDefault();e.stopPropagation();close();submit(alt)}
+      if(e.key==='ContextMenu'||e.altKey&&e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();pop()}
+    }
+    const tip=button('Accions del botó','rhino-flyout-trigger')
+    tip.tabIndex=-1;tip.setAttribute('aria-label','Alternatives de '+label)
+    tip.onclick=e=>{e.stopPropagation();pop()}
+    cell.append(tip)
+    return cell
+  }
+  function activate(key){
+    close()
+    const own=stock.get(key), external=extra.get(key)
+    if(!own&&!external)return
+    active=key;localStorage.setItem('traca.toolbar',key)
+    for(const b of tabs.children){
+      const on=b.dataset.tab===key
+      b.hidden=b.dataset.tab==='Joieria'&&!on
+      b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1
+    }
+    picker.value=key==='Joieria'||external?key:''
+    families.hidden=key!=='Joieria'
+    for(const b of families.children)b.setAttribute('aria-pressed',String(b.dataset.family===family))
+    actions.setAttribute('aria-label',(own||external).label)
+    actions.replaceChildren()
+    const items=key==='Joieria'&&family!=='Totes'?jewelryToolbars[family]:own?.items
+    if(items)for(const cmd of items)actions.append(ribbonButton(cmd,key==='Joieria'?null:workspaceAlternates[cmd],labels[cmd]||jewelryTools[cmd]?.label||desc(cmd)))
+    else for(const {left,right,leftLabel,rightLabel} of external.items)actions.append(ribbonButton(left,right,leftLabel,rightLabel))
+    actions.scrollLeft=0
+  }
+  for(const [key,{label}] of stock){
+    const b=button(label,'tool-tab');b.dataset.tab=key;b.textContent=label;b.id='ribbon-tab-'+tabs.children.length
+    b.setAttribute('role','tab');b.setAttribute('aria-controls',actions.id)
+    b.onclick=()=>{activate(key);b.scrollIntoView({block:'nearest',inline:'nearest'})}
+    b.onkeydown=e=>{
+      if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
+      e.preventDefault();e.stopPropagation()
+      const visible=[...tabs.children].filter(t=>!t.hidden),i=visible.indexOf(b)
+      const n=e.key==='Home'?0:e.key==='End'?visible.length-1:(i+(e.key==='ArrowRight'?1:-1)+visible.length)%visible.length
+      visible[n].focus();visible[n].click()
+    }
+    tabs.append(b)
+  }
+  picker.onchange=()=>activate(picker.value||'Estàndard')
+  function refresh(registry){
+    const enabled=registry?.toolbars()||[], packages=new Set(enabled.map(bar=>bar.packageId))
+    const standalone=(registry?.list()||[]).filter(p=>p.enabled&&p.commands&&!packages.has(p.id)).map(p=>({
+      id:'commands',packageId:p.id,label:p.name,
+      buttons:registry.commands().filter(c=>c.packageId===p.id).map(c=>({left:c.key})),
+    }))
+    extra=new Map([...enabled,...standalone].filter(p=>p.packageId!==shippedToolbars.manifest.id).map(bar=>{
+      const items=bar.buttons.flatMap(slot=>{
+        const left=slot.left&&registry.command(slot.left),right=slot.right&&registry.command(slot.right)
+        return left||right?[{left:(left||right).key,right:left&&right?.key,leftLabel:(left||right).label,rightLabel:right?.label}]:[]
+      })
+      return [bar.packageId+':'+bar.id,{label:bar.label,items}]
+    }).filter(([,bar])=>bar.items.length))
+    picker.replaceChildren(new Option('Barres de Traça i connectors',''),new Option('Joieria','Joieria'))
+    for(const [id,bar] of extra)picker.add(new Option(bar.label,id))
+    const saved=localStorage.getItem('traca.toolbar')||active
+    activate(stock.has(saved)||extra.has(saved)?saved:'Estàndard')
+    if(!registry&&saved!==active)localStorage.setItem('traca.toolbar',saved)
+  }
+  refresh()
+  installRovingToolbar(actions)
+  return {close,refresh}
 }

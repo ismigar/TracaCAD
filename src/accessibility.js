@@ -313,6 +313,7 @@ export function cycleLandmarkRegion(doc = globalThis.document, reverse = false) 
   if (!doc) return null
   const candidates = [
     ['command', () => doc.querySelector('#command')],
+    ['ribbon', () => doc.querySelector('#ribbon-actions button[tabindex="0"], #ribbon-actions button:not([disabled])')],
     ['tools', () => doc.querySelector('#tools button[tabindex="0"], #tools button:not([disabled])')],
     ['viewport', () => doc.querySelector('.viewport.active .vtitle, .viewport .vtitle')],
     ['graph', () => {
@@ -334,6 +335,7 @@ export function cycleLandmarkRegion(doc = globalThis.document, reverse = false) 
   const focused = doc.activeElement
   const containers = {
     command: '.commandbar',
+    ribbon: '.ribbon',
     tools: '#tools',
     viewport: '#views',
     graph: '#graph-workbench',

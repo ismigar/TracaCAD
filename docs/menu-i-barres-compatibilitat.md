@@ -25,9 +25,11 @@ l’alternativa. La resta d’ordres segueixen als menús i al catàleg.
 - **Render per lots.** Ja existeix. El flux natiu usa Blender/Cycles extern, i altres edicions poden exportar l’escena i els treballs. No és el mateix renderitzador que integra Rhino. [Renderització a Rhino](https://docs.mcneel.com/rhino/9mac/help/en-us/commands/rendering.htm)
 - **Barres.** Les famílies principals són recognoscibles, però les alternatives, les dreceres i els desplegables no es corresponen un a un. No s’hi distribueix cap barra o icona de Rhino.
 
-## Barra lateral Principal
+## Cinta superior i barra lateral Principal
 
-La barra Principal, a l’esquerra del visor, és l’única barra d’eines de modelatge. Té les 20 files del perfil Principal comprovat a Rhino 9 per a Mac
+La cinta superior conserva les pestanyes i les accions de Traça. **Finestra → Barres estàndard** la mostra o l’amaga, independentment de la barra de l’esquerra. Les pestanyes no canvien els botons de la barra lateral.
+
+La barra Principal, a l’esquerra del visor, és l’única barra lateral d’eines de modelatge. Té les 20 files del perfil Principal comprovat a Rhino 9 per a Mac
 amb les icones i ordres pròpies de Traça. Els botons fan
 servir els equivalents disponibles: per exemple, la unió treballa amb els sòlids
 admesos pel nucli de Traça i la malla de superfície és una triangulació

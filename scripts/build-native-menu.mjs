@@ -26,7 +26,7 @@ const categories = [
   ['Eines', ['Document, anotació i eines de treball','Rhino 9 · Modelatge i eines','Dades del document i enllaços','Document i vistes','Referències durant la selecció d’un punt','Ratolí i construcció','Gemmes','Encastaments','Pavé','Talladors','Anells','Eines de joieria','Tall i intersecció'], ['Grasshopper','GrasshopperPlayer','PackageManager','History','Calc','BlockManager','Purge','WebBrowserToggle','OptionsMigrate','OptionsExport','OptionsImport']],
   ['Analitza', ['Anàlisi','Mesura'], ['Distance','Length','Area','Angle','BoundingBox','Check','ShowEdges','CurvatureAnalysis']],
   ['Renderitza', ['Render','Materials i dibuix','Llums, càmera i calibratge','Animació de la càmera'], ['Render','RenderPreview','RenderWindow','BatchRenderNamedViews','PointLight','DirectionalLight','RectangularLight','LinearLight','RenderMergeIdenticalMaterials','MaterialsPanel','SunPanelToggle','ToggleSafeFrame']],
-  ['Finestra', ['Contenidors i disposició de la finestra'], ['ContainerRail',['Panells',['LayersPanel','PropertiesPanel','NamedViewsPanel','ObjectsPanel']]]],
+  ['Finestra', ['Contenidors i disposició de la finestra'], ['ContainerRail','ContainerTools',['Panells',['LayersPanel','PropertiesPanel','NamedViewsPanel','ObjectsPanel']]]],
   ['Ajuda', [], ['KeyboardShortcuts','SystemInfo']],
 ]
 const sectionTitles = {

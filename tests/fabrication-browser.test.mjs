@@ -110,12 +110,23 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     document.querySelector('#panel-tabs [data-panel="materials"]').click();
     const materials=!document.querySelector('section.materials').hidden;
     document.querySelector('#panel-tabs [data-panel="layers"]').click();
-    const other=!!document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
+    const other=!!document.querySelector('[data-sidebar-picker]');
+    const ribbon=document.querySelector('.ribbon').getBoundingClientRect().height>0 && !!document.querySelector('#ribbon-actions [data-cmd=Save]');
     const side=rail.getBoundingClientRect().right<=document.querySelector("#workspace").getBoundingClientRect().left+1 &&
       panel.getBoundingClientRect().left>=document.querySelector("#workspace").getBoundingClientRect().right-1;
-    return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials};
+    return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials,ribbon};
   })()`)
-  assert.deepEqual(tools,{buttons:40,side:true,other:false,icons:true,painted:true,materials:true})
+  assert.deepEqual(tools,{buttons:40,side:true,other:false,icons:true,painted:true,materials:true,ribbon:true})
+  assert.equal(await ui(`(()=>{
+    document.querySelector('[data-tab=Corbes]').click();
+    const used=!!document.querySelector('#ribbon-actions [data-cmd=Polyline]');
+    document.querySelector('[data-tab=Estàndard]').click();
+    return used && document.querySelector('#tools button[data-cmd]').dataset.cmd==='CancelAndDeselect';
+  })()`),true)
+  await ui(`traca.command('ContainerTools')`)
+  assert.equal(await ui(`document.querySelector('.ribbon').getBoundingClientRect().height`),0)
+  await ui(`traca.command('ContainerTools')`)
+  assert.equal(await ui(`!document.querySelector('.ribbon').hidden`),true)
   const alternatives=await ui(`(()=>{
     const point=document.querySelector('#tools [data-cmd="Point"]');
     point.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));

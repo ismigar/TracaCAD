@@ -33,13 +33,19 @@ private func verifyNative(_ editor: EditorApp, _ source: URL, _ destination: URL
     guard NSApp.mainMenu?.item(withTitle:"Fitxer")?.submenu?.item(withTitle:"Obre…")?.target as? EditorApp === editor else {
         throw SmokeFailure(detail:"El menú propi de fitxers no està connectat.")
     }
+    guard NSApp.mainMenu?.item(withTitle:"Finestra")?.submenu?.item(withTitle:"Barres estàndard")?.target as? EditorApp === editor else {
+        throw SmokeFailure(detail:"Falta l’opció de la cinta superior al menú Finestra.")
+    }
     let rail=try await js("""
         const tools=document.querySelector('#tools'), inspector=document.querySelector('main > aside');
         const buttons=tools.querySelectorAll('button[data-cmd]');
         const viewport=document.querySelector('#workspace').getBoundingClientRect();
         const onLeft=tools.getBoundingClientRect().right<=viewport.left+1 && inspector.getBoundingClientRect().left>=viewport.right-1;
         return buttons.length===40 && buttons[0].dataset.cmd==='CancelAndDeselect' && buttons[10].dataset.cmd==='EditPtOn' && buttons[17].dataset.cmd==='QuadRemesh' && onLeft
-            && !document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
+            && !document.querySelector('[data-sidebar-picker]')
+            && document.querySelector('.ribbon').getBoundingClientRect().height>0
+            && document.querySelectorAll('#tool-tabs [role=tab]:not([hidden])').length===15
+            && !!document.querySelector('#ribbon-actions [data-cmd=Save]');
         """)
     guard rail as? Bool == true else {throw SmokeFailure(detail:"La barra Principal única no és a l’esquerra.")}
     let report=try await js("""

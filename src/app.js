@@ -1734,8 +1734,8 @@ async function boot() {
   }
   workspace=workspaceControls({model,views,ids:()=>[...selected],dialog,changed,notice,update,panelState:nativeState,panelChanged:()=>boxEdit.refresh()})
   workspace.snapChanged()
-  const closeToolbarMenu = makeToolbars(submit)
-  const windowLayouts = makeWindowLayouts({closeToolbarMenu,workspace,views,dialog,notice})
+  const toolbars = makeToolbars(submit)
+  const windowLayouts = makeWindowLayouts({closeToolbarMenu:toolbars.close,workspace,views,dialog,notice})
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cmd]')
     if (b) {
@@ -2025,7 +2025,7 @@ async function boot() {
   $('#command').disabled = false
   const renderUI = renderPanel({ model, views, dialog, post, notice, alerter, filename: () => filename })
   studio = new Workbench({
-    refreshTools:()=>windowLayouts.refresh(),
+    refreshTools:registry=>{toolbars.refresh(registry);windowLayouts.refresh()},
     goldAction,
     model,
     views,

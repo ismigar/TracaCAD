@@ -5599,6 +5599,10 @@
         "modelShortcut": true
       },
       {
+        "title": "Barres estàndard",
+        "command": "ContainerTools"
+      },
+      {
         "title": "Panells",
         "children": [
           {

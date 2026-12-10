@@ -4,6 +4,7 @@ const spec=group('Contenidors i disposició de la finestra')
 const docked={
   ContainerRail:['Barra Principal de l’esquerra','#tools'],
   ContainerRight:['Panells del document','main > aside'],ContainerHistory:['Historial d’ordres','.commandhead'],
+  ContainerTools:['Barres estàndard','.ribbon'],
   ContainerOsnap:['Referències a objectes','#snap-strip'],
 }
 const presetLabels={LayoutDefault:'Predeterminat',LayoutMac:'Clàssic (Mac)',LayoutWindows:'Clàssic (Windows)',LayoutDrafting:'Dibuix',LayoutRendering:'Renderització'}
@@ -28,6 +29,7 @@ export function makeWindowLayouts(ui) {
   function persist(){localStorage.setItem(key,JSON.stringify(capture()))}
   function align(){
     const main=q('main')
+    document.body.classList.toggle('hide-ribbon',q('.ribbon').hidden)
     main.classList.toggle('hide-tools',nav.hidden)
     main.classList.toggle('hide-right',q('main > aside').hidden)
   }
@@ -67,7 +69,7 @@ export function makeWindowLayouts(ui) {
   }
   function setDock(cmd,visible){
     q(docked[cmd][1]).hidden=!visible
-    if(cmd==='ContainerRail'&&!visible)ui.closeToolbarMenu()
+    if((cmd==='ContainerRail'||cmd==='ContainerTools')&&!visible)ui.closeToolbarMenu()
     if(cmd==='ContainerHistory')history.classList.toggle('history-hidden',!visible)
     align()
   }

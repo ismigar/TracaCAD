@@ -8,7 +8,7 @@
   --paper:#ececec; --panel:#ececec; --rule:#8a8f96; --ink:#222222; --muted:#525252;
   --teal:#0e5285; --work-field:#fff; --work-edge:#c6c9cf; --work-selected:#1d5ca3;
 }
-body { grid-template-areas:"console" "main" "status"; grid-template-rows:auto minmax(0,1fr) auto; }
+body { grid-template-areas:"console" "ribbon" "main" "status"; grid-template-rows:auto auto minmax(0,1fr) auto; }
 main { --tool-dock-width:64px; --right-dock-width:clamp(192px,21.6vw,310px);grid-template-columns:var(--tool-dock-width) minmax(0,1fr) var(--right-dock-width); }
 main.hide-tools{--tool-dock-width:0px}
 main.hide-right{--right-dock-width:0px}
