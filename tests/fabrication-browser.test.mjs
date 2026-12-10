@@ -284,12 +284,14 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   const exported=Buffer.from(await ui('traca.copyDocumentBytes()'),'base64')
   assert.notDeepEqual(exported,Buffer.from(native))
   assert.deepEqual(nativeNurbsRecords(exported),nativeNurbsRecords(native))
-  const graphFixture=gh2MeshFixture({unknown:true})
+  const graphFixture=gh2MeshFixture({unknown:true,vertexQueries:true})
   const graphOpen=(bytes,name)=>ui('traca.openAux('+JSON.stringify(Buffer.from(bytes).toString('base64'))+','+JSON.stringify(name)+')')
   assert.equal(await graphOpen(graphFixture,'Malla-prova.ghz'),true)
   const state=await ui('traca.graphState()')
   const byId=new Map(state.values.map(({id,outputs})=>[id,outputs]))
+  const graphValues=(state,id)=>state.values.find(v=>v.id===id).outputs.map(t=>t.branches.flatMap(b=>b.items))
   assert.deepEqual(byId.get(gh2MeshIds.counts).map(t=>t.branches.flatMap(b=>b.items)),[[5],[2],[6]])
+  assert.deepEqual(graphValues(state,gh2MeshIds.vertex),[[{kind:'point',p:[0,0,0]}],[],[]])
   assert.equal(state.graph.nodes.find(n=>n.id===gh2MeshIds.unknown).type,'unsupported')
   assert.ok(state.graph.links.some(l=>l.to===gh2MeshIds.unknown))
   const showMesh=async()=>{
@@ -317,6 +319,7 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   assert.equal(await graphOpen(await downloaded('Malla-prova.tgraph'),'Malla-prova.tgraph'),true)
   const reloaded=await ui('traca.graphState()')
   assert.ok(reloaded.graph.links.some(l=>l.to===gh2MeshIds.unknown))
+  assert.deepEqual(graphValues(reloaded,gh2MeshIds.vertexFacets),[[0],[]])
   await showMesh()
   // The player is the actual user command, separate from the graph editor.
   const { readyGraph,asFile }=await import('./helpers/graph-player.mjs')
@@ -377,6 +380,19 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   await ready()
   await ui('document.querySelector("#graph-player form").requestSubmit()')
   assert.match(await status(),/1 objectes geomètrics/)
+  await load(gh2MeshFixture({vertexQueries:true,coincident:true}),'Costura.ghz')
+  await until(async()=>/entrades editables/.test(await status()),'El reproductor no ha carregat el GHZ de la costura')
+  const rows=()=>ui('[...document.querySelectorAll("#graph-player li")].map(x=>x.textContent)')
+  await ui('document.querySelector("#graph-player form").requestSubmit()')
+  assert.ok((await rows()).some(s=>s.includes('Roommate Indices')&&s.endsWith(': 4')))
+  await ui(`(()=>{
+    const input=[...document.querySelectorAll('#graph-player input[type=number]')].at(-1);
+    input.value=3;
+    input.dispatchEvent(new Event('input'));
+    document.querySelector('#graph-player form').requestSubmit();
+  })()`)
+  assert.ok((await rows()).some(s=>s.includes('Roommate Count')&&s.endsWith(': 0')))
+  assert.equal(await ui('traca.copyDocumentBytes()'),after)
   await load(asFile({...readyGraph,nodes:[...readyGraph.nodes,{id:'x',type:'unknown-script',x:200,y:200}]}),'No-jugar.tgraph')
   await until(async()=>/reproductor/.test(await ui('document.querySelector("#graph-player [role=alert]").textContent')),'Falta avís de bloc incompatible')
   assert.equal(await ui('document.querySelector("#graph-player section button").hidden'),true)
