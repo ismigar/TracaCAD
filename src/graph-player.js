@@ -10,7 +10,7 @@ const allowed = new Set(`
   minimum maximum greater less equals abs negative sqrt sine cosine radians degrees floor ceil
   series range listLength reverse dispatch pointXYZ pointParam vectorXYZ distance line circle circle3pt
   polyline sphere gh2ItemFromIndex gh2CullByIndex gh2ReverseList gh2FacetFromIndices gh2IndicesFromFacet
-  gh2ConstructMesh gh2MeshCounts gh2MeshFacet gh2MeshVertices
+  gh2ConstructMesh gh2MeshCounts gh2MeshFacet gh2MeshVertices gh2MeshVertex gh2VertexRoommates gh2VertexFacets
 `.trim().split(/\s+/))
 const neutral = new Set(['name','nickname','componentGuid','gh2Guid','gh2Class','inputNames','outputNames','preview','optionalPorts'])
 const fields = new Set(['defaults','value','min','max','step','interval','gh2Indexing'])
@@ -95,7 +95,7 @@ export function prepareGraphPlayer(graph) {
     if(n.type==='slider')Object.assign(p,sliderSettings(params))
     else if(params.value!==undefined)p.value=defaultsValue(params.value,budget,false)
     if(params.gh2Indexing!==undefined){
-      if(!['gh2ItemFromIndex','gh2CullByIndex','gh2MeshFacet'].includes(n.type)||
+      if(!['gh2ItemFromIndex','gh2CullByIndex','gh2MeshFacet','gh2MeshVertex','gh2VertexRoommates','gh2VertexFacets'].includes(n.type)||
         !plain(params.gh2Indexing)||!fixed(params.gh2Indexing,'1')||![0,1,2,3].includes(params.gh2Indexing[1]))
         ban('Mode d’indexació desconegut.')
       p.gh2Indexing={1:params.gh2Indexing[1]}

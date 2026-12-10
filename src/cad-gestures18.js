@@ -9,7 +9,7 @@ export const gesture18={
  Lasso:spec('Selecciona els objectes dins d’un llaç dibuixat'),SelBrush:spec('Pinta la selecció d’objectes amb un pinzell'),
  Sketch:spec('Dibuixa a mà alçada al pla'),SketchOnMesh:spec('Dibuixa a mà alçada sobre la malla',[obj('Malla de suport')]),
  SketchOnSurface:spec('Dibuixa sobre una superfície',[obj('Superfície de suport')]),
- AutoPlaneEnabled:spec('Activa o desactiva l’alineació del pla amb la cara sota el cursor'),AutoPlaneSticky:spec('Mantén el pla de la cara fins a triar-ne una altra'),
+ AutoPlaneEnabled:spec('Alterna el pla de construcció automàtic'),AutoPlaneSticky:spec('Mantén el pla de la cara fins a triar-ne una altra'),
  GumballWorld:spec('Alinea el manipulador amb el món'),GumballCPlane:spec('Alinea el manipulador amb el pla de construcció'),GumballObject:spec('Alinea el manipulador amb l’objecte'),
  GumballRelocate:spec('Canvia el punt base i els eixos del manipulador',[point('Origen'),point('Punt de l’eix X'),point('Punt del pla XY')]),
  GumballAutoReset:spec('Alterna la recuperació automàtica de la posició inicial del manipulador'),
@@ -62,7 +62,16 @@ export function gumballAxes(views,v){
 export function executeGesture(m,cmd,ids,args,ax,opts,name,h){
  const ui=h.rui18?.()??{},views=ui.views,v=views?.views.find(v=>v.name===name)
  if(!v)throw Error('Cal una vista activa.')
- if(cmd==='AutoPlaneEnabled'||cmd==='AutoPlaneSticky'){const prop=cmd==='AutoPlaneEnabled'?'autoPlane':'autoPlaneSticky';views.settings[prop]=!views.settings[prop];if(prop==='autoPlane'&&!views.settings.autoPlane)views.restoreAutoPlanes();views.draw();return {}}
+ if(cmd==='AutoPlaneEnabled'||cmd==='AutoPlaneSticky'){
+  const prop=cmd==='AutoPlaneEnabled'?'autoPlane':'autoPlaneSticky'
+  views.settings[prop]=!views.settings[prop]
+  if(ui.workspace?.snapChanged)ui.workspace.snapChanged()
+  else{
+   if(prop==='autoPlane'&&!views.settings.autoPlane)views.restoreAutoPlanes()
+   views.draw()
+  }
+  return {}
+ }
  if(cmd.startsWith('Gumball')){
   if(cmd==='GumballRelocate'){const [a,b,c]=args,x=V.unit(V.sub(b,a)),z=V.cross(x,V.sub(c,a));if(Math.hypot(...z)<1e-8)throw Error('Els tres punts del manipulador han de definir un pla.');const n=V.unit(z);views.gumball18={origin:a,axes:[x,V.cross(n,x),n]}}
   else if(cmd==='GumballAutoReset')views.settings.gumballReset=!views.settings.gumballReset

@@ -770,42 +770,74 @@ function pageForm(m,ui,existing){
   form.onsubmit=e=>{e.preventDefault();try{const [n,w,h,count]=inputs.map(f=>f.value);const edited=newPage(n,+w,+h,+(count??0))
     changePages(m,s=>{if(!existing)return appendPage(s,edited);const page=active(s);for(const d of page.details){const resize=(v,i)=>v*(i%2?edited.height/page.height:edited.width/page.width);d.rect=d.rect.map(resize);if(d.boundary)d.boundary=d.boundary.map(q=>q.map(resize))}Object.assign(page,{name:n,width:+w,height:+h})});ui.changed();dlg.close();openPages(m,ui)}catch(err){ui.notice(err.message,true)}}
 }
-async function openNamedSectionStyles(model,ui) {
-  if (!ui.namedStyles || !ui.changeNamedStyle) throw Error('Aquesta edició no pot editar els estils de secció amb nom del 3DM v9.')
-  const source=model.namedSectionStyles, styles=await ui.namedStyles()
-  if (source!==model.namedSectionStyles) return
-  if (!styles.length) throw Error('No hi ha estils de secció amb nom al document.')
-  const form=element('form'), picker=element('select'), width=element('input'), color=element('input')
-  form.className='formrow';picker.dataset.namedStyle=''
+async function openNamedSectionStyles(model,ui,ids) {
+  if (!ui.namedStyles || !ui.changeNamedStyle || !ui.createNamedStyle || !ui.assignNamedStyle)
+    throw Error('Aquesta edició no pot editar els estils de secció amb nom del 3DM v9.')
+  const source=model.namedSectionStyles,doc=model.doc,revision=model.revision
+  const targets=[...new Set(ids??[])]
+  const layer=model.layerList().find(item=>item.index===model.activeLayer)
+  const stillOpen=()=>doc===model.doc && revision===model.revision && source===model.namedSectionStyles
+  const styles=await ui.namedStyles()
+  if (!stillOpen()) return
+  const form=element('form'), action=element('select'), picker=element('select'), name=element('input')
+  const target=element('select'), width=element('input'), color=element('input')
+  form.className='formrow';picker.dataset.namedStyle='';action.dataset.namedStyleAction=''
+  if (styles.length) action.add(new Option('Edita un estil','edit'))
+  action.add(new Option('Crea un estil','create'))
+  if (styles.length && (targets.length && targets.length<=256 || layer)) action.add(new Option('Assigna un estil','assign'))
   for (const style of styles) picker.add(new Option(style.name,style.id))
+  if (targets.length && targets.length<=256) target.add(new Option('Objectes seleccionats ('+targets.length+')','O'))
+  if (layer) target.add(new Option('Capa activa: '+layer.name,'L'))
+  name.type='text';name.maxLength=128;name.dataset.namedStyleName=''
   width.type='number';width.min='.01';width.max='100';width.step='any';width.required=true;width.dataset.namedStyleWidth=''
   color.type='color';color.dataset.namedStyleColor=''
-  const fields=[['Estil',picker],['Factor de gruix de vora',width],['Color de vora',color]]
-  for (const [label,control] of fields) {
-    const row=element('label',label+' ');row.append(control);form.append(row)
+  target.dataset.namedStyleTarget=''
+  const field=(label,control)=>{
+    const row=element('label',label+' ');row.append(control);form.append(row);return row
   }
-  const inherited=element('label','Fixa un color de vora '), explicit=element('input')
+  field('Acció',action)
+  const styleField=field('Estil',picker), nameField=field('Nom del nou estil',name)
+  const targetField=field('Destinació',target), widthField=field('Factor de gruix de vora',width)
+  const colorField=field('Color de vora',color)
+  const explicit=element('input')
   explicit.type='checkbox';explicit.dataset.namedStyleExplicitColor=''
-  inherited.append(explicit);form.append(inherited)
-  explicit.onchange=()=>{color.disabled=!explicit.checked}
-  const submit=element('button','Aplica al document')
-  form.append(element('p','Els canvis de color i gruix s’apliquen a tots els elements que fan servir aquest estil.'),submit)
-  picker.onchange=()=>{
-    const row=styles.find(style=>style.id===picker.value)
-    width.value=row.style.width;color.value=row.style.color??'#000000'
-    inherited.hidden=row.style.color!==null
-    explicit.checked=row.style.color!==null
+  const inherited=field('Fixa un color de vora',explicit)
+  explicit.onchange=()=>{color.disabled=action.value==='assign'||!explicit.checked}
+  const submit=element('button','Aplica al document'), hint=element('p')
+  form.append(hint,submit)
+  const update=()=>{
+    const mode=action.value, row=styles.find(style=>style.id===picker.value)
+    styleField.hidden=picker.disabled=mode==='create'
+    nameField.hidden=name.disabled=mode!=='create'
+    name.required=mode==='create'
+    targetField.hidden=target.disabled=mode!=='assign'
+    widthField.hidden=width.disabled=colorField.hidden=mode==='assign'
+    const current=mode==='edit'?row?.style:null
+    width.value=current?.width??1; color.value=current?.color??'#000000'
+    inherited.hidden=mode==='assign'||!!current?.color
+    explicit.checked=!!current?.color
     explicit.onchange()
+    hint.textContent=mode==='assign'
+      ?'Un estil assignat als objectes passa per davant de l’estil de la capa. No canvia la seva geometria.'
+      :mode==='create'?'El nou estil queda disponible al document per assignar-lo més endavant.'
+      :'Els canvis de color i gruix s’apliquen a tots els elements que fan servir aquest estil.'
   }
-  picker.onchange()
+  picker.onchange=action.onchange=update
+  update()
   const dialog=ui.dialog('Estils de secció amb nom',form)
   form.onsubmit=async e=>{
     e.preventDefault()
     if (submit.disabled) return
     submit.disabled=true
     try {
-      if (source!==model.namedSectionStyles) throw Error('El document o l’estil ha canviat.')
-      await ui.changeNamedStyle(picker.value,width.valueAsNumber,explicit.checked?color.value:null)
+      if (!stillOpen()) throw Error('El document o l’estil ha canviat.')
+      const boundaryColor=explicit.checked?color.value:null
+      if (action.value==='assign') await ui.assignNamedStyle(picker.value,target.value,target.value==='O'?targets:[layer.id])
+      else if (action.value==='create') {
+        const value=name.value.trim()
+        if (!value || new TextEncoder().encode(value).length>128) throw Error('El nom de l’estil no és vàlid.')
+        await ui.createNamedStyle(value,width.valueAsNumber,boundaryColor)
+      } else await ui.changeNamedStyle(picker.value,width.valueAsNumber,boundaryColor)
       if (form.isConnected) dialog.close()
     } catch (e) {ui.notice(e.message,true)}
     finally {submit.disabled=false}
@@ -814,7 +846,7 @@ async function openNamedSectionStyles(model,ui) {
 export function executePages(m,cmd,ids,args,axes0,opts,view,h){
   const ui=h.rui18?.()??{}
   if (cmd==='SectionStyles') {
-    openNamedSectionStyles(m,ui).catch(error=>ui.notice(error.message,true))
+    openNamedSectionStyles(m,ui,ids).catch(error=>ui.notice(error.message,true))
     return {}
   }
   if (cmd==='ChangeSpace') {

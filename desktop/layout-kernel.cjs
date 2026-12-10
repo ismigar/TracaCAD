@@ -62,14 +62,36 @@ function requestForNamedStyles(request) {
   let payload = null, count = 0
   if (operation === 'section-styles-edit') {
     const { id, width, color } = request
-    if (typeof id !== 'string' || !new RegExp('^'+uuid+'$','i').test(id) ||
-        !Number.isFinite(width) || width<0.01 || width>100 ||
-        color !== null && (typeof color !== 'string' || !/^#[a-f0-9]{6}$/i.test(color)))
-      throw Error('Tria un estil, color i gruix de vora vàlids.')
-    const bytes = Buffer.alloc(8)
-    bytes.writeDoubleLE(width)
+    const action = request.action ?? 'edit'
+    const validUuid = new RegExp('^'+uuid+'$','i')
+    if (typeof id !== 'string' || !validUuid.test(id) || !['edit','create','assign'].includes(action))
+      throw Error('Tria un estil i una operació vàlids.')
     count = 1
-    payload = Buffer.concat([Buffer.from(id,'ascii'), bytes, color===null?Buffer.alloc(4):Buffer.from('01'+color.slice(1),'hex')])
+    if (action === 'assign') {
+      const { target, targets } = request
+      if (!['L','O'].includes(target) || !Array.isArray(targets) || !targets.length ||
+          targets.length > (target==='L'?1:256) ||
+          !targets.every(value=>typeof value==='string' && validUuid.test(value)) ||
+          new Set(targets.map(value=>value.toLowerCase())).size!==targets.length)
+        throw Error('Les destinacions de l’estil de secció no són vàlides.')
+      payload = Buffer.from('='+id+target+targets.join(''),'ascii')
+    } else {
+      if (!Number.isFinite(width) || width<0.01 || width>100 ||
+          color !== null && (typeof color !== 'string' || !/^#[a-f0-9]{6}$/i.test(color)))
+        throw Error('Tria un color i gruix de vora vàlids.')
+      const bytes = Buffer.alloc(8)
+      bytes.writeDoubleLE(width)
+      const boundary = color===null?Buffer.alloc(4):Buffer.from('01'+color.slice(1),'hex')
+      const parts = [Buffer.from(action==='create'?'+'+id:id,'ascii'), bytes, boundary]
+      if (action === 'create') {
+        const { name } = request
+        if (typeof name !== 'string' || !name.length || name!==name.trim() ||
+            Buffer.byteLength(name,'utf8')>128 || /[\x00-\x1f\x7f]/.test(name))
+          throw Error('El nom de l’estil no és vàlid.')
+        parts.push(Buffer.from(name,'utf8'))
+      }
+      payload = Buffer.concat(parts)
+    }
   } else if (operation === 'section-styles-attach') {
     const copies = request.copies ?? ''
     if (typeof copies !== 'string' || copies.length % 72 || copies.length > 72*65536 ||
@@ -94,12 +116,17 @@ function resultForLayouts(operation, bytes, version=80) {
     return bytes.toString('base64')
   }
   if (operation === 'section-styles-read') {
-    const {styles} = JSON.parse(bytes.toString('utf8'))
+    const {styles,links} = JSON.parse(bytes.toString('utf8'))
     if (!Array.isArray(styles) || styles.length > 8192 ||
         !styles.every(row=>row && new RegExp('^'+uuid+'$','i').test(row.id) &&
           typeof row.name==='string' && Number.isFinite(row.style?.width)))
       throw Error('La resposta d’estils de secció no és vàlida.')
-    return {styles}
+    const validUuid = new RegExp('^'+uuid+'$','i')
+    if (!Array.isArray(links) || !links.every(row=>Array.isArray(row) && row.length===4 &&
+        ['L','O','R'].includes(row[0]) && row.slice(1,3).every(id=>typeof id==='string' && validUuid.test(id)) &&
+        Number.isInteger(row[3])))
+      throw Error('Les referències dels estils de secció no són vàlides.')
+    return {styles,links}
   }
   if (limits.has(operation)) {
     if (header(validateArchive(bytes)) !== 80) throw Error('El plànol no s’ha pogut desar en 3DM v8.')

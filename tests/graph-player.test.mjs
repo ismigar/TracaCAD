@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { prepareGraphPlayer, readGraphPlayer, playerFileLimit } from '../src/graph-player.js'
 import { binaryGHArchive } from '../src/gh-archive-encode.js'
 import { encodeGrasshopper2 } from '../src/gh2-files.js'
-import { gh2MeshFixture } from './helpers/gh2-mesh.mjs'
+import { gh2MeshFixture, ids } from './helpers/gh2-mesh.mjs'
 import { asFile, readyGraph } from './helpers/graph-player.mjs'
 
 test('el reproductor carrega el graf propi, mostra controls i resol sense modificar la font',async()=>{
@@ -28,6 +28,18 @@ test('es resolen GHZ sintètics amb paràmetres i una malla, sense Rhino ni comp
   const mesh=await readGraphPlayer(gh2MeshFixture(),'Malla.ghz')
   assert.ok(mesh.run().results.some(r=>r.preview[0]==='6'))
   await assert.rejects(readGraphPlayer(gh2MeshFixture({unknown:true}),'Desconegut.ghz'),/avisos|no admès/)
+})
+
+test('el reproductor carrega les consultes de vèrtex i actualitza la malla sense editar el GHZ',async()=>{
+  const bytes=gh2MeshFixture({vertexQueries:true,coincident:true}), original=Uint8Array.from(bytes)
+  const p=await readGraphPlayer(bytes,'Costura.ghz')
+  const result=p.run()
+  assert.ok(result.results.some(r=>r.id===ids.roommates && r.out===0 && r.preview.includes('4')))
+  const index=p.controls.find(c=>c.id===ids.queryIndex)
+  assert.ok(index)
+  const other=p.run(new Map([[index.id,3]]))
+  assert.ok(other.results.some(r=>r.id===ids.roommates && r.out===1 && r.preview.includes('0')))
+  assert.deepEqual(bytes,original)
 })
 
 test('el lector GH binari admet un control sintètic de Grasshopper 1',async()=>{

@@ -40,8 +40,8 @@ test('Principal exposes the observed Rhino 9 Mac sequence using the correspondin
 test('the 31 context menus only dispatch locally recognized Traça commands',()=>{
   const groups=Object.values(principalOptions)
   assert.equal(groups.length,31)
-  assert.equal(groups.flat().filter(x=>typeof x==='string').length,542)
-  assert.equal(groups.flat().filter(x=>typeof x==='object').length,5)
+  assert.equal(groups.flat().filter(x=>typeof x==='string').length,547)
+  assert.equal(groups.flat().filter(x=>typeof x==='object').length,0)
   for(const rows of groups) for(const entry of rows){
     if(typeof entry==='string')assert.ok(isKnownCommand(entry),entry)
     else assert.ok(entry.unavailable)

@@ -441,8 +441,15 @@ export async function attachNamedSectionStyles(input, original, transfer, copies
 }
 
 // A named-style edit cannot alter the rest of the model or the native layouts.
-export async function verifyNamedStyleEdit(beforeBytes, afterBytes, nativeSignatures) {
+export async function verifyNamedStyleEdit(beforeBytes, afterBytes, nativeSignatures, added=0) {
   const before=scan(beforeBytes,9), after=scan(afterBytes,9)
+  if (added) {
+    const originalCount=before.tables.get(namedSectionStyleRecord)??0
+    if (added!==1 || after.tables.get(namedSectionStyleRecord)!==originalCount+1)
+      changed('la taula d’estils de secció')
+    before.tables.delete(namedSectionStyleRecord)
+    after.tables.delete(namedSectionStyleRecord)
+  }
   verifyArchive(before,after)
   const r=await getKernel(), implicit=!before.tables.has('10000020/20008075')
   const snapshot=(bytes,archive)=>owned(r.File3dm.fromByteArray(bytes),doc=>{

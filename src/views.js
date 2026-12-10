@@ -67,6 +67,7 @@ import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import { sectionHatch } from './section-hatch.js'
 import { modelHatchScale } from './hatch-scale.js'
+import { planeFromAutoSelection } from './cad-object-cplanes.js'
 import {viewportSections, objectPlanes, sectionSegment, sectionPolygon, sectionEdges, sectionBoundaryStyle, kept, visibleRayHit} from './viewport-clipping.js'
 export class Views {
   sections(v) {
@@ -311,7 +312,7 @@ export class Views {
     for(const v of this.views){
       this.active=v.name
       this.orient(v.name)
-      v.axes=planes[v.name];v.manualAxes=null;v.gridKey=null;v.parallelDistance=null
+      v.axes=planes[v.name];v.manualAxes=null;v.selectedAutoPlane=null;v.autoPlaneContact=null;v.gridKey=null;v.parallelDistance=null
       v.fixedLook=false;v.frustumShift=null;v.az=-.95;v.elev=.58
     }
     this.setActive(active)
@@ -334,6 +335,7 @@ export class Views {
     this.active = name
     for (const v of this.views) v.el.classList.toggle('active', v.name === name)
     this.hooks.active?.(this.views.find((v) => v.name === name).title.textContent,name)
+    this.refreshSelectedAutoPlane()
     this.draw()
   }
   displayGroup(info, data) {
@@ -495,6 +497,7 @@ export class Views {
   }
   select(ids) {
     this.selection = new Set(ids)
+    this.refreshSelectedAutoPlane()
     for (const [id, item] of this.items) {
       const selected = this.selection.has(id)
       const finish = this.settings.materials ? (item.finish ||= readMaterial(item.reference?.source || this.model,item.reference?.info || item.info)) : null
@@ -533,7 +536,11 @@ export class Views {
     v.cameraAxes = { x: vector(axes.x), y: vector(axes.y), n: vector(axes.n) }
     if (!relative) {
       v.camera = direction === 'Perspective' ? new T.PerspectiveCamera(36,1,0.01,10000) : new T.OrthographicCamera()
-      if (direction !== 'Perspective') v.axes = v.cameraAxes
+      if (direction !== 'Perspective') {
+        v.axes=v.cameraAxes
+        v.manualAxes=null
+        v.selectedAutoPlane=null
+      }
     }
     v.gridKey = null
     v.fixedLook = relative && v.camera.isPerspectiveCamera
@@ -1189,10 +1196,46 @@ export class Views {
     return constrain(p)
   }
   restoreAutoPlanes() {
-    for(const v of this.views) if(v.manualAxes) {v.axes=v.manualAxes;v.manualAxes=null;v.gridKey=null}
+    for(const v of this.views) {
+      v.selectedAutoPlane=null
+      if(v.manualAxes) {v.axes=v.manualAxes;v.manualAxes=null;v.gridKey=null}
+    }
     this.draw()
   }
+  refreshSelectedAutoPlane() {
+    if(!this.settings.autoPlane || !this.model || this.hooks.base?.()) return
+    const v=this.views.find(view=>view.name===this.active)
+    if(!v)return
+    const id=this.selection.size===1?[...this.selection][0]:null
+    for(const other of this.views) if(other!==v && other.selectedAutoPlane && other.selectedAutoPlane!==id){
+      other.selectedAutoPlane=null
+      if(other.manualAxes&&!this.settings.autoPlaneSticky){other.axes=other.manualAxes;other.manualAxes=null;other.gridKey=null}
+    }
+    const item=this.items.get(id)
+    const basis=v.manualAxes||v.axes
+    let fit=null
+    if(item&&!item.reference&&!item.info.locked&&!v.hiddenObjects?.has(id)){
+      // An unsupported, singular or otherwise invalid face must not block selection.
+      try{ fit=planeFromAutoSelection(this.model,id,basis,v.autoPlaneContact) }catch{}
+    }
+    if(fit&&v.camera.isOrthographicCamera&&
+      Math.abs(V.dot(fit.n,v.camera.getWorldDirection(new T.Vector3()).toArray()))<Math.sin(Math.PI/12))fit=null
+    if(fit){
+      const offset=V.dot(V.sub(fit.origin,basis.origin||[0,0,0]),basis.n)
+      const same=Math.abs(V.dot(fit.n,basis.n))>1-1e-9 &&
+        Math.abs(offset)<Math.max(1e-8,this.model.settings.modelAbsoluteTolerance)
+      if(!same){
+        v.manualAxes=basis;v.axes=fit;v.selectedAutoPlane=id;v.gridKey=null
+        return
+      }
+    }
+    if(v.selectedAutoPlane){
+      v.selectedAutoPlane=null
+      if(v.manualAxes&&!this.settings.autoPlaneSticky){v.axes=v.manualAxes;v.manualAxes=null;v.gridKey=null}
+    }
+  }
   autoPlane(v,ray) {
+    if(v.selectedAutoPlane)return
     const candidates=[]
     for(const {info,group} of this.items.values()) if(!info.locked)
       for(const o of group.children) if(o.userData.planar)candidates.push(o)
@@ -1479,7 +1522,11 @@ export class Views {
           const hit=this.hit(v,p,false,true)
           if(hit&&this.hooks.componentPick?.(hit.id,hit.point,e.shiftKey,force))return
         }
-        this.hooks.pick(this.hit(v,p),e.shiftKey)
+        const picked=this.hit(v,p)
+        const kind=this.items.get(picked)?.info.kind
+        const surface=this.settings.autoPlane&&['Surface','Brep','Extrusion'].includes(kind)?this.hit(v,p,true):null
+        v.autoPlaneContact=surface?.id===picked?surface:null
+        this.hooks.pick(picked,e.shiftKey)
       }
       else if (d.kind === 'box') {
         const ids = [],

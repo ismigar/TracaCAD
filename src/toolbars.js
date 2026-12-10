@@ -198,7 +198,7 @@ export function makeToolbars(submit) {
     menu.setAttribute('aria-label',label)
     for(const [cmd,name] of choices) {
       const row=button(name,'rhino-toolbar-menu-item')
-      row.textContent=name;row.setAttribute('role','menuitem')
+      row.textContent=name;row.setAttribute('role','menuitem');row.tabIndex=-1
       if(cmd)row.onclick=()=>{close();submit(cmd)}
       else row.disabled=true
       menu.append(row)
@@ -211,10 +211,14 @@ export function makeToolbars(submit) {
   }
   menu.onkeydown=e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+    // Return the browser's sequential-navigation starting point to the launcher,
+    // but leave the native Tab action intact so either direction can exit.
+    if(e.key==='Tab'){e.stopPropagation();close(true);return}
     const rows=[...menu.querySelectorAll('button:not([disabled])')], index=rows.indexOf(document.activeElement)
     const next={ArrowDown:(index+1)%rows.length,ArrowUp:(index+rows.length-1)%rows.length,Home:0,End:rows.length-1}[e.key]
     if(next!==undefined){e.preventDefault();e.stopPropagation();rows[next]?.focus()}
   }
+  menu.onfocusout=e=>{if(!menu.hidden&&e.relatedTarget&&!menu.contains(e.relatedTarget))close()}
   document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!anchor?.parentElement.contains(e.target))close()})
   window.addEventListener('resize',()=>close())
   const ids=new Map(shippedToolbars.manifest.commands.map(({id,label})=>[id,label]))

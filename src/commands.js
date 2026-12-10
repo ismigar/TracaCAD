@@ -134,6 +134,7 @@ export const commands = {
   ExtrudeCrv: ['Extrusió de corbes', 'Superfícies', [height], 1],
   Loft: ['Superfície reglada', 'Superfícies', [], 2],
   Revolve: ['Revolució', 'Superfícies', [p('Inici de l’eix'), p('Final de l’eix'), angle], 1],
+  MoveIncrementX: ['Desplaçament incremental en X', 'Transformació', [], 1],
   Move: ['Mou', 'Transformació', [p('Punt base'), p('Punt de destinació')], 1],
   Copy: ['Copia', 'Transformació', [p('Punt base'), p('Punt de destinació')], 1],
   Rotate: ['Gira', 'Transformació', [center, angle], 1],
@@ -1696,6 +1697,8 @@ export class CommandLine {
         if (Object.hasOwn(cadCommands, cmd)) return executeCAD(m, cmd, ids, args, axes)
         if (solidOps[cmd]) return booleanMesh(m, this.manifold, ids, solidOps[cmd])
         if (['ExtrudeCrv', 'Revolve', 'Loft'].includes(cmd)) return m.surface(cmd, ids, args, axes)
+        if (cmd === 'MoveIncrementX')
+          return m.modify('Move', ids, [[0, 0, 0], axes.x], axes)
         if (['Move', 'Copy', 'Scale', 'Mirror', 'Rotate'].includes(cmd))
           return m.modify(cmd, ids, args, axes)
         if (cmd === 'Delete') {

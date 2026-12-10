@@ -67,4 +67,13 @@ test('named style request preserves inherited color, and refuses malformed expli
   assert.deepEqual(explicit.payload.subarray(44),Buffer.from([1,0x91,0x52,0x13]))
   assert.throws(()=>requestForNamedStyles({...sample,color:'#invalid'}),/color/)
   assert.throws(()=>requestForNamedStyles({...sample,color:undefined}),/color/)
+  const target='22222222-2222-2222-2222-222222222222'
+  const created=requestForNamedStyles({...sample,action:'create',name:'Acabat d’obra'})
+  assert.equal(created.payload.subarray(0,37).toString(),'+'+sample.id)
+  assert.equal(created.payload.subarray(49).toString(),'Acabat d’obra')
+  const assigned=requestForNamedStyles({...sample,action:'assign',target:'O',targets:[target]})
+  assert.equal(assigned.payload.toString(),'='+sample.id+'O'+target)
+  assert.throws(()=>requestForNamedStyles({...sample,action:'assign',target:'O',targets:[target,target]}),/destinacions/)
+  assert.throws(()=>requestForNamedStyles({...sample,action:'assign',target:'L',targets:[target,sample.id]}),/destinacions/)
+  assert.throws(()=>requestForNamedStyles({...sample,action:'create',name:'é'.repeat(65)}),/nom/)
 })

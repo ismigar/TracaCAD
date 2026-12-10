@@ -706,6 +706,18 @@ export const documentedImportTypes = new Map([
     type: 'gh2MeshFacet', indexPort: 1, inputs: [['Mesh', 0], ['Facet Index', 0]],
     outputs: [['Facet', 0], ['Facet Normal', 0]],
   }],
+  ['00000000-b8c0-4cd2-87cf-d21e27937897', {
+    type: 'gh2MeshVertex', indexPort: 1, inputs: [['Mesh', 0], ['Vertex Index', 0]],
+    outputs: [['Vertex Point', 0], ['Vertex Normal', 0], ['Vertex Colour', 0]],
+  }],
+  ['00000000-6d2b-410d-a583-a0e93be0ddba', {
+    type: 'gh2VertexRoommates', indexPort: 1, inputs: [['Mesh', 0], ['Vertex Index', 0]],
+    outputs: [['Roommate Indices', 1], ['Roommate Count', 0]],
+  }],
+  ['00000000-8dbc-42a8-98ac-d9a2c4ba1eb2', {
+    type: 'gh2VertexFacets', indexPort: 1, inputs: [['Mesh', 0], ['Vertex Index', 0]],
+    outputs: [['Direct Facets', 1], ['Indirect Facets', 1]],
+  }],
 ])
 export const gh2Types = new Map([...data, ...useful].map(([type, className, guid, name, plugin, library, inputs, outputs]) =>
   [guid, {type, className, guid, name, plugin, library, inputs, outputs}]))

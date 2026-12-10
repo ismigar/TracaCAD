@@ -1,5 +1,5 @@
 import { resolveGH2Index } from './gh2-indexing.js'
-import { meshData, meshShape, normalOf, topology, vectorValue, xyz } from './gh2-mesh-data.js'
+import { meshData, meshShape, normalOf, pointValue, topology, vectorValue, xyz } from './gh2-mesh-data.js'
 
 const face = (indices) => {
   if (
@@ -21,6 +21,36 @@ const colourOf = (c) => {
     Number.isFinite(v) && v >= 0 && v <= 255))
     throw Error('Cal un color finit i vàlid per vèrtex.')
   return c
+}
+
+const meshIndex = (index, length, params, label) => {
+  const mode = params.gh2Indexing?.[1] ?? 0
+  if (![0, 1, 2, 3].includes(mode)) throw Error('Mode d’indexació GH2 desconegut.')
+  const resolved = resolveGH2Index(index, length, mode)
+  if (resolved === null) throw Error(`Índex GH2 fora dels ${label} de la malla o no enter.`)
+  return resolved
+}
+const atVertex = (shape, index, params) => {
+  const data = meshData(shape, params)
+  const i = meshIndex(index, data.vertices.length, params, 'vèrtexs')
+  return [data, i, xyz(data.vertices[i])]
+}
+const roommates = (vertices, i, point) => {
+  const result = []
+  for (const [j, candidate] of vertices.entries()) {
+    if (j === i) continue
+    const [x, y, z] = xyz(candidate)
+    if (x === point[0] && y === point[1] && z === point[2]) result.push(j)
+  }
+  return result
+}
+const vertexWork = ([mesh]) => {
+  const d = mesh?.op === 'PolygonMesh' && mesh.args[0]
+  return d ? d.vertices.length : 1
+}
+const faceWork = ([mesh]) => {
+  const d = mesh?.op === 'PolygonMesh' && mesh.args[0]
+  return d ? d.vertices.length + 4 * d.faces.length : 1
 }
 
 export function registerOpenMeshComponents(def) {
@@ -74,4 +104,31 @@ export function registerOpenMeshComponents(def) {
       const n = normalOf(vertices, f.indices)
       return [f, n.every(Number.isFinite) && n.some((v) => v !== 0) ? vectorValue(n.map((v) => v || 0)) : undefined]
     })
+  def('gh2MeshVertex', 'Vèrtex de malla GH2', cat,
+    ['Malla', 'Índex'], ['Punt', 'Normal', 'Color'], [], ([mesh, index], params) => {
+      const [d, i, p] = atVertex(mesh, index, params)
+      return [pointValue(p),
+        d.normals?.length === d.vertices.length ? vectorValue(xyz(d.normals[i])) : undefined,
+        d.colours?.length === d.vertices.length ? colourOf(d.colours[i]) : undefined]
+    })
+  def('gh2VertexRoommates', 'Vèrtexs coincidents GH2', cat,
+    ['Malla', 'Índex'], ['Índexs coincidents', 'Comptatge'], [], ([mesh, index], params) => {
+      const [d, i, p] = atVertex(mesh, index, params)
+      const found = roommates(d.vertices, i, p)
+      return [found, found.length]
+    }, { listOutputs: [0], separateIterations: true, workCost: vertexWork })
+  def('gh2VertexFacets', 'Facetes d’un vèrtex GH2', cat,
+    ['Malla', 'Índex'], ['Facetes directes', 'Facetes indirectes'], [], ([mesh, index], params) => {
+      const [d, i, p] = atVertex(mesh, index, params)
+      const coincident = new Set(roommates(d.vertices, i, p))
+      const direct = [], indirect = []
+      for (const [faceIndex, indices] of d.faces.entries()) {
+        const f = face(indices)
+        if (f.some(corner => corner >= d.vertices.length)) throw Error('La faceta apunta fora de la malla.')
+        if (f.includes(i)) direct.push(faceIndex)
+        else if (f.some(corner => coincident.has(corner))) indirect.push(faceIndex)
+      }
+      return [direct, indirect]
+    }, { listOutputs: [0, 1], separateIterations: true, workCost: faceWork })
+
 }
