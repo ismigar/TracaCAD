@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -216,7 +217,7 @@ bool restore(ONX_Model& edited, ONX_Model& original, const CopyMap& copies) {
     }
     if (styles.empty()) return false;
 
-    const auto setLink = [&](Type type, ON_UUID id, int index) {
+    const auto setLink = [&](Type type, ON_UUID id, int index, ON::SectionAttributesSource source) {
         ON__UINT64 serial;
         {
             const auto ref = edited.ComponentFromId(type, id);
@@ -233,16 +234,20 @@ bool restore(ONX_Model& edited, ONX_Model& original, const CopyMap& copies) {
             auto* attributes = component ? component->ExclusiveAttributes() : nullptr;
             if (!attributes) return false;
             attributes->SetSectionStyleIndex(index);
+            attributes->SetSectionAttributesSource(source);
         }
         return true;
     };
     const bool linked=for_each_style_link(original, [&](Type type, ON_UUID id, auto& item) {
         const auto style = styles.find(item.SectionStyleIndex());
-        if (style == styles.end() || !setLink(type,id,style->second)) return false;
+        ON::SectionAttributesSource source=ON::SectionAttributesSource::FromLayer;
+        if constexpr (std::is_same_v<std::decay_t<decltype(item)>, ON_3dmObjectAttributes>)
+            source=item.SectionAttributesSource();
+        if (style == styles.end() || !setLink(type,id,style->second,source)) return false;
         if (type != Type::ModelGeometry) return true;
         const auto [first,last] = copies.equal_range(id);
         for (auto copy=first; copy!=last; ++copy)
-            if (!setLink(type,copy->second,style->second)) return false;
+            if (!setLink(type,copy->second,style->second,source)) return false;
         return true;
     });
     if (!linked) return false;
@@ -256,38 +261,159 @@ bool restore(ONX_Model& edited, ONX_Model& original, const CopyMap& copies) {
     }
     return true;
 }
+
+bool read_style_uuid(char* id, int first=EOF) {
+    if (first!=EOF) id[0]=static_cast<char>(first);
+    const int prefix=first!=EOF?1:0;
+    for (int i=prefix; i<36; ++i) {
+        const int c=std::fgetc(stdin);
+        if (c==EOF) return false;
+        id[i]=static_cast<char>(c);
+    }
+    for (int i=0; i<36; ++i) {
+        const char c=id[i];
+        if (i==8 || i==13 || i==18 || i==23) {
+            if (c!='-') return false;
+        } else if (!((c>='0'&&c<='9') || (c>='a'&&c<='f') || (c>='A'&&c<='F'))) return false;
+    }
+    return true;
+}
+
+bool assign_named_style(ONX_Model& model, int index) {
+    const int kind=std::fgetc(stdin);
+    if (kind!='L' && kind!='O') return false;
+    const auto type=kind=='L'?Type::Layer:Type::ModelGeometry;
+    std::set<ON_UUID,UuidLess> targets;
+    for (int first=std::fgetc(stdin); first!=EOF; first=std::fgetc(stdin)) {
+        char text[37]{};
+        if (targets.size()>=256 || !read_style_uuid(text,first)) return false;
+        const auto id=ON_UuidFromString(text);
+        if (ON_UuidIsNil(id) || !targets.insert(id).second) return false;
+    }
+    if (std::ferror(stdin) || targets.empty() || (kind=='L' && targets.size()!=1)) return false;
+    for (const auto& id:targets) {
+        ON__UINT64 serial;
+        {
+            const auto ref=model.ComponentFromId(type,id);
+            if (ref.IsEmpty()) return false;
+            serial=ref.ModelComponent()->RuntimeSerialNumber();
+        }
+        const auto& ref=model.ComponentFromRuntimeSerialNumber(serial);
+        if (type==Type::Layer) {
+            auto* layer=ON_Layer::Cast(ref.ExclusiveModelComponent());
+            if (!layer) return false;
+            layer->SetSectionStyleIndex(index);
+        } else {
+            const auto* object=ON_ModelGeometryComponent::Cast(ref.ModelComponent());
+            auto* attributes=object?object->ExclusiveAttributes():nullptr;
+            if (!attributes || attributes->m_uuid!=id ||
+                ON_DetailView::Cast(object->Geometry(nullptr))) return false;
+            attributes->SetSectionStyleIndex(index);
+            attributes->SetSectionAttributesSource(ON::SectionAttributesSource::FromObject);
+        }
+    }
+    return true;
+}
+
+bool read_boundary_values(double& width,unsigned char (&color)[4]) {
+    return std::fread(&width,sizeof(width),1,stdin)==1 &&
+        std::fread(color,1,4,stdin)==4 && color[0]<=1 &&
+        (color[0] || !(color[1] || color[2] || color[3])) &&
+        std::isfinite(width) && width>=0.01 && width<=100;
+}
+void apply_boundary_values(ON_SectionStyle& style,double width,const unsigned char (&color)[4]) {
+    style.SetBoundaryWidthScale(width);
+    if (color[0]) style.SetBoundaryColor(ON_Color(color[1],color[2],color[3]),false);
+}
+
+bool mutate_named_style(ONX_Model& model) {
+    const int command=std::fgetc(stdin);
+    if (command==EOF) return false;
+    const bool create=command=='+', assign=command=='=';
+    char id[37]{};
+    if (!read_style_uuid(id, create || assign ? EOF : command)) return false;
+    const auto uuid=ON_UuidFromString(id);
+    if (ON_UuidIsNil(uuid)) return false;
+    if (create) {
+        double width;
+        unsigned char color[4];
+        if (!read_boundary_values(width,color) || model.ActiveComponentCount(Type::SectionStyle)>=8192 ||
+            !model.ComponentFromId(Type::SectionStyle,uuid).IsEmpty()) return false;
+        char utf8[129]{};
+        const auto size=std::fread(utf8,1,sizeof(utf8),stdin);
+        if (size==0 || size>=sizeof(utf8) || std::ferror(stdin) ||
+            utf8[0]==' ' || utf8[size-1]==' ') return false;
+        for (size_t i=0;i<size;++i)
+            if (static_cast<unsigned char>(utf8[i])<32 || utf8[i]==127) return false;
+        const ON_wString name(ON_String(utf8,static_cast<int>(size)));
+        if (!ON_ModelComponent::IsValidComponentName(name)) return false;
+        ON_SectionStyle style;
+        if (!style.SetId(uuid) || !style.SetName(name)) return false;
+        apply_boundary_values(style,width,color);
+        const auto added=model.AddModelComponent(style,false);
+        const auto* created=ON_SectionStyle::Cast(added.ModelComponent());
+        return created && created->Id()==uuid && created->Name()==name;
+    }
+    ON__UINT64 serial;
+    {
+        const auto ref=model.ComponentFromId(Type::SectionStyle,uuid);
+        const auto* style=ON_SectionStyle::Cast(ref.ModelComponent());
+        if (!style || style->Id()!=uuid) return false;
+        if (assign) {
+            const int index=style->Index();
+            return assign_named_style(model,index);
+        }
+        serial=style->RuntimeSerialNumber();
+    }
+    double width;
+    unsigned char color[4];
+    if (!read_boundary_values(width,color) || std::fgetc(stdin)!=EOF || std::ferror(stdin)) return false;
+    const auto& ref=model.ComponentFromRuntimeSerialNumber(serial);
+    auto* style=ON_SectionStyle::Cast(ref.ExclusiveModelComponent());
+    if (!style) return false;
+    apply_boundary_values(*style,width,color);
+    return true;
+}
+
+bool write_named_links(const ONX_Model& model) {
+    std::printf(",\"links\":[");
+    bool comma=false;
+    const auto entry=[&](char kind,ON_UUID target,int index,int source) {
+        if (index<0) return true;
+        const auto reference=model.SectionStyleFromIndex(index);
+        const auto* style=ON_SectionStyle::Cast(reference.ModelComponent());
+        if (!style || style->Index()!=index) return false;
+        char targetId[37]{}, styleId[37]{};
+        ON_UuidToString(target,targetId);
+        ON_UuidToString(style->Id(),styleId);
+        std::printf("%s[\"%c\",\"%s\",\"%s\",%d]",comma?",":"",kind,targetId,styleId,source);
+        comma=true;
+        return true;
+    };
+    for (const auto type:{Type::Layer,Type::ModelGeometry,Type::RenderLight}) {
+        ONX_ModelComponentIterator components(model,type);
+        for (auto item=components.FirstComponent(); item; item=components.NextComponent()) {
+            if (const auto* layer=ON_Layer::Cast(item)) {
+                if (!entry('L',item->Id(),layer->SectionStyleIndex(),0)) return false;
+            } else {
+                const auto* geometry=ON_ModelGeometryComponent::Cast(item);
+                const auto* attrs=geometry?geometry->Attributes(nullptr):nullptr;
+                if (!attrs || !entry(type==Type::RenderLight?'R':'O',item->Id(),attrs->SectionStyleIndex(),
+                                     int(attrs->SectionAttributesSource()))) return false;
+            }
+        }
+    }
+    std::putchar(']');
+    return true;
+}
 }
 #endif
 
-// A minimal independent editor. Only section boundary color and width change;
-// logical style identity, links, hatch, fill and other properties are untouched.
 extern "C" int named_section_styles(void* document, bool edit) {
 #ifdef TCODE_SECTION_STYLE_TABLE
     auto& model = *static_cast<ONX_Model*>(document);
     using Type = ON_ModelComponent::Type;
-    if (edit) {
-        char id[37]{};
-        double width;
-        unsigned char color[4];
-        if (std::fread(id,1,36,stdin)!=36 || std::fread(&width,sizeof(width),1,stdin)!=1 ||
-            std::fread(color,1,4,stdin)!=4 || color[0]>1 ||
-            (!color[0] && (color[1] || color[2] || color[3])) || std::fgetc(stdin)!=EOF ||
-            !std::isfinite(width) || width<0.01 || width>100) return -1;
-        const auto uuid=ON_UuidFromString(id);
-        if (ON_UuidIsNil(uuid)) return -1;
-        ON__UINT64 serial;
-        {
-            const auto ref=model.ComponentFromId(Type::SectionStyle,uuid);
-            if (ref.IsEmpty()) return -1;
-            serial=ref.ModelComponent()->RuntimeSerialNumber();
-        }
-        const auto& ref=model.ComponentFromRuntimeSerialNumber(serial);
-        auto* style=ON_SectionStyle::Cast(ref.ExclusiveModelComponent());
-        if (!style || style->Id()!=uuid) return -1;
-        style->SetBoundaryWidthScale(width);
-        if (color[0]) style->SetBoundaryColor(ON_Color(color[1],color[2],color[3]),false);
-        return 1;
-    }
+    if (edit) return mutate_named_style(model) ? 1 : -1;
     if (std::fgetc(stdin)!=EOF) return -1;
     std::printf("{\"styles\":[");
     bool comma=false;
@@ -310,7 +436,9 @@ extern "C" int named_section_styles(void* document, bool edit) {
         std::putchar('}');
         comma=true;
     }
-    std::printf("]}");
+    std::putchar(']');
+    if (!write_named_links(model)) return -1;
+    std::putchar('}');
     return std::ferror(stdout)?-1:0;
 #else
     (void)document;

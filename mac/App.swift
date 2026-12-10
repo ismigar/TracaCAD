@@ -1633,22 +1633,45 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
             }
             parameter = editNamedStyle ? 1 : 0
             if editNamedStyle {
-                guard let id = body["id"] as? String, UUID(uuidString:id) != nil,
-                      let width = body["width"] as? Double, width.isFinite,
-                      (0.01...100).contains(width) else {
-                    replyHandler(nil,"L’estil, el color o el gruix no és vàlid."); return
+                let action = body["action"] as? String ?? "edit"
+                guard ["edit","create","assign"].contains(action),
+                      let id = body["id"] as? String, id.utf8.count == 36, UUID(uuidString:id) != nil else {
+                    replyHandler(nil,"L’estil o l’operació no són vàlids."); return
                 }
-                faceBytes = Data(id.utf8)
-                var value = width.bitPattern.littleEndian
-                withUnsafeBytes(of:&value) { faceBytes.append(contentsOf:$0) }
-                if body["color"] is NSNull {
-                    faceBytes.append(contentsOf:[0,0,0,0])
-                } else {
-                    guard let color = body["color"] as? String, color.utf8.count == 7, color.first == "#",
-                          let rgb = UInt32(color.dropFirst(),radix:16), rgb <= 0xffffff else {
-                        replyHandler(nil,"El color de vora no és vàlid."); return
+                if action == "assign" {
+                    guard let target = body["target"] as? String, ["O","L"].contains(target),
+                          let targets = body["targets"] as? [String],
+                          (1...(target == "L" ? 1 : 256)).contains(targets.count),
+                          targets.allSatisfy({$0.utf8.count == 36 && UUID(uuidString:$0) != nil}),
+                          Set(targets.map { $0.lowercased() }).count == targets.count else {
+                        replyHandler(nil,"Les destinacions de l’estil de secció no són vàlides."); return
                     }
-                    faceBytes.append(contentsOf:[1,UInt8(rgb >> 16),UInt8((rgb >> 8) & 255),UInt8(rgb & 255)])
+                    faceBytes = Data(("="+id+target+targets.joined()).utf8)
+                } else {
+                    guard let width = body["width"] as? Double, width.isFinite,
+                          (0.01...100).contains(width) else {
+                        replyHandler(nil,"El gruix no és vàlid."); return
+                    }
+                    faceBytes = Data(((action == "create" ? "+" : "")+id).utf8)
+                    var value = width.bitPattern.littleEndian
+                    withUnsafeBytes(of:&value) { faceBytes.append(contentsOf:$0) }
+                    if body["color"] is NSNull {
+                        faceBytes.append(contentsOf:[0,0,0,0])
+                    } else {
+                        guard let color = body["color"] as? String, color.utf8.count == 7, color.first == "#",
+                              let rgb = UInt32(color.dropFirst(),radix:16), rgb <= 0xffffff else {
+                            replyHandler(nil,"El color de vora no és vàlid."); return
+                        }
+                        faceBytes.append(contentsOf:[1,UInt8(rgb >> 16),UInt8((rgb >> 8) & 255),UInt8(rgb & 255)])
+                    }
+                    if action == "create" {
+                        guard let name = body["name"] as? String, (1...128).contains(name.utf8.count),
+                              name == name.trimmingCharacters(in:.whitespacesAndNewlines),
+                              name.utf8.allSatisfy({$0 >= 32 && $0 != 127}) else {
+                            replyHandler(nil,"El nom de l’estil no és vàlid."); return
+                        }
+                        faceBytes.append(contentsOf:name.utf8)
+                    }
                 }
             }
         } else if namedSections {
@@ -1874,7 +1897,7 @@ private final class GeometryKernelHandler: NSObject, WKScriptMessageHandlerWithR
                 }
                 if listNamedStyles {
                     guard let output=try JSONSerialization.jsonObject(with:data) as? [String:Any],
-                          output["styles"] is [[String:Any]] else { throw CocoaError(.fileReadCorruptFile) }
+                          output["styles"] is [[String:Any]], output["links"] is [[Any]] else { throw CocoaError(.fileReadCorruptFile) }
                     DispatchQueue.main.async { replyHandler(output,nil) }
                     return
                 }

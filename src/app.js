@@ -859,13 +859,62 @@ async function boot() {
       ...(copies?.size ? { copies:[...copies].map(([copy,source])=>source+copy).join('') } : {}),
     }))
   }
-  async function namedStyles(source=model.namedSectionStyles) {
-    if (!source || !namedStyleRequest) throw Error('Obre un 3DM v9 amb estils de secció amb nom en una edició compatible.')
-    return (await namedStyleRequest({operation:'section-styles-read',geometry:layoutArchive(source)})).styles
+  async function namedStyleReport(source) {
+    return namedStyleRequest({operation:'section-styles-read',geometry:layoutArchive(source)})
   }
+  async function namedStyles() {
+    if (documentVersion()!==9 || !namedStyleRequest)
+      throw Error('Obre o desa com a 3DM v9 en una edició compatible amb els estils de secció amb nom.')
+    const source=model.namedSectionStyles
+    return source?(await namedStyleReport(source)).styles:[]
+  }
+  async function mutateNamedStyle(action, values) {
+    if (documentVersion()!==9 || !namedStyleRequest) throw Error('Cal un document 3DM v9.')
+    const source=model.namedSectionStyles,doc=model.doc,revision=model.revision
+    const unchanged=()=>doc===model.doc && revision===model.revision && source===model.namedSectionStyles
+    // Unlike a simple property edit, assignment must see any newly drawn objects
+    // or layers, including duplicates with inherited native section resources.
+    const original=await documentBytes()
+    if (!unchanged()) throw Error('El document ha canviat mentre es preparava l’estil.')
+    const before=await namedStyleReport(original)
+    const id=action==='create'?crypto.randomUUID():values.id
+    if (action==='assign' && !before.styles.some(row=>row.id.toLowerCase()===id.toLowerCase()))
+      throw Error('L’estil ja no és al document.')
+    const bytes=decodeLayoutArchive(await namedStyleRequest({
+      operation:'section-styles-edit',geometry:layoutArchive(original),action,...values,id,
+    }),original)
+    await verifyNamedStyleEdit(original,bytes,nativeLayoutSignatures,action==='create'?1:0)
+    const after=await namedStyleReport(bytes)
+    const canonical=row=>[row[0],row[1].toLowerCase(),row[2].toLowerCase(),row[3]]
+    const links=new Map(before.links.map(item=>{const row=canonical(item);return [row[0]+row[1],row]}))
+    if (action==='create') {
+      const row=after.styles.find(style=>style.id.toLowerCase()===id)
+      if (!row || row.name!==values.name || row.style.width!==values.width || row.style.color!==values.color ||
+          !sameNamedStyles(before.styles,after.styles.filter(style=>style!==row)))
+        throw Error('No s’ha pogut verificar l’estil nou i els estils existents.')
+    } else {
+      if (!sameNamedStyles(before.styles,after.styles)) throw Error('L’assignació ha canviat la taula d’estils.')
+      for (const uuid of values.targets) {
+        const key=uuid.toLowerCase()
+        links.set(values.target+key,[values.target,key,id.toLowerCase(),values.target==='O'?1:0])
+      }
+    }
+    const expected=[...links.values()].map(row=>JSON.stringify(row)).sort()
+    const observed=after.links.map(row=>JSON.stringify(canonical(row))).sort()
+    if (JSON.stringify(expected)!==JSON.stringify(observed))
+      throw Error('No s’han pogut verificar totes les referències dels estils de secció.')
+    if (!unchanged()) throw Error('El document ha canviat mentre es desava l’estil.')
+    model.change(()=>{ model.namedSectionStyles=bytes; model.sectionStyleCopies.clear() })
+    styleOnlyRevisions.set(bytes,model.revision)
+    changed()
+    await loadNamedBoundaryReport(bytes).ready
+    return id
+  }
+  const createNamedStyle = (name,width,color) => mutateNamedStyle('create',{name,width,color})
+  const assignNamedStyle = (id,target,targets) => mutateNamedStyle('assign',{id,target,targets})
   async function changeNamedStyle(id,width,color) {
     const source=model.namedSectionStyles, doc=model.doc, revision=model.revision
-    const styles=await namedStyles(source)
+    const styles=await namedStyles()
     const previous=styles.find(row=>row.id===id)
     if (!previous) throw Error('L’estil ja no és al document.')
     if (previous.style.width===width && (color===null || previous.style.color===color)) return
@@ -1589,6 +1638,7 @@ async function boot() {
       purgeArchive:layoutBridge?purgeArchive:undefined,
       changeLayoutSpace:layoutRequest?changeLayoutSpace:undefined,
       namedStyles:namedStyleRequest?namedStyles:undefined,changeNamedStyle:namedStyleRequest?changeNamedStyle:undefined,
+      createNamedStyle:namedStyleRequest?createNamedStyle:undefined,assignNamedStyle:namedStyleRequest?assignNamedStyle:undefined,
       exportLayouts:layoutRequest?exportLayouts:undefined,portableLayoutExport:!!portableLayouts,
       layoutExportVersion:()=>source9||model.namedSectionStyles?'9':'8',
       reloadNamedViews:async()=>{namedRead=loadNamedViews(model,archiveKernel,nativeLayoutsReady);await namedRead;namedTabs(true)},

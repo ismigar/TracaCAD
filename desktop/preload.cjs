@@ -58,8 +58,20 @@ if (ipcRenderer.sendSync('traca:named-styles-available') === true) {
     const message = { operation, geometry: {archive3dm:version,opennurbs:0,data} }
     if (operation === 'section-styles-edit') {
       message.id = string(request.id,36)
-      message.color = request.color===null?null:string(request.color,7)
-      message.width = request.width
+      const action = request.action ?? 'edit'
+      if (!['edit','create','assign'].includes(action))
+        return Promise.reject(Error('Operació d’estils de secció no vàlida.'))
+      message.action = action
+      if (action === 'assign') {
+        if (!Array.isArray(request.targets) || !request.targets.length || request.targets.length>256)
+          return Promise.reject(Error('Selecció d’estils de secció no vàlida.'))
+        message.target = string(request.target,1)
+        message.targets = request.targets.map(id=>string(id,36))
+      } else {
+        if (action === 'create') message.name = string(request.name,128)
+        message.color = request.color===null?null:string(request.color,7)
+        message.width = request.width
+      }
     }
     if (operation === 'section-styles-attach') {
       if (typeof request.source!=='string' || request.source.length > 4*Math.ceil(64*1024*1024/3) ||
