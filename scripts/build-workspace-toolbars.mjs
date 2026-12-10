@@ -1,21 +1,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { commands, isKnownCommand } from '../src/commands.js'
-import { workspaceTabs, principalTools, workspaceUiCommands, workspaceAlternates, mainBar, mainOne, mainTwo } from '../src/public-workspace.js'
+import { mainBar, principalTools, workspaceUiCommands, principalAlternates } from '../src/public-workspace.js'
 const file=new URL('../src/default-toolbars.json',import.meta.url)
 const id='traca.public.toolbars'
 const direct=new Set(workspaceUiCommands)
-const bars=[
-  ...workspaceTabs.map(([key,,label,items])=>[key,label,items]),
-  [mainBar,'Principal',principalTools.flat()],
-  [mainOne,'Principal 1',principalTools.map(([first])=>first)],
-  [mainTwo,'Principal 2',principalTools.map(([,second])=>second)],
-]
+const bars=[[mainBar,'Principal',principalTools.flat(),principalAlternates]]
 const ids=new Map()
-for(const [,,items] of bars) for(const command of items.flatMap(c=>workspaceAlternates[c]?[c,workspaceAlternates[c]]:[c])){
+for(const [,,items,alternates] of bars) for(const command of items.flatMap(c=>alternates[c]?[c,alternates[c]]:[c])){
   if(!commands[command]&&!isKnownCommand(command)&&!direct.has(command))throw new Error('Ordre desconeguda: '+command)
   ids.set(command,'public-'+command.toLowerCase())
 }
-const toolbars=bars.map(([key,label,items])=>({id:key,label,buttons:items.map(c=>({left:ids.get(c),...(workspaceAlternates[c]?{right:ids.get(workspaceAlternates[c])}:{})}))}))
+const toolbars=bars.map(([key,label,items,alternates])=>({id:key,label,buttons:items.map(c=>({left:ids.get(c),...(alternates[c]?{right:ids.get(alternates[c])}:{})}))}))
 const manifest={format:'traca-extension',version:1,id,name:'Traça CAD',commands:[...ids].map(([label,id])=>({id,label,steps:[label]})),toolbars}
 const layout={id,bars:Object.fromEntries(toolbars.map(b=>[b.id,b.buttons]))}
 const json=JSON.stringify({manifest,layout},null,2)+'\n'

@@ -67,7 +67,7 @@ export const DICT = {
     toolbarsAria: 'Barres d’eines',
     toolFamiliesAria: 'Famílies d’eines',
     toolbarPickerAria: 'Barres de Rhino i dels connectors',
-    modelingToolsAria: 'Eines de modelatge',
+    modelingToolsAria: 'Principal · Eines de modelatge',
     modelViewsAria: 'Vistes del model',
     savedViewsAria: 'Vistes desades',
     graphWorkbenchAria: 'Graf paramètric',
@@ -633,9 +633,6 @@ export function applyTranslations(doc = globalThis.document, lang = currentLang)
   setAttr('#command-transcript', 'aria-label', 'recentHistoryAria')
   setTitleAndAria('.history-arrow', 'historyTitle')
 
-  setAttr('section.ribbon', 'aria-label', 'toolbarsAria')
-  setAttr('#tool-tabs', 'aria-label', 'toolFamiliesAria')
-  setAttr('#toolbar-picker', 'aria-label', 'toolbarPickerAria')
   setAttr('#tools', 'aria-label', 'modelingToolsAria')
 
   setTitleAndAria('[data-cmd="FourDefaultViews"]', 'fourViews')

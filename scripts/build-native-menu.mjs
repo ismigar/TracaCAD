@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { commands, isKnownCommand } from '../src/commands.js'
+import { principalKeyMenu } from '../src/principal-shortcuts.js'
 
 const base = new URL('../mac/menu-mac-base.json', import.meta.url)
 const output = new URL('../mac/menu-mac.json', import.meta.url)
@@ -13,7 +14,7 @@ const categories = [
     ['Importa elements d’un 3DM',['ImportAnnotationStyles','ImportLayout','ImportNamedCPlanes','ImportNamedViews','ImportGuides']],
     'ModelExport','ExportWithOrigin',['Sessió de treball',['WorksessionOpen','WorksessionSave','WorksessionAttach','Worksession']],
     'DocProperties',{command:'PagePrint',key:'p'}]],
-  ['Edita', ['Edició','Selecció','Selecció de components','Porta-retalls','Objectes i document','Blocs i grups'], ['UndoMultiple','RedoMultiple','Delete','SelNone','Invert','Hide','Show','Group','Ungroup']],
+  ['Edita', ['Edició','Selecció','Selecció de components','Porta-retalls','Objectes i document','Blocs i grups'], ['UndoMultiple','RedoMultiple','Delete','SelNone','Invert','Hide','Show','Group','Ungroup','PointsOn','PointsOff']],
   ['Vista', ['Vistes','Disposició de les vistes','Plans de construcció','Plans i vistes amb nom','Posicions amb nom'], ['CPlaneUndo','CPlaneRedo','ZoomExtents','ZoomSelected','NamedViewSave','NamedViewRestore','NamedCPlanePanel','PrintDisplay']],
   ['Corbes', ['Corbes','Construcció','Corbes, punts i deformació','Edició NURBS','Corbes i superfícies','Simetria de corbes i superfícies'], ['Point','PointCloud','Line','Polyline','Rectangle','Curve','Arc','Circle','Join','MakePeriodic']],
   ['Superfícies', ['Superfícies','Unions i superfícies','Topologia de superfícies'], ['Plane','LoftSections','SweepOneRail','SweepTwoRails','Revolve','PlanarSrf','OffsetSrf','ExtendSrf']],
@@ -25,7 +26,7 @@ const categories = [
   ['Eines', ['Document, anotació i eines de treball','Rhino 9 · Modelatge i eines','Dades del document i enllaços','Document i vistes','Referències durant la selecció d’un punt','Ratolí i construcció','Gemmes','Encastaments','Pavé','Talladors','Anells','Eines de joieria','Tall i intersecció'], ['Grasshopper','GrasshopperPlayer','PackageManager','History','Calc','BlockManager','Purge','WebBrowserToggle','OptionsMigrate','OptionsExport','OptionsImport']],
   ['Analitza', ['Anàlisi','Mesura'], ['Distance','Length','Area','Angle','BoundingBox','Check','ShowEdges','CurvatureAnalysis']],
   ['Renderitza', ['Render','Materials i dibuix','Llums, càmera i calibratge','Animació de la càmera'], ['Render','RenderPreview','RenderWindow','BatchRenderNamedViews','PointLight','DirectionalLight','RectangularLight','LinearLight','RenderMergeIdenticalMaterials','MaterialsPanel','SunPanelToggle','ToggleSafeFrame']],
-  ['Finestra', ['Contenidors i disposició de la finestra'], [['Panells',['LayersPanel','PropertiesPanel','NamedViewsPanel','ObjectsPanel']]]],
+  ['Finestra', ['Contenidors i disposició de la finestra'], ['ContainerRail','ContainerTools',['Panells',['LayersPanel','PropertiesPanel','NamedViewsPanel','ObjectsPanel']]]],
   ['Ajuda', [], ['KeyboardShortcuts','SystemInfo']],
 ]
 const sectionTitles = {
@@ -46,12 +47,13 @@ const firstChoiceTitles = {
   ImportGuides:'Guies…', BatchRenderNamedViews:'Renderitza les vistes desades per lots…',
   GrasshopperPlayer:'Obre un graf compatible…', PackageManager:'Gestiona connectors de Traça…',
   WorksessionOpen:'Obre una sessió…', WorksessionSave:'Desa la sessió…', WorksessionAttach:'Adjunta models…',
+  PointsOn:'Mostra els punts de control', PointsOff:'Amaga els punts de control',
   SolidUnion:'Unió de sòlids',SolidDifference:'Diferència de sòlids',SolidIntersection:'Intersecció de sòlids',
 }
 const seed = JSON.parse(readFileSync(base, 'utf8'))
 const action = (id) => {
   if (!isKnownCommand(id) && id!=='ObjectsPanel') return null
-  return { title:firstChoiceTitles[id] ?? commands[id]?.[0] ?? id, command:id }
+  return { title:firstChoiceTitles[id] ?? commands[id]?.[0] ?? id, command:id, ...(principalKeyMenu[id]?{...principalKeyMenu[id],modelShortcut:true}:{}) }
 }
 
 function groupsForDisplay(title, rows) {

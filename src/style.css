@@ -1054,7 +1054,9 @@ dialog::backdrop {
 .render-panel [role=status] { margin:9px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
 
 body { grid-template-areas:"console" "ribbon" "main" "status"; grid-template-rows:auto auto minmax(0,1fr) auto; }
-.ribbon { grid-area:ribbon; } main { grid-area:main; }
+.ribbon { grid-area:ribbon; }
+.ribbon[hidden] { display:none; }
+body.hide-ribbon { grid-template-areas:"console" "main" "status"; grid-template-rows:auto minmax(0,1fr) auto; } main { grid-area:main; }
 .commandbar { grid-area:console; padding:3px 12px; } footer { grid-area:status; }
 :root[data-theme=dark] {
   --teal:#94d4cd; --ink:#e2e7e6; --muted:#afbab9; --rule:#454b4e; --paper:#292c2f;

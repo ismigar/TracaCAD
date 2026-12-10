@@ -443,7 +443,13 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
     @objc func runMenu(_ sender: NSMenuItem) {
         guard ready, let binding = sender.representedObject as? [String:Any] else { return }
-        if let command = binding["command"] as? String { call(binding["panelToggle"] as? Bool == true ? "macMenuToggle20":"macMenuCommand",[command]) }
+        if let command = binding["command"] as? String {
+            if binding["modelShortcut"] as? Bool == true && NSApp.currentEvent?.type == .keyDown {
+                call("macModelShortcut",[command])
+            } else {
+                call(binding["panelToggle"] as? Bool == true ? "macMenuToggle20":"macMenuCommand",[command])
+            }
+        }
         else if let script = binding["script"] as? String { call("macMenuScript",[script]) }
     }
     func call(_ name: String, _ args: [Any] = [], completion: ((Any?, Error?) -> Void)? = nil) {

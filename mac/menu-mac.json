@@ -270,11 +270,28 @@
       },
       {
         "title": "Agrupa objectes",
-        "command": "Group"
+        "command": "Group",
+        "key": "g",
+        "modelShortcut": true
       },
       {
         "title": "Desagrupa objectes",
-        "command": "Ungroup"
+        "command": "Ungroup",
+        "key": "g",
+        "mod": 1,
+        "modelShortcut": true
+      },
+      {
+        "title": "Mostra els punts de control",
+        "command": "PointsOn",
+        "key": "",
+        "modelShortcut": true
+      },
+      {
+        "title": "Amaga els punts de control",
+        "command": "PointsOff",
+        "key": "",
+        "modelShortcut": true
       },
       {},
       {
@@ -907,7 +924,9 @@
           },
           {
             "title": "Defineix un bloc",
-            "command": "Block"
+            "command": "Block",
+            "key": "b",
+            "modelShortcut": true
           },
           {
             "title": "Explota les instàncies de bloc",
@@ -971,7 +990,10 @@
       },
       {
         "title": "ZoomExtents",
-        "command": "ZoomExtents"
+        "command": "ZoomExtents",
+        "key": "e",
+        "mod": 1,
+        "modelShortcut": true
       },
       {
         "title": "ZoomSelected",
@@ -1295,7 +1317,9 @@
       },
       {
         "title": "Uneix corbes",
-        "command": "Join"
+        "command": "Join",
+        "key": "j",
+        "modelShortcut": true
       },
       {
         "title": "Fa periòdica una corba o superfície tancada",
@@ -2820,6 +2844,10 @@
                 "command": "MeshCone"
               },
               {
+                "title": "Crea una malla aproximada d’una superfície",
+                "command": "MeshFromBrep"
+              },
+              {
                 "title": "Dessolda la malla per angle",
                 "command": "Unweld"
               },
@@ -2878,16 +2906,16 @@
               {
                 "title": "Extreu cares per àrea",
                 "command": "ExtractMeshFacesByArea"
-              },
-              {
-                "title": "Extreu cares per longitud d’aresta",
-                "command": "ExtractMeshFacesByEdgeLength"
               }
             ]
           },
           {
             "title": "E–U · 2",
             "children": [
+              {
+                "title": "Extreu cares per longitud d’aresta",
+                "command": "ExtractMeshFacesByEdgeLength"
+              },
               {
                 "title": "Extreu cares per proporció",
                 "command": "ExtractMeshFacesByAspectRatio"
@@ -5565,6 +5593,16 @@
       },
       {},
       {
+        "title": "Barra Principal de l’esquerra",
+        "command": "ContainerRail",
+        "key": "0",
+        "modelShortcut": true
+      },
+      {
+        "title": "Barres estàndard",
+        "command": "ContainerTools"
+      },
+      {
         "title": "Panells",
         "children": [
           {
@@ -5594,34 +5632,6 @@
             "command": "SmartTrackToggle"
           },
           {
-            "title": "Barra lateral",
-            "command": "ContainerRail"
-          },
-          {
-            "title": "Barra lateral de malla",
-            "command": "ContainerMesh"
-          },
-          {
-            "title": "Barra lateral de renderització",
-            "command": "ContainerRender"
-          },
-          {
-            "title": "Barra lateral de sòlids",
-            "command": "ContainerSolids"
-          },
-          {
-            "title": "Barra lateral de superfícies",
-            "command": "ContainerSurface"
-          },
-          {
-            "title": "Barra lateral SubD",
-            "command": "ContainerSubD"
-          },
-          {
-            "title": "Barres estàndard",
-            "command": "ContainerTools"
-          },
-          {
             "title": "Clàssic (Mac)",
             "command": "LayoutMac"
           },
@@ -5630,20 +5640,12 @@
             "command": "LayoutWindows"
           },
           {
-            "title": "Contenidor dret",
-            "command": "ContainerRight"
-          },
-          {
             "title": "Desa la disposició actual",
             "command": "SaveWindowLayout"
           },
           {
             "title": "Dibuix",
             "command": "LayoutDrafting"
-          },
-          {
-            "title": "Dibuix de corbes",
-            "command": "ContainerCurve"
           },
           {
             "title": "Filtres de selecció",
@@ -5666,12 +5668,12 @@
             "command": "ToggleSnapCursor"
           },
           {
-            "title": "Predeterminat",
-            "command": "LayoutDefault"
+            "title": "Panells del document",
+            "command": "ContainerRight"
           },
           {
-            "title": "Principal",
-            "command": "ContainerMain"
+            "title": "Predeterminat",
+            "command": "LayoutDefault"
           },
           {
             "title": "Referències a objectes",

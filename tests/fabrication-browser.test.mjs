@@ -98,44 +98,93 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   })()`)
   await rpc('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await rpc('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
-  await until(()=>ui('typeof window.traca==="object"&&!document.querySelector("#command").disabled'),'Traça no està preparada')
+  await until(()=>ui('document.documentElement.dataset.ready==="true"'),'Traça no està preparada: '+await ui('document.querySelector("#prompt").textContent'))
   const tools=await ui(`(()=>{
-    const tabs=[...document.querySelectorAll('#tool-tabs .tool-tab:not([hidden])')];
-    const count=id=>document.querySelectorAll(id+' button[data-cmd]').length;
-    document.querySelector('#tool-tabs [data-tab="Estàndard"]').click();
-    const standard=count('#ribbon-actions'), rail=count('#tools');
-    document.querySelector('#tool-tabs [data-tab="Plans C"]').click();
-    const cplane=!!document.querySelector('#ribbon-actions [data-cmd="CPlaneOrigin"]');
-    document.querySelector('#tool-tabs [data-tab="SubD"]').click();
-    const subd=!!document.querySelector('#ribbon-actions [data-cmd="SubDBox"]');
+    const rail=document.querySelector('#tools'),panel=document.querySelector('main > aside');
     const icons=[...document.querySelectorAll('#panel-tabs [data-rhino-panel-icon], #layer-tools [data-rhino-panel-icon]')]
       .every(el=>getComputedStyle(el).maskImage!=='none' && getComputedStyle(el).maskImage!=='');
-    const canvas=document.querySelector('#ribbon-actions canvas');
+    const canvas=rail.querySelector('canvas');
+    if(!canvas)throw Error('Falten les icones de la barra Principal');
     const pixels=canvas.getContext('2d').getImageData(0,0,48,48).data;
     const painted=pixels.some((v,i)=>i%4===3&&v>0);
     document.querySelector('#panel-tabs [data-panel="materials"]').click();
     const materials=!document.querySelector('section.materials').hidden;
     document.querySelector('#panel-tabs [data-panel="layers"]').click();
-    return {tabs:tabs.length,standard,rail,cplane,subd,icons,painted,materials};
+    const other=!!document.querySelector('[data-sidebar-picker]');
+    const ribbon=document.querySelector('.ribbon').getBoundingClientRect().height>0 && !!document.querySelector('#ribbon-actions [data-cmd=Save]');
+    const side=rail.getBoundingClientRect().right<=document.querySelector("#workspace").getBoundingClientRect().left+1 &&
+      panel.getBoundingClientRect().left>=document.querySelector("#workspace").getBoundingClientRect().right-1;
+    return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials,ribbon};
   })()`)
-  assert.ok(tools.tabs>=15&&tools.standard>=20&&tools.rail>=36,JSON.stringify(tools))
-  assert.ok(tools.cplane&&tools.subd&&tools.icons&&tools.painted&&tools.materials,JSON.stringify(tools))
+  assert.deepEqual(tools,{buttons:40,side:true,other:false,icons:true,painted:true,materials:true,ribbon:true})
+  assert.equal(await ui(`(()=>{
+    document.querySelector('[data-tab=Corbes]').click();
+    const used=!!document.querySelector('#ribbon-actions [data-cmd=Polyline]');
+    document.querySelector('[data-tab=Estàndard]').click();
+    return used && document.querySelector('#tools button[data-cmd]').dataset.cmd==='CancelAndDeselect';
+  })()`),true)
+  await ui(`traca.command('ContainerTools')`)
+  assert.equal(await ui(`document.querySelector('.ribbon').getBoundingClientRect().height`),0)
+  await ui(`traca.command('ContainerTools')`)
+  assert.equal(await ui(`!document.querySelector('.ribbon').hidden`),true)
   const alternatives=await ui(`(()=>{
-    document.querySelector('#tool-tabs [data-tab="Visualització"]').click();
-    const wire=document.querySelector('#ribbon-actions [data-cmd="Wireframe"]');
-    wire.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const point=document.querySelector('#tools [data-cmd="Point"]');
+    point.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
     const menu=document.querySelector('.rhino-toolbar-menu');
-    const opened=!menu.hidden && wire.getAttribute('aria-expanded')==='true';
+    const opened=!menu.hidden && point.getAttribute('aria-expanded')==='true';
     const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
     menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
-    return {opened,secondary:wire.dataset.rightCmd,choices,closed:menu.hidden};
+    return {opened,secondary:point.dataset.rightCmd,choices,closed:menu.hidden};
   })()`)
   assert.ok(alternatives.opened&&alternatives.closed,JSON.stringify(alternatives))
-  assert.equal(alternatives.secondary,'Shaded')
-  assert.ok(alternatives.choices.some(title=>title.includes('Ombrejat')))
+  assert.equal(alternatives.secondary,'Points')
+  assert.ok(alternatives.choices.some(title=>title.includes('Sèrie de punts')))
+  assert.equal(await ui(`(()=>{
+    const circle=document.querySelector('#tools [data-cmd="Circle"]');
+    circle.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const menu=document.querySelector('.rhino-toolbar-menu');
+    const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    return choices.length===10 && choices[1].includes('diàmetre') && choices[2].includes('tres punts')
+  })()`),true)
+
+  await ui(`traca.command('LayoutDrafting')`)
+  assert.equal(await ui(`document.querySelectorAll('#tools button[data-cmd]').length`),40)
+  assert.equal(await ui(`document.querySelector('#tools').lastElementChild.className`),'tool-pair-group')
+  await ui(`traca.command('LayoutDefault')`)
 
   const line=model.make('Line',[[0,0,0],[100,0,0]])
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
+  await open(model.bytes(),'Fabricacio.3dm')
+  assert.deepEqual(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].map(b=>b.dataset.cmd)`),
+    ['CancelAndDeselect','Point','Polyline','Curve','Circle','Ellipse','ArcCenter','Rectangle',
+    'Polygon','Fillet','EditPtOn','PointsOn','Plane','FilletSrf','Box','SolidUnion',
+    'SubDBox','QuadRemesh','MeshBox','MeshFromBrep','Join','Explode','Trim','Split',
+    'Group','Ungroup','TextObject','PushPull','Project','Dir','Move','Copy',
+    'Rotate','Scale','Array','Align','FlowAlongSrf','Check','Block','HistoryOptions'])
+  assert.equal(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].every(b=>
+    b.querySelector('canvas').getContext('2d').getImageData(0,0,48,48).data.some((v,i)=>i%4===3&&v>0))`),true)
+  const key=(key,extras={})=>ui(`document.body.dispatchEvent(new KeyboardEvent('keydown',${JSON.stringify({key,bubbles:true,cancelable:true,...extras})}))`)
+  assert.equal(await key('0',{metaKey:true}),false)
+  assert.equal(await ui('document.querySelector("#tools").hidden'),true)
+  assert.equal(await key('0',{ctrlKey:true}),false)
+  assert.equal(await ui('document.querySelector("#tools").hidden'),false)
+  assert.equal(await ui(`document.querySelector('#tools [data-cmd="Join"]').getAttribute('aria-keyshortcuts')`),'Meta+J Control+J')
+  assert.equal(await ui(`(()=>{const box=document.querySelector('#command');box.value='12';box.focus();
+    const before=document.querySelector('#tools').hidden;
+    const native=traca.macModelShortcut('ContainerRail');
+    const dispatched=box.dispatchEvent(new KeyboardEvent('keydown',{key:'0',metaKey:true,bubbles:true,cancelable:true}));
+    box.value='';box.blur();return !native && dispatched && document.querySelector('#tools').hidden===before})()`),true)
+  await select(line)
+  assert.equal(await key('F10',{metaKey:true}),false)
+  assert.equal(await key('F11',{metaKey:true}),false)
+  await ui(`document.querySelector('#tools [data-cmd="Move"]').click()`)
+  await ui(`document.querySelector('#tools [data-cmd="CancelAndDeselect"]').click()`)
+  assert.equal(await ui(`traca.state().selection.length`),0)
+  await select(box)
+  await ui(`document.querySelector('#tools [data-cmd="MeshFromBrep"]').click()`)
+  await until(()=>ui(`traca.state().items.some(o=>o.kind==='Mesh')`),'El botó de malla no ha afegit una malla')
+  assert.equal(await ui('traca.state().items.length'),3)
   await open(model.bytes(),'Fabricacio.3dm')
   await select(line);await exportUi('dxf')
   const dxf=await downloaded('Fabricacio.dxf')

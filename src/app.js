@@ -59,6 +59,7 @@ import { planeFromObject } from './cad-object-cplanes.js'
 import { CommandLine, commands } from './commands.js'
 import { icon } from './icons.js'
 import { makeToolbars, toolbarCatalog } from './toolbars.js'
+import { principalKeyCommand } from './principal-shortcuts.js'
 import { makeWindowLayouts } from './cad-containers20.js'
 import { renderPanel, materialPanel } from './render-panel.js'
 import { Workbench } from './workbench.js'
@@ -1715,7 +1716,17 @@ async function boot() {
       historyIndex = inputHistory.length
     }
     return safely(() => {
-      if (['NamedViewsPanel','NamedViewTabsToggle','LayersPanel','ObjectsPanel','PropertiesPanel','MaterialsPanel','SelectionFilterPanel','ViewCaptureToFile','NewLayer','OpenGraph','RenderMaterial','Export3dm9','SceneLight','PreviewMaterials','ThemeDark','ThemeLight','ThemeSystem','ZoomIn','ZoomOut','ZoomActiveExtents','ZoomSelected','ZoomAllSelected','UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(text.trim())) action(text.trim())
+      if (['CancelAndDeselect','CancelModelDisplays'].includes(text.trim())) {
+        line.cancel(true,false)
+        if(text.trim()==='CancelModelDisplays'){
+          action('PointsOff')
+          for(const cmd of ['CurvatureGraphOff','ShowDirOff','ShowEndsOff','ShowEdgesOff'])overlay.apply(cmd)
+          for(const cmd of ['ZebraOff','EMapOff','CurvatureAnalysisOff','ThicknessAnalysisOff'])views.surfaceAnalysis.apply(cmd)
+          views.draw()
+        }
+        select([])
+      }
+      else if (['NamedViewsPanel','NamedViewTabsToggle','LayersPanel','ObjectsPanel','PropertiesPanel','MaterialsPanel','SelectionFilterPanel','ViewCaptureToFile','NewLayer','OpenGraph','RenderMaterial','Export3dm9','SceneLight','PreviewMaterials','ThemeDark','ThemeLight','ThemeSystem','ZoomIn','ZoomOut','ZoomActiveExtents','ZoomSelected','ZoomAllSelected','UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(text.trim())) action(text.trim())
       else if (!studio?.command(text.trim())) line.input(text)
       update()
       return true
@@ -1723,8 +1734,8 @@ async function boot() {
   }
   workspace=workspaceControls({model,views,ids:()=>[...selected],dialog,changed,notice,update,panelState:nativeState,panelChanged:()=>boxEdit.refresh()})
   workspace.snapChanged()
-  const refreshTools = makeToolbars(submit)
-  const windowLayouts = makeWindowLayouts({tools:refreshTools,workspace,views,dialog,notice})
+  const toolbars = makeToolbars(submit)
+  const windowLayouts = makeWindowLayouts({closeToolbarMenu:toolbars.close,workspace,views,dialog,notice})
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cmd]')
     if (b) {
@@ -1845,8 +1856,12 @@ async function boot() {
       return
     }
     if (e.target.closest('#graph-workbench') && !e.metaKey && !e.ctrlKey) return
-    const editTarget = e.target.matches('input,select,textarea')
+    const editTarget = e.target.matches('input,select,textarea') || e.target.isContentEditable
     const emptyCommand = e.target === $('#command') && !e.target.value
+    if ((!editTarget || emptyCommand) && !e.target.closest('#graph-workbench') && !e.target.closest('[role=menu]')) {
+      const shortcut=principalKeyCommand(e)
+      if(shortcut){e.preventDefault();submit(shortcut);return}
+    }
     if (!editTarget && !e.target.isContentEditable && keyboardWalk(e)) { e.preventDefault();return }
     if (
       e.altKey &&
@@ -1901,7 +1916,8 @@ async function boot() {
         return
       }
       book.stop()
-      line.cancel(true)
+      if (!editTarget || emptyCommand) { line.cancel(true,false); select([]) }
+      else line.cancel(true)
       $('#command').value = ''
       return
     }
@@ -1916,9 +1932,9 @@ async function boot() {
         viewportZoomStep(views, e.shiftKey ? 1 / 0.92 : 1 / 0.75)
         return
       }
-      if (e.key === '0' || (e.key === ')' && e.shiftKey)) {
+      if ((e.key === '0' || e.key === ')' || e.code === 'Digit0') && e.shiftKey && !e.altKey) {
         e.preventDefault()
-        submit(e.shiftKey ? 'ZoomSelected' : 'ZoomExtents')
+        submit('ZoomSelected')
         return
       }
       if (!editTarget || emptyCommand) {
@@ -2009,7 +2025,7 @@ async function boot() {
   $('#command').disabled = false
   const renderUI = renderPanel({ model, views, dialog, post, notice, alerter, filename: () => filename })
   studio = new Workbench({
-    refreshTools:registry=>{refreshTools(registry);windowLayouts.refresh()},
+    refreshTools:registry=>{toolbars.refresh(registry);windowLayouts.refresh()},
     goldAction,
     model,
     views,
@@ -2033,6 +2049,13 @@ async function boot() {
       const result=submit(cmd)
       if(modal.open)modal.dataset.menuPanel=cmd
       return result
+    },
+    macModelShortcut: cmd => {
+      const field=document.activeElement
+      const edit=field?.matches('input,select,textarea')||field?.isContentEditable
+      if ($('#dialog').open || field?.closest('#graph-workbench, [role=menu]') ||
+          (edit && (field!==$('#command') || field.value))) return false
+      return submit(cmd)
     },
     macMenuCommand: cmd => {
       const textActions = {SelAll:'selectAll',Cut:'cut',CopyToClipboard:'copy',Paste:'paste',Undo:'undo',Redo:'redo',Delete:'delete'}
@@ -2134,7 +2157,6 @@ async function boot() {
     post,
     persist: false,
   })
-  installRovingToolbar($('#ribbon-actions'))
   installRovingToolbar($('#tools'), { gridCols: 2 })
   installRovingToolbar($('#layer-tools'), { gridCols: 9 })
   installRovingToolbar($('#render-shortcuts'))

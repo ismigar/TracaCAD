@@ -1,4 +1,4 @@
-// Original Traça workspace. Stable keys preserve existing saved layouts.
+export const workspaceUiCommands = ['CancelAndDeselect','CancelModelDisplays']
 export const workspaceTabs = [
  ['public-bar-0','Estàndard','Estàndard',['New','Open','Save','PagePrint','Cut','CopyToClipboard','Paste','Undo','PanBetween','RotateView','ZoomIn','ZoomWindow','ZoomSelected','ZoomExtents','ZoomOut','4View','ModelImport','ModelExport','LayersPanel','MaterialsPanel','ModelOptions','Grasshopper','Help']],
  ['public-cplanes','Plans C','Plans C',['NamedCPlanePanel','CPlaneOrigin','CPlaneThreePoints','CPlaneObject','CPlaneView','CPlaneUndo','NamedCPlaneSave','NamedCPlaneRestore']],
@@ -23,15 +23,20 @@ export const workspaceAlternates = {
   ZoomExtents:'ZoomSelected', Box:'BoxCenter', Circle:'CircleDiameter',
   Layout:'Layouts', Render:'RenderPreview',
 }
-export const workspaceUiCommands = ['ZoomIn','ZoomOut','PreviewMaterials','RenderMaterial']
+
 export const mainBar = 'public-main'
-export const mainOne = 'public-main-1'
-export const mainTwo = 'public-main-2'
+// Functional order verified against the 20 rows of the Rhino 9 Mac Main palette.
 export const principalTools = [
- ['Select','Point'],['Line','Polyline'],['Curve','Arc'],['Circle','Ellipse'],
- ['Rectangle','Polygon'],['InterpCrv','OffsetCurves18'],['Plane','FourPointSurface'],
- ['Box','Sphere'],['Cylinder','Cone'],['MeshBox','MeshFace'],['SubDBox','SubDSphere'],
- ['Join','Explode'],['Trim','Split'],['Move','Copy'],['Rotate','Scale'],
- ['Mirror','ArrayLinear'],['Text','DimensionAuto'],['LoftSections','ExtrudeCrv'],
- ['LayersPanel','MaterialsPanel'],['Grasshopper','ZoomExtents'],
+ ['CancelAndDeselect','Point'],['Polyline','Curve'],['Circle','Ellipse'],['ArcCenter','Rectangle'],
+ ['Polygon','Fillet'],['EditPtOn','PointsOn'],['Plane','FilletSrf'],['Box','SolidUnion'],
+ ['SubDBox','QuadRemesh'],['MeshBox','MeshFromBrep'],['Join','Explode'],['Trim','Split'],
+ ['Group','Ungroup'],['TextObject','PushPull'],['Project','Dir'],['Move','Copy'],
+ ['Rotate','Scale'],['Array','Align'],['FlowAlongSrf','Check'],['Block','HistoryOptions'],
 ]
+export const principalAlternates = {
+ CancelAndDeselect:'CancelModelDisplays', Plane:'FourPointSurface', PushPull:'PushPull',
+ Point:'Points', Polyline:'Lines', Curve:'CurveThroughPt', MeshFromBrep:'ToNurbs',
+ Join:'JoinCopy', Explode:'ExtractSrf', Trim:'Untrim', Split:'SplitSurfaceIso',
+ Ungroup:'UngroupAll', EditPtOn:'PointsOff', PointsOn:'PointsOff', Copy:'CopyInPlace',
+ Rotate:'Rotate3D', Scale:'Scale2D', Dir:'Flip',
+}

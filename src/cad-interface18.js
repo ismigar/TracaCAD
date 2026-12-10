@@ -193,7 +193,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
   if(['UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(cmd)){ui.action?.(cmd);return {}}
   if(cmd==='PackageManager'||cmd==='GrasshopperPlugInList'){ui.studio.manager();return {}}
   if(cmd==='GrasshopperPlayer'){ui.studio.playGraph();return {}}
-  if(cmd==='Toolbar'){const bar=document.querySelector('#toolbar-select, #toolbar-browser, #toolbar-picker, [data-action="toolbars"]');if(!bar)throw Error('La barra per seleccionar eines no és visible.');const selector=document.querySelector('[data-tab="Rhino"]');selector?.click();bar.hidden=false;bar.focus();try{bar.showPicker?.()}catch{}return {}}
+  if(cmd==='Toolbar'){ui.windowLayouts.showTools();document.querySelector('#tools button[data-cmd]')?.focus();return {}}
   if(cmd==='DocProperties'){return form18(ui,'Propietats del document',[['Tolerància absoluta ('+m.units+')','number',m.settings.modelAbsoluteTolerance],['Tolerància angular (graus)','number',m.settings.modelAngleToleranceDegrees],['Tolerància relativa','number',m.settings.modelRelativeTolerance]],
     (dist,angle,rel)=>{if(![dist,angle,rel].every(x=>Number.isFinite(x)&&x>0)||angle>180)throw Error('Revisa les toleràncies.');m.change(()=>{m.settings.modelAbsoluteTolerance=dist;m.settings.modelAngleToleranceDegrees=angle;m.settings.modelRelativeTolerance=rel});refresh()})}
   if(cmd==='Language'){return form18(ui,t('language'),[[t('language'),'',getLanguage(),LANGUAGES]],lang=>{const code=setLanguage(lang);ui.notice?.(t('langChanged',code));refresh()})}

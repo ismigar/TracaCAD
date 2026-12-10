@@ -1,3 +1,4 @@
+import { principalKeyLegend } from './principal-shortcuts.js'
 import * as T from 'three'
 import { rememberViewport } from './cad-viewport.js'
 import { t } from './i18n.js'
@@ -354,12 +355,17 @@ export function cycleLandmarkRegion(doc = globalThis.document, reverse = false) 
 }
 
 export const SHORTCUT_SECTIONS = [
+  ['Barra esquerra i modelatge', [
+    ...principalKeyLegend,
+    ['Esc', 'Cancel·la l’ordre i buida la selecció al visor'],
+    ['⌥/Alt + Fletxa avall', 'Mostra les alternatives del botó enfocat'],
+    ['⇧ + Retorn', 'Executa l’acció de clic secundari del botó enfocat'],
+  ]],
   [
     'Zoom i Vistes 3D',
     [
       ['⌘/Ctrl + =  o  Re Pàg', 'Apropa la vista activa (⇧ per a pas fi)'],
       ['⌘/Ctrl + -  o  Av Pàg', 'Allunya la vista activa (⇧ per a pas fi)'],
-      ['⌘/Ctrl + 0', 'Encaixa tot el model (ZoomExtents)'],
       ['⌘/Ctrl + ⇧ + 0', 'Encaixa la selecció (ZoomSelected)'],
       ['⌥/Alt + Fletxes', 'Orbita en perspectiva o desplaça (pan) en vista ortogonal'],
       ['⇧ + ⌥/Alt + Fletxes', 'Desplaça (pan) la càmera en qualsevol vista'],
