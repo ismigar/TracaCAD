@@ -110,6 +110,50 @@ function named(m, cmd, label, current) {
   }
   return cmd === 'NamedCPlaneSave' ? m.change(transfer) : transfer()
 }
+// The feature runs on Traça's geometry and retains the user's manual plane as fallback.
+export function planeFromAutoSelection(model, id, basis, contact) {
+  return model.withObject(id, (g, _a, keep) => {
+    const { r } = model
+    if (g instanceof r.Curve) {
+      if (!g.isPlanar()) return null
+      const [a, b] = g.domain, p = g.pointAt(a)
+      const points = g instanceof r.PolylineCurve
+        ? Array.from({length: g.pointCount}, (_, i) => g.point(i))
+        : Array.from({length: 32}, (_, k) => g.pointAt(a + (b-a)*(k+1)/32))
+      const differences = points.map(q => V.sub(q, p))
+      differences.sort((u, v) => Math.hypot(...v) - Math.hypot(...u))
+      if (Math.hypot(...differences[0]) < 1e-10) return null
+      const tangent = V.unit(differences[0])
+      const normals = differences.map(d => V.cross(tangent, d))
+      normals.sort((u, v) => Math.hypot(...v) - Math.hypot(...u))
+      let normal = normals[0]
+      if (Math.hypot(...normal) < 1e-10) {
+        const guide = Math.abs(V.dot(tangent, basis.n)) < 0.95 ? basis.n : basis.y
+        normal = V.sub(guide, V.mul(tangent, V.dot(tangent, guide)))
+      }
+      const n = V.unit(V.dot(normal, basis.n) < 0 ? V.mul(normal, -1) : normal)
+      const tolerance = Math.max(1e-10, Math.hypot(...differences[0]) * 1e-9)
+      if (differences.some(d => Math.abs(V.dot(n, d)) > tolerance)) return null
+      const origin = basis.origin || [0,0,0]
+      return frame(V.add(origin, V.mul(n, V.dot(V.sub(p, origin), n))), n, basis.x)
+    }
+    const b = asBoundary(model, g, keep)
+    if (!b) return null
+    const faces = keep(b.faces())
+    const clicked = contact?.id === id && Number.isInteger(contact.face)
+    if (!clicked && faces.count !== 1) return null
+    const index = clicked ? contact.face : 0
+    if (index < 0 || index >= faces.count) return null
+    const face = keep(faces.get(index))
+    if (face.isClosed(0) || face.isClosed(1)) return null
+    const u = face.domain(0), v = face.domain(1)
+    const uv = clicked ? nearestSurface(face, contact.point) : {u:(u[0]+u[1])/2,v:(v[0]+v[1])/2}
+    const p = face.pointAt(uv.u, uv.v), raw = face.normalAt(uv.u, uv.v)
+    if (!p?.every(Number.isFinite) || !raw?.every(Number.isFinite) || Math.hypot(...raw) < 1e-10) return null
+    const n = V.unit(face.orientationIsReversed ? V.mul(raw, -1) : raw)
+    return frame(p, n, basis.x)
+  })
+}
 export function planeFromObject(m, cmd, args, cur) {
   if (cmd.startsWith('Named')) return named(m, cmd, args[0], cur)
   const [hit, o, guide] = args

@@ -3181,124 +3181,146 @@
         "title": "Dibuix",
         "children": [
           {
-            "title": "Arc per centre i angle",
-            "command": "ArcCenter"
+            "title": "A–P · 1",
+            "children": [
+              {
+                "title": "Arc per centre i angle",
+                "command": "ArcCenter"
+              },
+              {
+                "title": "Arc per extrems i punt interior",
+                "command": "ArcStartEndPoint"
+              },
+              {
+                "title": "Arc per extrems i tangent",
+                "command": "ArcStartEndDirection"
+              },
+              {
+                "title": "Arc per tangent inicial",
+                "command": "ArcStartDirectionEnd"
+              },
+              {
+                "title": "Bisectriu",
+                "command": "LineBisector"
+              },
+              {
+                "title": "Bisectriu als dos costats",
+                "command": "LineBisectorBoth"
+              },
+              {
+                "title": "Cercle per diàmetre",
+                "command": "CircleDiameter"
+              },
+              {
+                "title": "Cercle per tres punts",
+                "command": "CircleThreePoint"
+              },
+              {
+                "title": "Cercle vertical",
+                "command": "CircleVertical"
+              },
+              {
+                "title": "Cercle vertical per diàmetre",
+                "command": "CircleVerticalDiameter"
+              },
+              {
+                "title": "El·lipse inscrita en un rectangle",
+                "command": "EllipseCorner"
+              },
+              {
+                "title": "El·lipse per centre i eixos",
+                "command": "Ellipse"
+              },
+              {
+                "title": "El·lipse per diàmetre",
+                "command": "EllipseDiameter"
+              },
+              {
+                "title": "El·lipse per focus",
+                "command": "EllipseFoci"
+              },
+              {
+                "title": "Línia als dos costats",
+                "command": "LineBothSides"
+              },
+              {
+                "title": "Línia en angle",
+                "command": "LineAngled"
+              },
+              {
+                "title": "Línia en angle als dos costats",
+                "command": "LineAngledBoth"
+              },
+              {
+                "title": "Línia per direcció de referència",
+                "command": "LineFourPoint"
+              },
+              {
+                "title": "Línia per referència als dos costats",
+                "command": "LineFourPointBoth"
+              },
+              {
+                "title": "Línia vertical",
+                "command": "LineVertical"
+              },
+              {
+                "title": "Línia vertical als dos costats",
+                "command": "LineVerticalBoth"
+              },
+              {
+                "title": "Polígon circumscrit",
+                "command": "PolygonAround"
+              },
+              {
+                "title": "Polígon estrellat",
+                "command": "PolygonStar"
+              },
+              {
+                "title": "Polígon inscrit",
+                "command": "Polygon"
+              },
+              {
+                "title": "Polígon per costat",
+                "command": "PolygonEdge"
+              }
+            ]
           },
           {
-            "title": "Arc per extrems i punt interior",
-            "command": "ArcStartEndPoint"
-          },
-          {
-            "title": "Arc per extrems i tangent",
-            "command": "ArcStartEndDirection"
-          },
-          {
-            "title": "Arc per tangent inicial",
-            "command": "ArcStartDirectionEnd"
-          },
-          {
-            "title": "Bisectriu",
-            "command": "LineBisector"
-          },
-          {
-            "title": "Bisectriu als dos costats",
-            "command": "LineBisectorBoth"
-          },
-          {
-            "title": "Cercle per diàmetre",
-            "command": "CircleDiameter"
-          },
-          {
-            "title": "Cercle per tres punts",
-            "command": "CircleThreePoint"
-          },
-          {
-            "title": "Cercle vertical",
-            "command": "CircleVertical"
-          },
-          {
-            "title": "Cercle vertical per diàmetre",
-            "command": "CircleVerticalDiameter"
-          },
-          {
-            "title": "El·lipse inscrita en un rectangle",
-            "command": "EllipseCorner"
-          },
-          {
-            "title": "El·lipse per centre i eixos",
-            "command": "Ellipse"
-          },
-          {
-            "title": "El·lipse per diàmetre",
-            "command": "EllipseDiameter"
-          },
-          {
-            "title": "El·lipse per focus",
-            "command": "EllipseFoci"
-          },
-          {
-            "title": "Línia als dos costats",
-            "command": "LineBothSides"
-          },
-          {
-            "title": "Línia en angle",
-            "command": "LineAngled"
-          },
-          {
-            "title": "Línia en angle als dos costats",
-            "command": "LineAngledBoth"
-          },
-          {
-            "title": "Línia per direcció de referència",
-            "command": "LineFourPoint"
-          },
-          {
-            "title": "Línia per referència als dos costats",
-            "command": "LineFourPointBoth"
-          },
-          {
-            "title": "Línia vertical",
-            "command": "LineVertical"
-          },
-          {
-            "title": "Línia vertical als dos costats",
-            "command": "LineVerticalBoth"
-          },
-          {
-            "title": "Polígon circumscrit",
-            "command": "PolygonAround"
-          },
-          {
-            "title": "Polígon estrellat",
-            "command": "PolygonStar"
-          },
-          {
-            "title": "Polígon inscrit",
-            "command": "Polygon"
-          },
-          {
-            "title": "Polígon per costat",
-            "command": "PolygonEdge"
-          },
-          {
-            "title": "Rectangle des del centre",
-            "command": "RectangleCenter"
-          },
-          {
-            "title": "Rectangle per tres punts",
-            "command": "RectangleThreePoint"
-          },
-          {
-            "title": "Rectangle vertical",
-            "command": "RectangleVertical"
-          },
-          {
-            "title": "Segments de línia consecutius",
-            "command": "Lines"
-          },
-          {
-            "title": "Sèrie de punts",
-            "command": "Points"
+            "title": "Q–S · 2",
+            "children": [
+              {
+                "title": "Quadrat circumscrit",
+                "command": "SquareCircumscribed"
+              },
+              {
+                "title": "Quadrat inscrit",
+                "command": "SquareInscribed"
+              },
+              {
+                "title": "Quadrat per costat",
+                "command": "SquareByEdge"
+              },
+              {
+                "title": "Rectangle des del centre",
+                "command": "RectangleCenter"
+              },
+              {
+                "title": "Rectangle per tres punts",
+                "command": "RectangleThreePoint"
+              },
+              {
+                "title": "Rectangle vertical",
+                "command": "RectangleVertical"
+              },
+              {
+                "title": "Segments de línia consecutius",
+                "command": "Lines"
+              },
+              {
+                "title": "Sèrie de punts",
+                "command": "Points"
+              }
+            ]
           }
         ]
       },
@@ -3805,7 +3827,7 @@
         "title": "Transformació",
         "children": [
           {
-            "title": "A–P · 1",
+            "title": "A–O · 1",
             "children": [
               {
                 "title": "Alinea a baix",
@@ -3856,6 +3878,10 @@
                 "command": "TweenCurves"
               },
               {
+                "title": "Desplaçament incremental en X",
+                "command": "MoveIncrementX"
+              },
+              {
                 "title": "Escala al pla",
                 "command": "Scale2D"
               },
@@ -3902,16 +3928,16 @@
               {
                 "title": "Orienta amb tres punts",
                 "command": "Orient3Pt"
-              },
-              {
-                "title": "Pla de tall perpendicular al pla de construcció",
-                "command": "CutPlane"
               }
             ]
           },
           {
             "title": "P–S · 2",
             "children": [
+              {
+                "title": "Pla de tall perpendicular al pla de construcció",
+                "command": "CutPlane"
+              },
               {
                 "title": "Porta els controls a la superfície més propera",
                 "command": "PullLoose"
@@ -4885,10 +4911,6 @@
         "title": "Ratolí i construcció",
         "children": [
           {
-            "title": "Activa o desactiva l’alineació del pla amb la cara sota el cursor",
-            "command": "AutoPlaneEnabled"
-          },
-          {
             "title": "Alinea el manipulador amb el món",
             "command": "GumballWorld"
           },
@@ -4899,6 +4921,10 @@
           {
             "title": "Alinea el manipulador amb l’objecte",
             "command": "GumballObject"
+          },
+          {
+            "title": "Alterna el pla de construcció automàtic",
+            "command": "AutoPlaneEnabled"
           },
           {
             "title": "Alterna la recuperació automàtica de la posició inicial del manipulador",

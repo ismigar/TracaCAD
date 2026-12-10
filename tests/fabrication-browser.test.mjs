@@ -148,6 +148,70 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     return choices.length===10 && choices[1].includes('diàmetre') && choices[2].includes('tres punts')
   })()`),true)
 
+  const physicalTab=async shift=>{
+    const params={key:'Tab',code:'Tab',windowsVirtualKeyCode:9,modifiers:shift?8:0}
+    await rpc('Input.dispatchKeyEvent',{type:'rawKeyDown',...params})
+    await rpc('Input.dispatchKeyEvent',{type:'keyUp',...params})
+  }
+  for(const selector of ['#tools [data-cmd=Polygon]','#ribbon-actions [data-cmd=Save]']){
+    const trigger=`document.querySelector(${JSON.stringify(selector)})`
+    for(const shift of [false,true]){
+      await ui(`${trigger}.focus()`)
+      await physicalTab(shift)
+      await ui('window.referenceTabFocus=document.activeElement')
+      await ui(`(()=>{const b=${trigger};b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{
+        key:'ArrowDown',altKey:true,bubbles:true,cancelable:true
+      }));})()`)
+      assert.equal(await ui('document.activeElement.getAttribute("role")'), 'menuitem')
+      await physicalTab(shift)
+      assert.equal(await ui(`document.querySelector('.rhino-toolbar-menu').hidden &&
+        ${trigger}.getAttribute('aria-expanded') === 'false' &&
+        document.activeElement===window.referenceTabFocus && !traca.state().command && !document.querySelector('#dialog').open`),true,
+        selector+' '+(shift?'Shift+Tab':'Tab'))
+    }
+  }
+  const choose=async (tool, title)=>ui(`(()=>{
+    const b=document.querySelector('#tools [data-cmd="${tool}"]');
+    b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const row=[...document.querySelectorAll('.rhino-toolbar-menu button')].find(x=>x.textContent===${JSON.stringify(title)});
+    if(!row||row.disabled)throw Error('Missing enabled toolbar action: '+${JSON.stringify(title)});
+    row.click();
+  })()`)
+  const geom=async (id, inspect)=>{
+    const file=r.File3dm.fromByteArray(Buffer.from(await ui('traca.bytes()'),'base64'))
+    const objects=file.objects(),object=objects.findId(id),g=object.geometry()
+    try{return inspect(g)}finally{g.delete();object.delete();file.delete.call(objects);file.delete()}
+  }
+  for(const [cmd,label,length] of [
+    ['SquareInscribed','Quadrat inscrit',10*Math.sqrt(2)],
+    ['SquareCircumscribed','Quadrat circumscrit',20],
+    ['SquareByEdge','Quadrat per costat',10],
+  ]){
+    await choose('Polygon',label)
+    assert.equal(await ui('traca.state().command'),cmd)
+    await ui(`traca.command('0,0,0 10,0,0')`)
+    const item=await ui('traca.state().items.at(-1)')
+    const points=await geom(item.id,g=>Array.from({length:g.pointCount},(_,i)=>g.point(i)))
+    assert.equal(points.length,5,label)
+    assert.deepEqual(points[0],points[4],label)
+    for(let i=0;i<4;i++)assert.ok(Math.abs(Math.hypot(...points[i].map((x,j)=>x-points[i+1][j]))-length)<1e-8,label)
+  }
+  const autoButton=`document.querySelector('[data-toggle="autoPlane"]')`
+  const original=await ui(`${autoButton}.getAttribute('aria-pressed')`)
+  await ui(`traca.command('ViewWorldPerspective')`)
+  await ui(`traca.command('Polyline 0,0,10 2,0,10 2,2,12 0,2,12 close')`)
+  await choose('PushPull','Alterna el pla de construcció automàtic')
+  assert.notEqual(await ui(`${autoButton}.getAttribute('aria-pressed')`),original)
+  await ui(`traca.command('Point 0,0')`)
+  const automaticPoint=await ui('traca.state().items.at(-1).id')
+  const nearPoint=(a,b)=>a.every((x,j)=>Math.abs(x-b[j])<1e-8)
+  const fitLocation=await geom(automaticPoint,g=>g.location)
+  assert.ok(nearPoint(fitLocation,[0,-5,5]),'selected curve defines automatic plane: '+JSON.stringify(fitLocation))
+  await choose('PushPull','Alterna el pla de construcció automàtic')
+  assert.equal(await ui(`${autoButton}.getAttribute('aria-pressed')`),original)
+  await ui(`traca.command('Point 0,0')`)
+  const manualPoint=await ui('traca.state().items.at(-1).id')
+  assert.ok(nearPoint(await geom(manualPoint,g=>g.location),[0,0,0]),'manual plane restored')
   await ui(`traca.command('LayoutDrafting')`)
   assert.equal(await ui(`document.querySelectorAll('#tools button[data-cmd]').length`),40)
   assert.equal(await ui(`document.querySelector('#tools').lastElementChild.className`),'tool-pair-group')
@@ -175,6 +239,12 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
     const native=traca.macModelShortcut('ContainerRail');
     const dispatched=box.dispatchEvent(new KeyboardEvent('keydown',{key:'0',metaKey:true,bubbles:true,cancelable:true}));
     box.value='';box.blur();return !native && dispatched && document.querySelector('#tools').hidden===before})()`),true)
+  await select(line)
+  await choose('Move','Desplaçament incremental en X')
+  assert.equal(await ui('traca.state().command'),null)
+  assert.ok(Math.abs((await geom(line,g=>g.pointAtStart))[0]-1)<1e-10)
+  await ui(`traca.command('Undo')`)
+  assert.deepEqual(await geom(line,g=>g.pointAtStart),[0,0,0])
   await select(line)
   assert.equal(await key('F10',{metaKey:true}),false)
   assert.equal(await key('F11',{metaKey:true}),false)

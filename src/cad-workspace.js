@@ -116,6 +116,7 @@ export function workspaceControls({ model, views, ids, dialog, changed, notice, 
   function snapChanged() {
     model.recordHistory = !!views.settings.record
     if (!views.settings.autoPlane) views.restoreAutoPlanes()
+    else views.refreshSelectedAutoPlane()
     views.hoverSnap = null
     views.track = null
     views.trackingLine = null

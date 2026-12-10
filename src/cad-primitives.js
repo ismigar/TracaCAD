@@ -11,6 +11,11 @@ const radius = n('Radi'),
   height = n('Alçada', 'height'),
   edge = p('Punt de la vora')
 const opts = (label, specs, category = 'Dibuix') => [label, category, specs]
+const squareModes = Object.freeze({
+  SquareInscribed: 'Polygon',
+  SquareCircumscribed: 'PolygonAround',
+  SquareByEdge: 'PolygonEdge',
+})
 export const primitiveCommands = {
   Dot: opts(
     'Anotació de punt',
@@ -117,6 +122,9 @@ export const primitiveCommands = {
   PolygonAround: opts('Polígon circumscrit', [center, p('Punt mig del costat')]),
   PolygonEdge: opts('Polígon per costat', [first, second]),
   PolygonStar: opts('Polígon estrellat', [center, edge, n('Segon radi')]),
+  SquareInscribed: opts('Quadrat inscrit', [center, p('Cantonada')]),
+  SquareCircumscribed: opts('Quadrat circumscrit', [center, p('Punt mig del costat')]),
+  SquareByEdge: opts('Quadrat per costat', [p('Inici del costat'), p('Final del costat')]),
   FourPointSurface: opts(
     'Superfície per cantonades',
     [
@@ -283,6 +291,8 @@ export function createPrimitive(model, cmd, args, axes, sides = 6) {
     if (cmd.includes('Both')) start = V.sub(V.mul(start, 2), end)
     return model.make('Line', [start, end], axes)
   }
+  if (Object.hasOwn(squareModes, cmd))
+    return model.make('Polyline', polygon(squareModes[cmd], args, axes, 4), axes)
   if (cmd.startsWith('Polygon')) return model.make('Polyline', polygon(cmd, args, axes, sides), axes)
   if (cmd === 'ArcStartEndPoint') return model.make('Arc', [a, c, b], axes)
   if (cmd === 'ArcStartDirectionEnd' || cmd === 'ArcStartEndDirection') {

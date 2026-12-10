@@ -197,6 +197,8 @@ function cplane(v, cmd, [a, b, c]) {
   }
   v.axes = axes
   v.gridKey = null
+  v.manualAxes = null
+  v.selectedAutoPlane = null
 }
 function cameraFrame(v, n, up) {
   n = unit(n)
@@ -346,7 +348,7 @@ export function executeViewport(views, cmd, args = []) {
   if (cmd === 'NamedViewSave' || cmd === 'NamedViewRestore')
     throw Error('Aquestes ordres necessiten el document de vistes anomenades.')
   views.camera(v)
-  if(Object.hasOwn(objectPlaneCommands,cmd)){const axes=planeFromObject(views.model,cmd,args,v.axes);if(axes){save(viewHistory(v,'plane'),copy(v.axes));v.axes=axes;v.gridKey=null}}
+  if(Object.hasOwn(objectPlaneCommands,cmd)){const axes=planeFromObject(views.model,cmd,args,v.axes);if(axes){save(viewHistory(v,'plane'),copy(v.axes));v.axes=axes;v.gridKey=null;v.manualAxes=null;v.selectedAutoPlane=null}}
   else if (cmd.startsWith('CPlane')) cplane(v, cmd, args)
   else if (cmd === 'UndoView' || cmd === 'RedoView') {
     restore(v, travel(viewHistory(v, 'view'), cmd === 'UndoView', snapshot(v)))
@@ -362,7 +364,7 @@ export function executeViewport(views, cmd, args = []) {
     save(viewHistory(v, 'view'), previous)
     if (['PanBetween','ZoomFactor','ZoomWindow','ZoomTarget'].includes(cmd)) views.syncLinkedViewports?.(v)
   }
-  if(views.universalPlanes&&cmd.includes('CPlane'))for(const other of views.views){other.axes=copy(v.axes);other.gridKey=null}
+  if(views.universalPlanes&&cmd.includes('CPlane'))for(const other of views.views){other.axes=copy(v.axes);other.gridKey=null;other.manualAxes=null;other.selectedAutoPlane=null}
   views.draw()
 }
 const patterns = new Map(
