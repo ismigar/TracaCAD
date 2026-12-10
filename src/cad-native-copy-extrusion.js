@@ -22,13 +22,13 @@ export function validNativeSimpleArgs(r) {
   if (r.cmd==='Mirror') return r.args.length===1 && Boolean(planeReflection(r.args[0]))
   const [height,cap,both]=r.args
   return r.cmd==='ExtrudeCrv' && (r.args.length===1 || r.args.length===3 &&
-    typeof cap==='boolean' && typeof both==='boolean' && (cap || !both)) &&
-    Number.isFinite(height) && height>1e-8 && height<1e10
+    typeof cap==='boolean' && typeof both==='boolean') &&
+    Number.isFinite(height) && Math.abs(height)>1e-8 && Math.abs(height)<1e10
 }
 
 function isMirrorCurve(k,g) {
-  return g instanceof k.LineCurve || g instanceof k.PolylineCurve && !g.isClosed ||
-    g instanceof k.NurbsCurve && (!g.isClosed || g.isPeriodic)
+  return g instanceof k.LineCurve || g instanceof k.PolylineCurve || g instanceof k.NurbsCurve ||
+    g instanceof k.ArcCurve
 }
 
 function near(a,b) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b)<1e-8 }
@@ -40,6 +40,8 @@ function sameCurve(k,a,b,keep) {
     for(let i=0;i<a.pointCount;i++) if (!samePoint(a.point(i),b.point(i))) return false
     return true
   }
+  if (a instanceof k.ArcCurve && b instanceof k.ArcCurve)
+    return sameCurve(k,keep(a.toNurbsCurve()),keep(b.toNurbsCurve()),keep)
   if (!(a instanceof k.NurbsCurve) || !(b instanceof k.NurbsCurve) ||
       a.isRational!==b.isRational || a.order!==b.order) return false
   const p=keep(a.points()), q=keep(b.points()), x=keep(a.knots()), y=keep(b.knots())
@@ -138,10 +140,11 @@ function shape(model,r,parent,keep) {
   const profile=parent instanceof k.ArcCurve ? keep(parent.toNurbsCurve()) :
     parent.isPeriodic && parent instanceof k.NurbsCurve ? periodicWallProfile(parent,keep) : parent
   if (!profile) return null
+  const distance=both ? Math.abs(height) : height
   const result=keep(k.Extrusion.createWithPlane(profile,{
     origin:parent.pointAtStart, xAxis:[1,0,0], yAxis:[0,1,0], zAxis:[0,0,1]
-  },both ? 2*height : height,cap))
-  return result && (!both || result.translate([0,0,-height])) ? result : null
+  },both ? 2*distance : distance,cap))
+  return result && (!both || result.translate([0,0,-distance])) ? result : null
 }
 
 export function nativeSimpleObjects(model,r) {

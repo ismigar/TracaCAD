@@ -141,9 +141,9 @@ l’estat de la costura, les dues tapes i els identificadors del registre
 i dels objectes. Al mirall, font i còpia continuen sent periòdiques.
 
 En cas d’una altra representació nativa que no coincideixi amb la
-geometria prevista, es manté el registre sense recàlcul. El mateix
-s’aplica a direcció obliqua, distància negativa, conicitat, dos costats
-sense tapes i perfils múltiples. El recàlcul dels casos periòdics s’ha
+geometria prevista, es manté el registre sense recàlcul. En el lot verificat amb Rhino 8.37 no es van provar
+la direcció obliqua, la distància negativa, la conicitat, els dos costats
+sense tapes ni els perfils múltiples. Vegeu més avall les noves proves sintètiques. El recàlcul dels casos periòdics s’ha
 verificat amb Rhino 8.37 i Traça nativa a macOS, no amb Rhino 9, Windows
 o Linux.
 
@@ -197,3 +197,28 @@ Per a les dues operacions amb una NURBS periòdica, fes servir
 i `TRACA_RHINO8_SIMPLE_PERIODIC_RETURN` per als 3DM retornats per Rhino.
 La prova local de nusos i geometria paramètrica s’executa sempre, fins i
 tot sense tenir Rhino instal·lat.
+
+### Ampliació amb arxius sintètics v8
+
+Traça també pot recalcular un **Mirror** de pla fix per a polilínies
+tancades, arcs/circumferències i NURBS tancades no periòdiques, sempre
+que la geometria d’origen i la còpia concordin amb el registre.
+Per a **ExtrudeCrv** d’un perfil horitzontal únic, el reconeixement
+admet el signe de la distància, la direcció vertical inversa i
+l’extrusió a dos costats sense tapes. Es comproven el perfil, els
+extrems del recorregut i les tapes abans de donar el cas per recalculable.
+
+Les proves sintètiques de polilínia tancada i circumferència reflectides,
+extrusió negativa, direcció inversa, i extrusió a dos costats sense tapes
+amb perfil obert o tancat, fan una edició, desen, reobren **només el
+`.3dm`**, fan una segona edició i comproven el mateix registre byte a byte:
+
+```sh
+node --test tests/rhino-native-history-variants.test.mjs
+```
+
+Aquests arxius de prova no proven l’anada i tornada de les noves variants
+amb Rhino 8 o 9; una disposició de camps o geometria que no coincideixi
+amb les condicions continua **preservada, no recalculable**. Una extrusió
+obliqua o cònica, amb diversos perfils o un resultat B-rep no equivalent
+a l’extrusió simple, queda fora d’aquesta ampliació.

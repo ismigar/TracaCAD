@@ -319,40 +319,42 @@ function readRemapRecord(bytes, { parent, child, id, fields, managed }) {
 const worldAxes={x:[1,0,0],y:[0,1,0],n:[0,0,1]}
 const nil='00000000-0000-0000-0000-000000000000'
 function readExtrudeRecord(bytes,{child,parent,id,fields}) {
-  // Measured Rhino 8.37: single retained horizontal profile, plus Z,
-  // default straight extrusion (uncapped or capped, with both sides
-  // allowed for a capped profile). Match
+  // Measured Rhino 8.37: single retained horizontal profile, vertical direction,
+  // default straight extrusion (uncapped or capped, one- or two-sided). Match
   // every field so additional or changed options stay opaque.
   const v=view(bytes)
   if (v.getUint32(fields.start+8,true)!==24) return null
-  let row=fields.start+12, anchor,height
+  let row=fields.start+12, anchor,height,vertical
   for(let i=0;i<24;i++){
     const f=at(bytes,row)
     if(f?.t!==anon||f.end>fields.end-4||f.end-f.start<24) return null
     const type=v.getUint32(f.start+8,true),key=v.getUint32(f.start+12,true),start=f.start+20
     const length=f.end-4-start
     if(key===2&&type===5&&length===24) anchor=[0,8,16].map(k=>v.getFloat64(start+k,true))
+    if(key===3&&type===6&&length===24) vertical=v.getFloat64(start+16,true)
     if(key===13&&type===3&&length===8) height=v.getFloat64(start,true)
     row=f.end
   }
   if(row!==fields.end-4||!anchor?.every(n=>Number.isFinite(n)&&Math.abs(n)<1e10)) return null
-  const r={cmd:'ExtrudeCrv',output:child,inputs:[parent],args:[height],nativeId:id,nativeSimple:true,axes:worldAxes}
+  if (vertical!==1 && vertical!==-1) return null
+  const distance=height*vertical
+  const r={cmd:'ExtrudeCrv',output:child,inputs:[parent],args:[distance],nativeId:id,nativeSimple:true,axes:worldAxes}
   if(!validNativeSimpleArgs(r)) return null
   const point=(key,a)=>val(5,key,1,doubles(a))
   const num=(key,a)=>val(3,key,1,doubles([a]))
   const bool=(key,a)=>val(1,key,1,Uint8Array.of(a))
   const ref=(key,guid,type)=>val(9,key,1,nested(objRef(guid,type)))
   const expected=(x,y,cap,both)=>chunk(anon,[...version(),uint(24),
-    point(1,[unset,unset,unset]),point(2,anchor),val(6,3,1,doubles([x,y,1])),
+    point(1,[unset,unset,unset]),point(2,anchor),val(6,3,1,doubles([x,y,vertical])),
     bool(5,0),num(6,unset),num(7,unset),bool(8,0),ref(9,nil,0),bool(10,0),
     ref(11,nil,0),bool(12,both),num(13,height),num(14,Math.PI/36),val(2,15,1,uint(1)),
     bool(16,cap),bool(17,0),ref(18,nil,0),bool(19,1),bool(20,1),bool(21,1),
     bool(22,0),bool(23,1),ref(100,parent,4),ref(101,nil,0)])
   // Serialized signed zeros can appear in the direction.
   const original=bytes.subarray(fields.p,fields.end)
-  for (const [cap,both] of [[false,false],[true,false],[true,true]]) {
+  for (const [cap,both] of [[false,false],[true,false],[true,true],[false,true]]) {
     if ([0,-0].some(x=>[0,-0].some(y=>equal(expected(x,y,Number(cap),Number(both)),original)))) {
-      if (cap || both) r.args=[height,cap,both]
+      if (cap || both) r.args=[distance,cap,both]
       return {record:r,managed:false}
     }
   }
