@@ -115,24 +115,23 @@ export function planeFromAutoSelection(model, id, basis, contact) {
   return model.withObject(id, (g, _a, keep) => {
     const { r } = model
     if (g instanceof r.Curve) {
-      if (!g.isPlanar()) return null
+      const tolerance = Math.max(1e-10, model.settings.modelAbsoluteTolerance || 1e-10)
+      if (!g.isPlanar(tolerance)) return null
       const [a, b] = g.domain, p = g.pointAt(a)
       const points = g instanceof r.PolylineCurve
         ? Array.from({length: g.pointCount}, (_, i) => g.point(i))
         : Array.from({length: 32}, (_, k) => g.pointAt(a + (b-a)*(k+1)/32))
       const differences = points.map(q => V.sub(q, p))
-      differences.sort((u, v) => Math.hypot(...v) - Math.hypot(...u))
-      if (Math.hypot(...differences[0]) < 1e-10) return null
-      const tangent = V.unit(differences[0])
-      const normals = differences.map(d => V.cross(tangent, d))
-      normals.sort((u, v) => Math.hypot(...v) - Math.hypot(...u))
-      let normal = normals[0]
+      const longest = vectors => vectors.reduce((best,d)=>V.dot(d,d)>V.dot(best,best)?d:best,[0,0,0])
+      const guide = longest(differences)
+      if (Math.hypot(...guide) < 1e-10) return null
+      const tangent = V.unit(guide)
+      let normal = longest(differences.map(d => V.cross(tangent, d)))
       if (Math.hypot(...normal) < 1e-10) {
         const guide = Math.abs(V.dot(tangent, basis.n)) < 0.95 ? basis.n : basis.y
         normal = V.sub(guide, V.mul(tangent, V.dot(tangent, guide)))
       }
       const n = V.unit(V.dot(normal, basis.n) < 0 ? V.mul(normal, -1) : normal)
-      const tolerance = Math.max(1e-10, Math.hypot(...differences[0]) * 1e-9)
       if (differences.some(d => Math.abs(V.dot(n, d)) > tolerance)) return null
       const origin = basis.origin || [0,0,0]
       return frame(V.add(origin, V.mul(n, V.dot(V.sub(p, origin), n))), n, basis.x)

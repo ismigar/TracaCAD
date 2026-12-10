@@ -40,7 +40,7 @@ test('incremental X command moves one model unit in active CPlane X and is undoa
   let selected=[id]
   const line=new CommandLine(m,null,{
     view:()=> 'Right',ids:()=>selected,select(v){selected=v},changed(v){selected=v},
-    update(){},guide(){},log(){},notice(){},
+    pick(v){selected.push(v)},update(){},guide(){},log(){},notice(){},
   })
   line.input('MoveIncrementX')
   assert.deepEqual(selected,[id])
@@ -48,4 +48,10 @@ test('incremental X command moves one model unit in active CPlane X and is undoa
   assert.equal(m.undoStack.length,1)
   m.undo()
   near(m.withObject(id,g=>g.pointAtStart),[0,1,2])
+  selected=[]
+  line.input('MoveIncrementX')
+  assert.equal(line.current.collect,true)
+  line.click([0,1,2],'Right',id)
+  line.enter()
+  near(m.withObject(id,g=>g.pointAtStart),[0,2,2])
 })

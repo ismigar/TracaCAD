@@ -36,7 +36,7 @@ admesos pel nucli de Traça i la malla de superfície és una triangulació
 aproximada. Si no es poden triangular totes les cares, la conversió s’atura i
 conserva el model original. Els triangles obren les famílies corresponents amb ordres de Traça.
 **Polígon** inclou tres quadrats: per centre i cantonada, per centre i punt mig del costat, i per dos extrems del costat.
-A **Empeny/estira**, el pla de construcció automàtic alterna el mateix mode que el botó «Pla C auto». Amb una selecció individual pren el pla d’una corba plana o el pla tangent d’una cara sense costura. Si no hi ha cap selecció compatible, manté l’alineació sobre cares planes sota el cursor en perspectiva. No adapta automàticament les arestes seleccionades com a subobjectes.
+A **Empeny/estira**, el pla de construcció automàtic alterna el mateix mode que el botó «Pla C auto». Amb una selecció individual pren el pla d’una corba plana o el pla tangent d’una cara sense costura. Si no hi ha cap selecció compatible, manté l’alineació sobre cares planes sota el cursor en perspectiva. No adapta automàticament les arestes seleccionades com a subobjectes, les cares amb costura ni les vistes paral·leles amb el pla gairebé de cantell.
 A **Mou**, el desplaçament incremental mou la selecció pel sentit positiu de l’eix X del pla actiu, una unitat del model per cada activació, independentment del pas del teclat. Les operacions continuen subjectes als límits del nucli de Traça.
 
 Les dreceres de modelatge són **⌘0** per mostrar o amagar la barra de l’esquerra, **⌘B**
