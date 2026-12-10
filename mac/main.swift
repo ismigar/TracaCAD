@@ -38,7 +38,7 @@ private func verifyNative(_ editor: EditorApp, _ source: URL, _ destination: URL
         const buttons=tools.querySelectorAll('button[data-cmd]');
         const viewport=document.querySelector('#workspace').getBoundingClientRect();
         const onLeft=tools.getBoundingClientRect().right<=viewport.left+1 && inspector.getBoundingClientRect().left>=viewport.right-1;
-        return buttons.length===38 && buttons[0].dataset.cmd==='CancelAndDeselect' && onLeft
+        return buttons.length===40 && buttons[0].dataset.cmd==='CancelAndDeselect' && buttons[10].dataset.cmd==='EditPtOn' && buttons[17].dataset.cmd==='QuadRemesh' && onLeft
             && !document.querySelector('.ribbon,#toolbar-picker,[data-sidebar-picker]');
         """)
     guard rail as? Bool == true else {throw SmokeFailure(detail:"La barra Principal única no és a l’esquerra.")}

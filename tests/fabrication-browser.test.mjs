@@ -115,7 +115,7 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
       panel.getBoundingClientRect().left>=document.querySelector("#workspace").getBoundingClientRect().right-1;
     return {buttons:rail.querySelectorAll('button[data-cmd]').length,side,other,icons,painted,materials};
   })()`)
-  assert.deepEqual(tools,{buttons:38,side:true,other:false,icons:true,painted:true,materials:true})
+  assert.deepEqual(tools,{buttons:40,side:true,other:false,icons:true,painted:true,materials:true})
   const alternatives=await ui(`(()=>{
     const point=document.querySelector('#tools [data-cmd="Point"]');
     point.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
@@ -128,8 +128,17 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   assert.ok(alternatives.opened&&alternatives.closed,JSON.stringify(alternatives))
   assert.equal(alternatives.secondary,'Points')
   assert.ok(alternatives.choices.some(title=>title.includes('Sèrie de punts')))
+  assert.equal(await ui(`(()=>{
+    const circle=document.querySelector('#tools [data-cmd="Circle"]');
+    circle.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true}));
+    const menu=document.querySelector('.rhino-toolbar-menu');
+    const choices=[...menu.querySelectorAll('button')].map(b=>b.textContent);
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    return choices.length===10 && choices[1].includes('diàmetre') && choices[2].includes('tres punts')
+  })()`),true)
+
   await ui(`traca.command('LayoutDrafting')`)
-  assert.equal(await ui(`document.querySelectorAll('#tools button[data-cmd]').length`),38)
+  assert.equal(await ui(`document.querySelectorAll('#tools button[data-cmd]').length`),40)
   assert.equal(await ui(`document.querySelector('#tools').lastElementChild.className`),'tool-pair-group')
   await ui(`traca.command('LayoutDefault')`)
 
@@ -137,10 +146,11 @@ test('Chromium: built app opens v8 3DM and downloads DXF, STEP, Save As v8/v9 an
   const box=model.make('Box',[[0,0,0],[40,30,0],15])
   await open(model.bytes(),'Fabricacio.3dm')
   assert.deepEqual(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].map(b=>b.dataset.cmd)`),
-    ['CancelAndDeselect','Point','Polyline','Curve','Circle','Ellipse','Arc','Rectangle','Polygon',
-    'Fillet','Plane','FilletSrf','Box','SolidUnion','Project','SubDBox','MeshFromBrep','Join',
-    'Explode','Trim','Split','Group','Ungroup','EditPtOn','PointsOn','TextObject','Move','Copy',
-    'Rotate','Scale','Dir','Array','Align','FlowAlongSrf','PushPull','Check','Block','HistoryOptions'])
+    ['CancelAndDeselect','Point','Polyline','Curve','Circle','Ellipse','ArcCenter','Rectangle',
+    'Polygon','Fillet','EditPtOn','PointsOn','Plane','FilletSrf','Box','SolidUnion',
+    'SubDBox','QuadRemesh','MeshBox','MeshFromBrep','Join','Explode','Trim','Split',
+    'Group','Ungroup','TextObject','PushPull','Project','Dir','Move','Copy',
+    'Rotate','Scale','Array','Align','FlowAlongSrf','Check','Block','HistoryOptions'])
   assert.equal(await ui(`[...document.querySelectorAll('#tools button[data-cmd]')].every(b=>
     b.querySelector('canvas').getContext('2d').getImageData(0,0,48,48).data.some((v,i)=>i%4===3&&v>0))`),true)
   const key=(key,extras={})=>ui(`document.body.dispatchEvent(new KeyboardEvent('keydown',${JSON.stringify({key,bubbles:true,cancelable:true,...extras})}))`)

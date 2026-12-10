@@ -13,6 +13,13 @@
         ]
       },
       {
+        "id": "public-cancelmodeldisplays",
+        "label": "CancelModelDisplays",
+        "steps": [
+          "CancelModelDisplays"
+        ]
+      },
+      {
         "id": "public-point",
         "label": "Point",
         "steps": [
@@ -69,10 +76,10 @@
         ]
       },
       {
-        "id": "public-arc",
-        "label": "Arc",
+        "id": "public-arccenter",
+        "label": "ArcCenter",
         "steps": [
-          "Arc"
+          "ArcCenter"
         ]
       },
       {
@@ -97,10 +104,38 @@
         ]
       },
       {
+        "id": "public-editpton",
+        "label": "EditPtOn",
+        "steps": [
+          "EditPtOn"
+        ]
+      },
+      {
+        "id": "public-pointsoff",
+        "label": "PointsOff",
+        "steps": [
+          "PointsOff"
+        ]
+      },
+      {
+        "id": "public-pointson",
+        "label": "PointsOn",
+        "steps": [
+          "PointsOn"
+        ]
+      },
+      {
         "id": "public-plane",
         "label": "Plane",
         "steps": [
           "Plane"
+        ]
+      },
+      {
+        "id": "public-fourpointsurface",
+        "label": "FourPointSurface",
+        "steps": [
+          "FourPointSurface"
         ]
       },
       {
@@ -125,17 +160,24 @@
         ]
       },
       {
-        "id": "public-project",
-        "label": "Project",
-        "steps": [
-          "Project"
-        ]
-      },
-      {
         "id": "public-subdbox",
         "label": "SubDBox",
         "steps": [
           "SubDBox"
+        ]
+      },
+      {
+        "id": "public-quadremesh",
+        "label": "QuadRemesh",
+        "steps": [
+          "QuadRemesh"
+        ]
+      },
+      {
+        "id": "public-meshbox",
+        "label": "MeshBox",
+        "steps": [
+          "MeshBox"
         ]
       },
       {
@@ -230,31 +272,38 @@
         ]
       },
       {
-        "id": "public-editpton",
-        "label": "EditPtOn",
-        "steps": [
-          "EditPtOn"
-        ]
-      },
-      {
-        "id": "public-pointsoff",
-        "label": "PointsOff",
-        "steps": [
-          "PointsOff"
-        ]
-      },
-      {
-        "id": "public-pointson",
-        "label": "PointsOn",
-        "steps": [
-          "PointsOn"
-        ]
-      },
-      {
         "id": "public-textobject",
         "label": "TextObject",
         "steps": [
           "TextObject"
+        ]
+      },
+      {
+        "id": "public-pushpull",
+        "label": "PushPull",
+        "steps": [
+          "PushPull"
+        ]
+      },
+      {
+        "id": "public-project",
+        "label": "Project",
+        "steps": [
+          "Project"
+        ]
+      },
+      {
+        "id": "public-dir",
+        "label": "Dir",
+        "steps": [
+          "Dir"
+        ]
+      },
+      {
+        "id": "public-flip",
+        "label": "Flip",
+        "steps": [
+          "Flip"
         ]
       },
       {
@@ -307,20 +356,6 @@
         ]
       },
       {
-        "id": "public-dir",
-        "label": "Dir",
-        "steps": [
-          "Dir"
-        ]
-      },
-      {
-        "id": "public-flip",
-        "label": "Flip",
-        "steps": [
-          "Flip"
-        ]
-      },
-      {
         "id": "public-array",
         "label": "Array",
         "steps": [
@@ -339,13 +374,6 @@
         "label": "FlowAlongSrf",
         "steps": [
           "FlowAlongSrf"
-        ]
-      },
-      {
-        "id": "public-pushpull",
-        "label": "PushPull",
-        "steps": [
-          "PushPull"
         ]
       },
       {
@@ -376,7 +404,8 @@
         "label": "Principal",
         "buttons": [
           {
-            "left": "public-cancelanddeselect"
+            "left": "public-cancelanddeselect",
+            "right": "public-cancelmodeldisplays"
           },
           {
             "left": "public-point",
@@ -397,7 +426,7 @@
             "left": "public-ellipse"
           },
           {
-            "left": "public-arc"
+            "left": "public-arccenter"
           },
           {
             "left": "public-rectangle"
@@ -409,7 +438,16 @@
             "left": "public-fillet"
           },
           {
-            "left": "public-plane"
+            "left": "public-editpton",
+            "right": "public-pointsoff"
+          },
+          {
+            "left": "public-pointson",
+            "right": "public-pointsoff"
+          },
+          {
+            "left": "public-plane",
+            "right": "public-fourpointsurface"
           },
           {
             "left": "public-filletsrf"
@@ -421,10 +459,13 @@
             "left": "public-solidunion"
           },
           {
-            "left": "public-project"
+            "left": "public-subdbox"
           },
           {
-            "left": "public-subdbox"
+            "left": "public-quadremesh"
+          },
+          {
+            "left": "public-meshbox"
           },
           {
             "left": "public-meshfrombrep",
@@ -454,15 +495,18 @@
             "right": "public-ungroupall"
           },
           {
-            "left": "public-editpton",
-            "right": "public-pointsoff"
-          },
-          {
-            "left": "public-pointson",
-            "right": "public-pointsoff"
-          },
-          {
             "left": "public-textobject"
+          },
+          {
+            "left": "public-pushpull",
+            "right": "public-pushpull"
+          },
+          {
+            "left": "public-project"
+          },
+          {
+            "left": "public-dir",
+            "right": "public-flip"
           },
           {
             "left": "public-move"
@@ -480,10 +524,6 @@
             "right": "public-scale2d"
           },
           {
-            "left": "public-dir",
-            "right": "public-flip"
-          },
-          {
             "left": "public-array"
           },
           {
@@ -491,9 +531,6 @@
           },
           {
             "left": "public-flowalongsrf"
-          },
-          {
-            "left": "public-pushpull"
           },
           {
             "left": "public-check"
@@ -513,7 +550,8 @@
     "bars": {
       "public-main": [
         {
-          "left": "public-cancelanddeselect"
+          "left": "public-cancelanddeselect",
+          "right": "public-cancelmodeldisplays"
         },
         {
           "left": "public-point",
@@ -534,7 +572,7 @@
           "left": "public-ellipse"
         },
         {
-          "left": "public-arc"
+          "left": "public-arccenter"
         },
         {
           "left": "public-rectangle"
@@ -546,7 +584,16 @@
           "left": "public-fillet"
         },
         {
-          "left": "public-plane"
+          "left": "public-editpton",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-pointson",
+          "right": "public-pointsoff"
+        },
+        {
+          "left": "public-plane",
+          "right": "public-fourpointsurface"
         },
         {
           "left": "public-filletsrf"
@@ -558,10 +605,13 @@
           "left": "public-solidunion"
         },
         {
-          "left": "public-project"
+          "left": "public-subdbox"
         },
         {
-          "left": "public-subdbox"
+          "left": "public-quadremesh"
+        },
+        {
+          "left": "public-meshbox"
         },
         {
           "left": "public-meshfrombrep",
@@ -591,15 +641,18 @@
           "right": "public-ungroupall"
         },
         {
-          "left": "public-editpton",
-          "right": "public-pointsoff"
-        },
-        {
-          "left": "public-pointson",
-          "right": "public-pointsoff"
-        },
-        {
           "left": "public-textobject"
+        },
+        {
+          "left": "public-pushpull",
+          "right": "public-pushpull"
+        },
+        {
+          "left": "public-project"
+        },
+        {
+          "left": "public-dir",
+          "right": "public-flip"
         },
         {
           "left": "public-move"
@@ -617,10 +670,6 @@
           "right": "public-scale2d"
         },
         {
-          "left": "public-dir",
-          "right": "public-flip"
-        },
-        {
           "left": "public-array"
         },
         {
@@ -628,9 +677,6 @@
         },
         {
           "left": "public-flowalongsrf"
-        },
-        {
-          "left": "public-pushpull"
         },
         {
           "left": "public-check"

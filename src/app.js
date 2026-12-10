@@ -1716,7 +1716,16 @@ async function boot() {
       historyIndex = inputHistory.length
     }
     return safely(() => {
-      if (text.trim()==='CancelAndDeselect') { line.cancel(true,false); select([]) }
+      if (['CancelAndDeselect','CancelModelDisplays'].includes(text.trim())) {
+        line.cancel(true,false)
+        if(text.trim()==='CancelModelDisplays'){
+          action('PointsOff')
+          for(const cmd of ['CurvatureGraphOff','ShowDirOff','ShowEndsOff','ShowEdgesOff'])overlay.apply(cmd)
+          for(const cmd of ['ZebraOff','EMapOff','CurvatureAnalysisOff','ThicknessAnalysisOff'])views.surfaceAnalysis.apply(cmd)
+          views.draw()
+        }
+        select([])
+      }
       else if (['NamedViewsPanel','NamedViewTabsToggle','LayersPanel','ObjectsPanel','PropertiesPanel','MaterialsPanel','SelectionFilterPanel','ViewCaptureToFile','NewLayer','OpenGraph','RenderMaterial','Export3dm9','SceneLight','PreviewMaterials','ThemeDark','ThemeLight','ThemeSystem','ZoomIn','ZoomOut','ZoomActiveExtents','ZoomSelected','ZoomAllSelected','UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(text.trim())) action(text.trim())
       else if (!studio?.command(text.trim())) line.input(text)
       update()

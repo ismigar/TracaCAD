@@ -1,3 +1,4 @@
+import { principalOptions } from './principal-options.js'
 import { principalKeyHints } from './principal-shortcuts.js'
 import shippedToolbars from './default-toolbars.json' with { type: 'json' }
 import { icon, toolbarColor } from './icons.js'
@@ -27,6 +28,7 @@ const labels = {
   Redo: 'Refés',
   Select: 'Selecciona',
   CancelAndDeselect: 'Cancel·la l’ordre i buida la selecció',
+  CancelModelDisplays: 'Cancel·la, amaga els punts i tanca les anàlisis',
   Import: 'Importa',
   Export: 'Exporta malla',
   Help: 'Catàleg',
@@ -195,18 +197,19 @@ export function makeToolbars(submit) {
     for(const [cmd,name] of choices) {
       const row=button(name,'rhino-toolbar-menu-item')
       row.textContent=name;row.setAttribute('role','menuitem')
-      row.onclick=()=>{close();submit(cmd)}
+      if(cmd)row.onclick=()=>{close();submit(cmd)}
+      else row.disabled=true
       menu.append(row)
     }
     menu.hidden=false
     const box=origin.getBoundingClientRect()
-    menu.style.left=Math.max(3,box.right-menu.offsetWidth)+'px'
+    menu.style.left=Math.max(3,Math.min(box.left,window.innerWidth-menu.offsetWidth-4))+'px'
     menu.style.top=Math.max(3,Math.min(box.bottom+1,window.innerHeight-menu.offsetHeight-3))+'px'
-    menu.firstElementChild?.focus({preventScroll:true})
+    menu.querySelector('button:not([disabled])')?.focus({preventScroll:true})
   }
   menu.onkeydown=e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
-    const rows=[...menu.children], index=rows.indexOf(document.activeElement)
+    const rows=[...menu.querySelectorAll('button:not([disabled])')], index=rows.indexOf(document.activeElement)
     const next={ArrowDown:(index+1)%rows.length,ArrowUp:(index+rows.length-1)%rows.length,Home:0,End:rows.length-1}[e.key]
     if(next!==undefined){e.preventDefault();e.stopPropagation();rows[next]?.focus()}
   }
@@ -230,13 +233,24 @@ export function makeToolbars(submit) {
     b.append(canvas)
     cell.append(b);grid.append(cell)
     b.addEventListener('click',()=>close())
-    if(!alt)continue
-    b.dataset.rightCmd=alt
+    const variants=principalOptions[cmd]
+    if(!alt&&!variants)continue
+    if(alt)b.dataset.rightCmd=alt
     b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false')
-    const pop=()=>open(b,label,[[cmd,label],[alt,second+' · clic secundari']])
-    b.oncontextmenu=e=>{e.preventDefault();close();submit(alt)}
+    const pop=()=>open(b,label,[
+      ...(variants||[cmd]).map(item=>typeof item==='string'
+        ?[item,desc(item)]
+        :[null,item.unavailable+' · no disponible a Traça']),
+      ...(alt&&!(variants||[]).includes(alt)?[[alt,second+' · clic secundari']]:[]),
+    ])
+    b.oncontextmenu=e=>{e.preventDefault();if(alt){close();submit(alt)}else pop()}
+    let held=false,timer
+    const stop=()=>clearTimeout(timer)
+    b.onpointerdown=e=>{stop();held=false;if(e.button===0)timer=setTimeout(()=>{held=true;pop()},450)}
+    b.onpointerup=stop;b.onpointercancel=stop;b.onpointerleave=stop
+    b.addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopPropagation()}},true)
     b.onkeydown=e=>{
-      if(e.shiftKey&&e.key==='Enter'){e.preventDefault();e.stopPropagation();close();submit(alt)}
+      if(alt&&e.shiftKey&&e.key==='Enter'){e.preventDefault();e.stopPropagation();close();submit(alt)}
       if(e.key==='ContextMenu'||e.altKey&&e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();pop()}
     }
     const tip=button('Accions del botó','rhino-flyout-trigger')
