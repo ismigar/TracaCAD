@@ -1,4 +1,4 @@
-# Traça CAD · escriptori Electron
+# Traca CAD · escriptori Electron
 
 Aquest és un contenidor multiplataforma per al mateix editor i el mateix nucli 3DM del navegador. La versió AppKit/WebKit del Mac es manté separada.
 

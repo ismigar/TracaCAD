@@ -1,4 +1,4 @@
-Traça CAD Desktop — fonts i avisos específics d’AppImage Linux x64
+Traca CAD Desktop — fonts i avisos específics d’AppImage Linux x64
 El codi propi de Traça i cada component de tercers tenen llicències separades.
 Això no és una declaració de redistribució resolta per al conjunt del paquet.
 

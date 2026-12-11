@@ -1,4 +1,4 @@
-Traça CAD Desktop — fonts i avisos específics de l’instal·lador Windows x64
+Traca CAD Desktop — fonts i avisos específics de l’instal·lador Windows x64
 El codi propi de Traça i cada component de tercers tenen llicències separades.
 Això no és una declaració de redistribució resolta per al conjunt del paquet.
 

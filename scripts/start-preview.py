@@ -12,7 +12,7 @@ parser.add_argument("--port", type=int, default=8767, help="Port local estable; 
 args = parser.parse_args()
 root = Path(__file__).resolve().parent
 if not (root / "dist" / "index.html").is_file():
-    parser.error("No s’ha trobat la compilació web de Traça CAD.")
+    parser.error("No s’ha trobat la compilació web de Traca CAD.")
 
 class LocalHandler(SimpleHTTPRequestHandler):
     def do_GET(self):

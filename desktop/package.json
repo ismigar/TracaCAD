@@ -1,8 +1,8 @@
 {
   "name": "traca-cad-desktop",
-  "productName": "Traça CAD",
+  "productName": "Traca CAD",
   "version": "2.160.3",
-  "description": "Edició local multiplataforma de Traça CAD",
+  "description": "Edició local multiplataforma de Traca CAD",
   "private": true,
   "license": "GPL-3.0-only",
   "main": "main.cjs",

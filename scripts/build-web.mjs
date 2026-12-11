@@ -85,5 +85,5 @@ for(const name of [...packages].sort()){
   inventory.push(name+' '+pkg.version+' · '+(pkg.license??'vegeu l’avís')+' · '+notice)
 }
 await fs.writeFile(path.join(licenseDir,'DependencyInventory.txt'),
-  'Dependències de tercers presents a aquesta compilació web de Traça CAD.\n'+
+  'Dependències de tercers presents a aquesta compilació web de Traca CAD.\n'+
   'Inclou els motors binaris separats i l’avís explícit de fflate.\n\n'+inventory.join('\n')+'\n')

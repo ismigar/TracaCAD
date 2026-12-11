@@ -766,7 +766,7 @@ export class SculptStroke {
   }
   async commitSubdivision(bridge,valid=()=>true) {
     if(!this.refineFaces?.size)return false
-    if(!bridge)throw Error('Cal obrir Traça CAD al Mac per subdividir cares SubD.')
+    if(!bridge)throw Error('Cal obrir Traca CAD al Mac per subdividir cares SubD.')
     const result=await bridge(refinementRequest(this.model,this.id,this.refineFaces))
     if(!valid())return false
     if(!this.live)throw Error('El model ha canviat durant la subdivisió.')

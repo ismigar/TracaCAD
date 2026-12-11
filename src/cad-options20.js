@@ -69,7 +69,7 @@ export function applyRhinoOptions20(views,values,keys) {
 export function exportRhinoOptions20(views){
   const now=new Date().toISOString().slice(0,10)
   // The Rhino Options import header verifies the format/build fields; identify the writer independently.
-  const header={ComputerName:'Traça CAD',UserName:'Traça CAD',RhinoBuildDate:'2026-11-11',RhinoSdkVersion:'2449512725',RhinoUuid:'953a29b7-895d-4389-9374-f5106f10d17d',ExportDate:now}
+  const header={ComputerName:'Traca CAD',UserName:'Traca CAD',RhinoBuildDate:'2026-11-11',RhinoSdkVersion:'2449512725',RhinoUuid:'953a29b7-895d-4389-9374-f5106f10d17d',ExportDate:now}
   const lines=['<?xml version="1.0" encoding="UTF-8"?>','<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">','<plist version="1.0"><dict>']
   for(const [k,value] of Object.entries(header))lines.push('<key>User.Rhino Options.'+k+'</key><string>'+value+'</string>')
   for(const [key,f] of Object.entries(optionFields20)){

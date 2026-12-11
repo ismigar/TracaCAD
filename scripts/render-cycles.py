@@ -1,4 +1,4 @@
-"""Render the visible geometry and active camera supplied by Traça CAD in Blender Cycles."""
+"""Render the visible geometry and active camera supplied by Traca CAD in Blender Cycles."""
 import base64
 import json
 import math
@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 source, destination = sys.argv[sys.argv.index("--") + 1:]
 data = json.loads(Path(source).read_text(encoding="utf-8"))
 if data.get("customMappingDocument"):
-    raise ValueError("Els canals de textura amb malla personalitzada necessiten el nucli natiu de Traça CAD.")
+    raise ValueError("Els canals de textura amb malla personalitzada necessiten el nucli natiu de Traca CAD.")
 opts = data["settings"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -276,7 +276,7 @@ for record in data["objects"]:
     name = record["name"]
     material = record["material"]
     if material.get("customMeshChannels"):
-        raise ValueError("Els canals de textura amb malla personalitzada necessiten el nucli natiu de Traça CAD.")
+        raise ValueError("Els canals de textura amb malla personalitzada necessiten el nucli natiu de Traca CAD.")
     mat = surface(record["material"])
     for mesh in record["meshes"]:
         pos,idx = mesh["position"],mesh["index"]

@@ -51,13 +51,13 @@ function argumentsToFiles(values, cwd = process.cwd()) {
 function whenEditorReady() {
   if (ready) return Promise.resolve()
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(Error('L’editor de Traça no s’ha iniciat.')), 45_000)
+    const timeout = setTimeout(() => reject(Error('L’editor de Traca CAD no s’ha iniciat.')), 45_000)
     readyResolve = () => { clearTimeout(timeout); resolve() }
   })
 }
 function evaluate(code) {
   if (!window || window.isDestroyed() || window.webContents.getURL() !== page)
-    throw Error('La finestra de Traça no està disponible.')
+    throw Error('La finestra de Traca CAD no està disponible.')
   return window.webContents.executeJavaScript(code)
 }
 function call(method, ...values) {
@@ -110,14 +110,14 @@ async function openFile(userPath) {
   const result = await call('openNativeFile', payload.bytes.toString('base64'), path.basename(payload.file), payload.modified)
   const generation = await documentGeneration()
   if (!['document', 'copy'].includes(result) || !Number.isSafeInteger(generation) || generation === prior)
-    throw Error('Traça no ha pogut obrir aquest 3DM.')
+    throw Error('Traca CAD no ha pogut obrir aquest 3DM.')
   // Rhino 9 may deliberately become an independent editable v8 copy.
   attachment = result === 'document' ? { file: payload.file, ident: payload.ident, generation } : null
   return { generation, result }
 }
 const openFromDialog = () => exclusive(async () => {
   const result = await dialog.showOpenDialog(window, {
-    title: 'Obre un model · Traça CAD',
+    title: 'Obre un model · Traca CAD',
     properties: ['openFile'], filters: [{ name: 'Models 3DM', extensions: ['3dm'] }],
   })
   if (result.canceled || !result.filePaths.length || !(await mayReplace())) return false
@@ -149,7 +149,7 @@ async function chooseSaveDestination(data, attached) {
   }
   if (attached && !data.saveAs) return attached
   const chosen = await dialog.showSaveDialog(window, {
-    title: 'Desa un model · Traça CAD',
+    title: 'Desa un model · Traca CAD',
     defaultPath: attached && data.promote ? path.join(path.dirname(attached.file),safeFileName(data.name)) :
       attached?.file ?? defaultFilePath(data.name),
     filters: [{ name: 'Models 3DM', extensions: ['3dm'] }],
@@ -231,7 +231,7 @@ async function serveAsset(request) {
 function createWindow(ses) {
   ready = false; allowClose = false; attachment = null
   window = new BrowserWindow({
-    show: !verifying, width: 1250, height: 860, minWidth: 720, minHeight: 510, title: 'Traça CAD',
+    show: !verifying, width: 1250, height: 860, minWidth: 720, minHeight: 510, title: 'Traca CAD',
     webPreferences: {
       session: ses, preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true, contextIsolation: true, nodeIntegration: false,
@@ -261,7 +261,7 @@ function createWindow(ses) {
   void window.loadURL(page).catch(e => {
     console.error(messageOf(e))
     if (verifying) app.exit(1)
-    else dialog.showErrorBox('Traça CAD', 'No s’han pogut carregar els recursos locals de Traça.')
+    else dialog.showErrorBox('Traca CAD', 'No s’han pogut carregar els recursos locals de Traca CAD.')
   })
 }
 async function flushFileQueue() {
@@ -300,7 +300,7 @@ ipcMain.on('traca:document-action', (event, action, data) => {
       void flushFileQueue()
       break
     case 'state':
-      if (typeof data?.name === 'string') window.setTitle((data.dirty === true ? '● ' : '') + safeFileName(data.name) + ' · Traça CAD')
+      if (typeof data?.name === 'string') window.setTitle((data.dirty === true ? '● ' : '') + safeFileName(data.name) + ' · Traca CAD')
       if (process.platform === 'darwin') window.setDocumentEdited(data?.dirty === true)
       break
     case 'new': if (!verifying) void newDocument(); break
@@ -373,7 +373,7 @@ async function verifyNamedStyles() {
 }
 
 async function verify() {
-  if (args.length !== 3) throw Error('Ús: Traça CAD --verify ENTRADA.3dm SORTIDA.3dm')
+  if (args.length !== 3) throw Error('Ús: Traca CAD --verify ENTRADA.3dm SORTIDA.3dm')
   const input = checkedPath(path.resolve(args[1])), output = checkedPath(path.resolve(args[2]))
   if (input === output || await currentIdentity(output)) throw Error('La sortida de proves ha de ser un fitxer nou.')
   await whenEditorReady()
@@ -644,7 +644,7 @@ app.whenReady().then(async () => {
   }
 }).catch(e => {
   console.error(messageOf(e))
-  if (!verifying) dialog.showErrorBox('Traça CAD', 'No s’ha pogut iniciar l’editor local.')
+  if (!verifying) dialog.showErrorBox('Traca CAD', 'No s’ha pogut iniciar l’editor local.')
   app.exit(1)
 })
 app.on('window-all-closed', () => {

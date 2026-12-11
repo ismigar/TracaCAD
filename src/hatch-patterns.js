@@ -76,7 +76,7 @@ export function writePAT(patterns) {
 
 function nativeRequest(request) {
   const handler=globalThis.webkit?.messageHandlers?.geometryKernel
-  if(!handler)throw Error('Cal el nucli de geometria de Traça CAD al Mac.')
+  if(!handler)throw Error('Cal el nucli de geometria de Traca CAD al Mac.')
   return handler.postMessage(request)
 }
 function packLines(lines) {

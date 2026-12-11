@@ -5,9 +5,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>local.tracacad.distribution.candidate</string>
 	<key>CFBundleName</key>
-	<string>Traça CAD (prova)</string>
+	<string>Traca CAD</string>
 	<key>CFBundleDisplayName</key>
-	<string>Traça CAD (prova)</string>
+	<string>Traca CAD</string>
 	<key>CFBundleExecutable</key>
 	<string>TracaCAD</string>
 	<key>CFBundlePackageType</key>
@@ -53,7 +53,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Graf de Traça CAD</string>
+			<string>Graf de Traca CAD</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>

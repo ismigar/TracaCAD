@@ -188,7 +188,7 @@ export function executeInterface(m,cmd,ids,args,axes,opts,view,h){
   if(cmd==='NotesCommandFile'){save(new TextEncoder().encode((ui.history?.()||[]).join('\n')),'Historial.txt','txt');return {}}
   if(cmd==='Notes'){return form18(ui,'Notes del document',[['Notes','textarea',m.documentText('tracacad.notes')]],value=>{m.change(()=>m.documentText('tracacad.notes',value));refresh()})}
   if(cmd==='NamedSelections'||cmd==='NamedSelectionLayerState')return pickSets(m,ui,cmd,ids)
-  if(cmd==='SystemInfo')return {message:[globalThis.navigator?.userAgent||'Traça CAD',m.units,m.entries().length+' objectes',...((views?.views??[]).map(v=>v.name+': '+(v.renderer?.getContext().getParameter(v.renderer.getContext().VERSION)??'Canvas 2D')))].join('\n')}
+  if(cmd==='SystemInfo')return {message:[globalThis.navigator?.userAgent||'Traca CAD',m.units,m.entries().length+' objectes',...((views?.views??[]).map(v=>v.name+': '+(v.renderer?.getContext().getParameter(v.renderer.getContext().VERSION)??'Canvas 2D')))].join('\n')}
   if(cmd==='Commands'||cmd==='CommandHelp'){ui.catalog();return {}}
   if(['UIZoomIn','UIZoomOut','UIZoomReset','KeyboardCursor','KeyboardShortcuts'].includes(cmd)){ui.action?.(cmd);return {}}
   if(cmd==='PackageManager'||cmd==='GrasshopperPlugInList'){ui.studio.manager();return {}}

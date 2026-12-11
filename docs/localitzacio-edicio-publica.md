@@ -1,4 +1,4 @@
-# Localització de la candidata pública de Traça CAD
+# Localització de la candidata pública de Traca CAD
 
 La instantània pública no conté `compiled-text-locales.json`,
 `compiled-format-locales.json` ni `compiled-calendar-tables.json`. Les

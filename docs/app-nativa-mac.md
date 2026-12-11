@@ -1,6 +1,6 @@
-# Traça CAD, candidata nativa per a macOS
+# Traca CAD, candidata nativa per a macOS
 
-**Prova privada per a Apple Silicon amb macOS 14 o posterior.** No és un DMG de distribució, ni està notaritzada. Té una identitat, preferències, biblioteca de patrons i directori de recuperació separats de la Traça CAD instal·lada. No canvia cap aplicació existent ni el gestor predeterminat dels fitxers.
+**Prova privada per a Apple Silicon amb macOS 14 o posterior.** No és un DMG de distribució, ni està notaritzada. Té una identitat, preferències, biblioteca de patrons i directori de recuperació separats de la Traca CAD instal·lada. No canvia cap aplicació existent ni el gestor predeterminat dels fitxers.
 
 ## Què aporta l’app nativa
 

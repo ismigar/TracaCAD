@@ -80,7 +80,7 @@ extension EditorApp {
                 let url=files[i]
                 let alert=NSAlert()
                 alert.messageText="Vols recuperar «"+url.lastPathComponent+"»?"
-                alert.informativeText="Traça va desar una còpia abans que es tanqués la sessió."
+                alert.informativeText="Traca CAD va desar una còpia abans que es tanqués la sessió."
                 alert.addButton(withTitle:"Recupera en una finestra nova")
                 alert.addButton(withTitle:"Conserva-la per més endavant")
                 alert.addButton(withTitle:"Descarta la còpia")

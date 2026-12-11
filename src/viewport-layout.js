@@ -167,7 +167,7 @@ export class ViewportLayout {
     const doc = popup.document
     this.adoptVisible()
     this.custom = true
-    doc.title = view.title.textContent + ' — Traça CAD'
+    doc.title = view.title.textContent + ' — Traca CAD'
     for (const style of document.querySelectorAll('link[rel=stylesheet], style')) {
       const clone = style.cloneNode(true)
       if (style.href) clone.href = style.href

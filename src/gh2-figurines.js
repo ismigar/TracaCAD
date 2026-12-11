@@ -18,7 +18,7 @@ export function figurine([location,name,season=1,style], params={}) {
   const iteration = Math.max(0, Math.trunc(Number(params.gh2Iteration)||0))
   const pose = !label ? iteration%poses.length :
     /^\d+$/.test(label) ? Number(label) : poses.findIndex(n=>n.toLowerCase()===label)
-  if (pose<0 || pose>=poses.length) throw Error('Aquesta silueta no està disponible a Traça CAD.')
+  if (pose<0 || pose>=poses.length) throw Error('Aquesta silueta no està disponible a Traca CAD.')
   const unit=1/metresPerUnit(params)
   const vertices=[],faces=[],normals=[],colours=[]
   const jacket = style?.colour===2 ? [124,124,124] : jackets[(pose+(Number(season)||1))%jackets.length]

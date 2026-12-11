@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const [destination,...extra]=process.argv.slice(2)
-if(!destination||extra.length)throw Error('Ús: node scripts/build-native-mac.mjs /ruta/Traça-CAD-Prova.app')
+if(!destination||extra.length)throw Error('Ús: node scripts/build-native-mac.mjs /ruta/Traca-CAD-Prova.app')
 if(process.platform!=='darwin'||process.arch!=='arm64')throw Error('La compilació de prova requereix un Mac Apple Silicon.')
 const out=path.resolve(destination)
 if(!out.toLowerCase().endsWith('.app'))throw Error('La destinació ha d’acabar en .app.')

@@ -135,7 +135,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         EditorApp.documents[ObjectIdentifier(window)] = self
         EditorApp.lastDocument = self
         window.minSize = NSSize(width: 720, height: 490)
-        window.title = "Traça CAD"
+        window.title = "Traca CAD"
         window.titleVisibility = .hidden
         let documentAccessory = NSTitlebarAccessoryViewController()
         documentAccessory.layoutAttribute = .left
@@ -177,12 +177,12 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             parent.submenu = menu
             root.addItem(parent)
         }
-        let application = NSMenu(title:"Traça CAD")
+        let application = NSMenu(title:"Traca CAD")
         application.autoenablesItems = false
-        application.addItem(withTitle:"Quant a Traça CAD", action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent:"")
+        application.addItem(withTitle:"Quant a Traca CAD", action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent:"")
         let updates = application.addItem(withTitle:"Cerca actualitzacions…", action:nil, keyEquivalent:"")
         updates.isEnabled = false
-        updates.toolTip = "Traça CAD s’actualitza des de la seva instal·lació local."
+        updates.toolTip = "Traca CAD s’actualitza des de la seva instal·lació local."
         application.addItem(.separator())
         let settings = application.addItem(withTitle:"Preferències…", action:#selector(runMenu(_:)), keyEquivalent:",")
         settings.target = self
@@ -195,13 +195,13 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         application.addItem(withTitle:"Serveis", action:nil, keyEquivalent:"").submenu = services
         NSApp.servicesMenu = services
         application.addItem(.separator())
-        application.addItem(withTitle:"Amaga Traça CAD", action:#selector(NSApplication.hide(_:)), keyEquivalent:"h")
+        application.addItem(withTitle:"Amaga Traca CAD", action:#selector(NSApplication.hide(_:)), keyEquivalent:"h")
         let hideOthers = application.addItem(withTitle:"Amaga les altres apps", action:#selector(NSApplication.hideOtherApplications(_:)), keyEquivalent:"h")
         hideOthers.keyEquivalentModifierMask = [.command,.option]
         application.addItem(withTitle:"Mostra-ho tot", action:#selector(NSApplication.unhideAllApplications(_:)), keyEquivalent:"")
         application.addItem(.separator())
-        application.addItem(withTitle:"Surt de Traça CAD", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
-        append("Traça CAD", application)
+        application.addItem(withTitle:"Surt de Traca CAD", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
+        append("Traca CAD", application)
         func populate(_ layout:[[String:Any]], _ menu:NSMenu) {
             menu.autoenablesItems = layout.contains { ($0["native"] as? String)?.hasPrefix("appkit:") == true }
             for entry in layout {
@@ -242,7 +242,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
                     leaf.action = #selector(runMenu(_:))
                 } else {
                     leaf.isEnabled = false
-                    leaf.toolTip = "Aquesta ordre encara és pendent a Traça CAD."
+                    leaf.toolTip = "Aquesta ordre encara és pendent a Traca CAD."
                 }
                 menu.addItem(leaf)
             }
@@ -470,7 +470,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
     func showError(_ message: String) {
         if ready { call("reportError", [message]) }
-        else { loadFailed?(message); NSLog("Traça CAD: %@", message) }
+        else { loadFailed?(message); NSLog("Traca CAD: %@", message) }
     }
     func startOpen(_ url: URL) {
         guard ready, !fileBusy else { pendingFiles.append(url); return }
@@ -702,7 +702,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private func activateWorksessionModel(_ token: String) {
         guard !fileBusy, let target = worksessionTokens[token] else { return }
         guard !isEditingWorksessionModelElsewhere(target) else {
-            showError("Aquest model ja està obert per editar en una altra finestra de Traça CAD.")
+            showError("Aquest model ja està obert per editar en una altra finestra de Traca CAD.")
             return
         }
         fileBusy = true
@@ -746,7 +746,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
                         return
                     }
                     guard !self.isEditingWorksessionModelElsewhere(active) else {
-                        self.showError("El model actiu ja està obert per editar en una altra finestra de Traça CAD.")
+                        self.showError("El model actiu ja està obert per editar en una altra finestra de Traca CAD.")
                         self.fileBusy = false
                         return
                     }

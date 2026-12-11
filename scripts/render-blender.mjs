@@ -53,7 +53,7 @@ const camera = v=>v && ['eye','target','up'].every(k=>vector(v[k],3)) && (!v.shi
 
 async function materialize(source, folder) {
   const packet = JSON.parse((await boundedFile(source,180*MiB)).toString('utf8'))
-  if (packet?.format!=='traca.cycles.v1') throw Error('Tria un fitxer d’escena exportat amb Traça CAD.')
+  if (packet?.format!=='traca.cycles.v1') throw Error('Tria un fitxer d’escena exportat amb Traca CAD.')
   const {scene, jobs} = packet
   if (!scene || !camera(scene.camera) || !Array.isArray(scene.objects) || !scene.objects.length ||
     !Array.isArray(scene.lights) || !scene.settings || !vector(scene.center,3) ||

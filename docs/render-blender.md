@@ -2,7 +2,7 @@
 
 Traça no inclou Blender. Instal·la [Blender 4.5 LTS o posterior](https://www.blender.org/download/) i no cal afegir-hi cap complement.
 
-1. Obre el model i prepara la vista i els materials a Traça CAD.
+1. Obre el model i prepara la vista i els materials a Traca CAD.
 2. A **Render**, tria **Desa l’escena per a Blender…**. Es descarrega un fitxer `.traca-render.json` amb la geometria visible, la càmera, els materials i la il·luminació. Només cal compartir-lo si realment vols compartir el model.
 3. Des de la carpeta de Traça, crea el PNG amb:
 

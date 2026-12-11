@@ -523,7 +523,7 @@ export function encodeGraphGHX(graph) {
     [
       field('Date', 8, 621355968000000000n + BigInt(Date.now()) * 10000n),
       field('Description', 10, ''),
-      field('Name', 10, graph.name ?? 'Traça CAD'),
+      field('Name', 10, graph.name ?? 'Traca CAD'),
     ],
     [
       section('Revisions', [field('RevisionCount', 3, 0)]),

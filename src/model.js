@@ -94,7 +94,7 @@ export class Model {
     this.nativeClipViewports = new Map()
     this.nativeSectionBoundaries = null
     this.swap(new this.r.File3dm())
-    this.doc.applicationName = 'Traça CAD'
+    this.doc.applicationName = 'Traca CAD'
     this.settings.modelUnitSystem = this.r.UnitSystem.Millimeters
     this.settings.modelAbsoluteTolerance = 0.01
     this.activeLayer = this.addLayer('Predeterminada', '#386b86')

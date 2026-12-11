@@ -270,7 +270,7 @@ async function boot() {
       error && message ? message : c ? line.prompt() : message || ''
     $('#prompt').classList.toggle('error', error)
     $('#command').placeholder = c ? line.prompt() : 'Escriu una ordre'
-    document.title = (model.dirty ? '• ' : '') + filename + ' — Traça CAD'
+    document.title = (model.dirty ? '• ' : '') + filename + ' — Traca CAD'
     $('#unit').textContent = tUnit(model.units)
     workspace?.activeView()
     if(workspace)namedTabs()
@@ -760,7 +760,7 @@ async function boot() {
   }
   const linkedModels20=new LinkedModels20(model,readLinked20)
   let refreshWorksession
-  const chooseWorksession=()=>{if(!post('worksessionAttach'))throw Error('Obre Traça CAD al Mac per adjuntar models.')}
+  const chooseWorksession=()=>{if(!post('worksessionAttach'))throw Error('Obre Traca CAD al Mac per adjuntar models.')}
   const worksession=new Worksession(model,{
     read:async token=>{
       const file=await globalThis.webkit.messageHandlers.linkedModel20.postMessage({container:token,root:true})
@@ -806,7 +806,7 @@ async function boot() {
     await linkedReady20
     if(model.doc!==doc||model.revision!==revision)throw Error('El document ha canviat abans d’actualitzar els blocs.')
     if(!linkedToken20)throw Error('Obre el document 3DM des del Mac per resoldre els fitxers vinculats.')
-    if(!layoutBridge)throw Error('L’actualització dels blocs necessita Traça CAD al Mac.')
+    if(!layoutBridge)throw Error('L’actualització dels blocs necessita Traca CAD al Mac.')
     const pending=linkedModels20.refresh(linkedToken20,undefined,{
       replaceEmbedded:async (target,definition,nodes)=>{
         const [root,...children]=nodes

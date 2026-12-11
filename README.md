@@ -1,6 +1,6 @@
-# Traça CAD
+# Traca CAD
 
-Traça CAD és un modelador 3D amb edició de fitxers `.3dm` i un editor de grafs paramètrics. És un projecte independent i no està afiliat a McNeel.
+Traca CAD és un modelador 3D amb edició de fitxers `.3dm` i un editor de grafs paramètrics. És un projecte independent i no està afiliat a McNeel.
 
 Aquest és el repositori públic del codi font. El codi propi s’ofereix sota [GPL-3.0-only](LICENSE); les biblioteques, fonts i dades de tercers conserven les seves [llicències i avisos](NOTICE.md). La [preversió del DMG](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1) és pública. Està signada localment i no està notaritzada.
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Traça CAD portable graph extension V2",
+  "title": "Traca CAD portable graph extension V2",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "profile", "version", "id", "name", "components"],

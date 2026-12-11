@@ -162,7 +162,7 @@ function surfaceMeshes(m, g, t) {
 function bridgeDefault(request) {
   const channel = globalThis.webkit?.messageHandlers?.geometryKernel
   if (!channel)
-    throw Error('El nucli natiu de conversió a SubD requereix la versió de Traça CAD per al Mac.')
+    throw Error('El nucli natiu de conversió a SubD requereix la versió de Traca CAD per al Mac.')
   return channel.postMessage(request)
 }
 export function prepareNativeSubD(m, cmd, ids, args, axes, opts = {}, projection) {

@@ -21,7 +21,7 @@ final class ViewportWindow: NSObject, NSWindowDelegate, WKUIDelegate {
                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
         super.init()
         window.isReleasedWhenClosed = false
-        window.title = "Vista — Traça CAD"
+        window.title = "Vista — Traca CAD"
         window.minSize = NSSize(width: 160, height: 110)
         window.contentView = web
         window.delegate = self

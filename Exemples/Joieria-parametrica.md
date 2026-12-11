@@ -1,4 +1,4 @@
-# Joieria paramètrica de Traça CAD
+# Joieria paramètrica de Traca CAD
 
 Importa `Joieria-parametrica.tgraph` a l'editor de gràfics. Mou el control de
 diàmetre per veure com es recalculen la fila, les grapes i el castó separat.

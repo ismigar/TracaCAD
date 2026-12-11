@@ -45,7 +45,7 @@ const firstChoiceTitles = {
   ImportAnnotationStyles:'Estils de cota…', ImportLayout:'Plànols…',
   ImportNamedCPlanes:'Plans de construcció desats…', ImportNamedViews:'Vistes desades…',
   ImportGuides:'Guies…', BatchRenderNamedViews:'Renderitza les vistes desades per lots…',
-  GrasshopperPlayer:'Obre un graf compatible…', PackageManager:'Gestiona connectors de Traça…',
+  GrasshopperPlayer:'Obre un graf compatible…', PackageManager:'Gestiona connectors de Traca CAD…',
   WorksessionOpen:'Obre una sessió…', WorksessionSave:'Desa la sessió…', WorksessionAttach:'Adjunta models…',
   PointsOn:'Mostra els punts de control', PointsOff:'Amaga els punts de control',
   SolidUnion:'Unió de sòlids',SolidDifference:'Diferència de sòlids',SolidIntersection:'Intersecció de sòlids',

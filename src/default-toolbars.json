@@ -3,7 +3,7 @@
     "format": "traca-extension",
     "version": 1,
     "id": "traca.public.toolbars",
-    "name": "Traça CAD",
+    "name": "Traca CAD",
     "commands": [
       {
         "id": "public-cancelanddeselect",

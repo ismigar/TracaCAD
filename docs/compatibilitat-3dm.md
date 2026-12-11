@@ -1,4 +1,4 @@
-# Continuar un disseny entre Traça CAD i Rhino 8
+# Continuar un disseny entre Traca CAD i Rhino 8
 
 Empra **un sol fitxer `.3dm` v8**. Traça mostra el resultat de revisar l’historial natiu en obrir-lo:
 

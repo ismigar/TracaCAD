@@ -73,7 +73,7 @@ async function saveArchive(userPath, bytes, expected = null) {
     finally { await temp.close() }
     if (expected) {
       if ((await currentIdentity(file))?.detail !== expected.detail)
-        throw Error('El fitxer ha canviat fora de Traça. Desa una còpia amb «Desa com a…».')
+        throw Error('El fitxer ha canviat fora de Traca CAD. Desa una còpia amb «Desa com a…».')
       await fs.rename(staging, file)
     } else {
       try { await fs.link(staging, file) }

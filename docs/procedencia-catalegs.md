@@ -1,4 +1,4 @@
-# Procedència dels catàlegs Grasshopper de Traça CAD
+# Procedència dels catàlegs Grasshopper de Traca CAD
 
 Auditoria de la còpia de preparació, 9 de desembre de 2026. **Ús efectiu comprovat, procedència parcial i redistribució no certificada.** L’objectiu és conservar els motors i els documents; els dubtes afecten quines taules i adaptadors es poden enviar de sèrie. No s’ha modificat el funcionament.
 

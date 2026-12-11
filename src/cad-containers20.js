@@ -51,7 +51,7 @@ export function makeWindowLayouts(ui) {
     if(!popup)throw Error('El Mac no ha pogut obrir el contenidor.')
     const doc=popup.document
     openWindows.set(name,popup)
-    doc.title=windows[name]+' — Traça CAD'
+    doc.title=windows[name]+' — Traca CAD'
     for(const style of document.querySelectorAll('link[rel=stylesheet]')){
       const link=doc.createElement('link');link.rel='stylesheet';link.href=style.href;doc.head.append(link)
     }

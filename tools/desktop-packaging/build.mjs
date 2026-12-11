@@ -77,7 +77,7 @@ try {
       appId:'org.tracacad.desktop.preview',
       productName:'Traca CAD Desktop',
       executableName:'traca-cad-desktop',
-      copyright:'Copyright © 2026 Traça CAD contributors',
+      copyright:'Copyright © 2026 Traca CAD contributors',
       electronVersion,
       npmRebuild:false,
       asar:true,
@@ -98,7 +98,7 @@ try {
         unlinkSync(compiler)
       }:undefined,
       nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:false,createStartMenuShortcut:false,packElevateHelper:false},
-      linux:{category:'Graphics',maintainer:'Traça CAD contributors'},
+      linux:{category:'Graphics',maintainer:'Traca CAD contributors'},
     },
   })
 } finally {

@@ -43,7 +43,7 @@ test('saved identity supports updates but blocks overwriting a file modified out
   const second = await saveArchive(file, example('current'), first)
   assert.notEqual(first.detail, second.detail)
   await writeFile(file, example('externally-modified'))
-  await assert.rejects(saveArchive(file, example('lost-update'), second), /ha canviat fora de Traça/)
+  await assert.rejects(saveArchive(file, example('lost-update'), second), /ha canviat fora de Traca CAD/)
   assert.deepEqual(await readFile(file), example('externally-modified'))
   assert.deepEqual(await readdir(dir), ['original.3dm'])
 })

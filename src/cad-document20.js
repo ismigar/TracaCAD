@@ -112,7 +112,7 @@ export function executeDocument20(m,cmd,ids,args,axes,opts,view,h){
  const ui=h.rui18()
  if(cmd==='HighlightObjectLayers'){ui.highlightLayers(ids);return {}}
  if(cmd==='WebBrowser'||cmd==='WebBrowserToggle'){
-   if(!ui.post('webPanel',{toggle:cmd==='WebBrowserToggle'}))throw Error('Cal obrir el navegador des de Traça CAD al Mac.')
+   if(!ui.post('webPanel',{toggle:cmd==='WebBrowserToggle'}))throw Error('Cal obrir el navegador des de Traca CAD al Mac.')
    return {}
  }
  if(cmd==='HatchScale'||cmd==='HatchScaleToggle'){

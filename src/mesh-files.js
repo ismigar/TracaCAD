@@ -348,7 +348,7 @@ function exportParts(model, ids, obj) {
 const cleanName = (s) => s.replace(/[\r\n#]/g, ' ').trim() || 'Objecte'
 
 function writeOBJ(parts) {
-  const lines = ['# Traça CAD · OBJ'],
+  const lines = ['# Traca CAD · OBJ'],
     vertex = (p) => {
       lines.push('v ' + numbers(p, 3).join(' '))
       return ++count

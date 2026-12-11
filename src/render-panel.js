@@ -198,7 +198,7 @@ export function renderPanel({ model, views, dialog, post, filename, notice, aler
     const id=crypto.randomUUID()
     current=id;activeSettings=scene.settings
     if(!post(action,{id,scene:JSON.stringify(scene),...extra})){
-      current=null;throw Error('Obre Traça CAD al Mac per renderitzar amb Cycles.')
+      current=null;throw Error('Obre Traca CAD al Mac per renderitzar amb Cycles.')
     }
     activeAlert=alerter?.begin(command)
     const {go,stop,save,image,msg}=controls

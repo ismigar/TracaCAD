@@ -4,7 +4,7 @@ Un component portable és un petit graf escrit en JSON. Traça el calcula amb le
 
 ## Prova-ho
 
-1. Obre Traça CAD i executa `Connectors`. Importa [Trepant-v2.tracaext.json](../Exemples/Trepant-v2.tracaext.json).
+1. Obre Traca CAD i executa `Connectors`. Importa [Trepant-v2.tracaext.json](../Exemples/Trepant-v2.tracaext.json).
 2. Obre el graf d’exemple [Prova-trepant.tgraph](../Exemples/Prova-trepant.tgraph). Veuràs un punt a (12, 20, 0) i un cercle de diàmetre 6, en les unitats del document.
 3. Edita el nombre del diàmetre de 6 a 8 per veure el radi canviar de 3 a 4. El graf només previsualitza la geometria. Per afegir-la al model, tria **Converteix en objectes**.
 4. Per reutilitzar el component en un altre graf, busca **Cercle de trepant** a la paleta. Per compartir un graf que l’utilitzi, envia també el fitxer del connector per instal·lar-lo a l’altra màquina.

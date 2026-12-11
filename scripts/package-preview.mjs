@@ -31,11 +31,11 @@ for(const [source, target] of [
 await writeFile(path.join(out,'Render amb Blender.md'),
   (await readFile(from('docs','render-blender.md'),'utf8')).replaceAll('scripts/render-blender.mjs','render-blender.mjs'))
 execFileSync(process.execPath,[from('scripts','make-rhino8-loft-proof.mjs'),path.join(out,'Prova Rhino 8')])
-await writeFile(path.join(out,'Obre Traça CAD.command'),
+await writeFile(path.join(out,'Obre Traca CAD.command'),
   '#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 start-preview.py\n',{mode:0o755})
 await writeFile(path.join(out,'Llegeix-me.txt'),
-  'Traça CAD · còpia de prova privada (no redistribuir)\n\n'+
-  'Obre «Obre Traça CAD.command» al Mac, o executa python3 start-preview.py.\n'+
+  'Traca CAD · còpia de prova privada (no redistribuir)\n\n'+
+  'Obre «Obre Traca CAD.command» al Mac, o executa python3 start-preview.py.\n'+
   'La terminal mostra l’adreça local fixa. Tanca-la per aturar la còpia.\n'+
   'El render amb Blender és opcional i es fa amb node render-blender.mjs.\n'+
   'Obre Joieria-parametrica.tgraph al panell de grafs per provar les eines de joieria.\n')

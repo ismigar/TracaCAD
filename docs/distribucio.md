@@ -1,4 +1,4 @@
-# Distribució de Traça CAD
+# Distribució de Traca CAD
 
 El codi font validat és públic a [ismigar/TracaCAD](https://github.com/ismigar/TracaCAD), amb un historial nou. Les versions anteriors, els models personals i els instal·ladors antics no formen part d'aquest repositori. El DMG d’Apple Silicon es publica com a [preversió](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1), no com a versió estable.
 
