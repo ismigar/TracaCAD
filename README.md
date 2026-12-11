@@ -1,7 +1,5 @@
 # Traca CAD
 
-English · [Català](README.ca.md)
-
 [Documentation](docs/en/README.md)
 
 Traca CAD is a 3D modeler with `.3dm` file editing and a parametric graph editor. It is an independent project with no affiliation with McNeel.
