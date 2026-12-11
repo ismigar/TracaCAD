@@ -1,0 +1,3 @@
+# Named section styles (3DM v9)
+
+In **Draw → Section Styles…**, you can create a style (optional name, thickness factor and border color), edit the thickness and color of an existing style, or assign it to selected objects or the active layer. Direct assignment to an object takes precedence over the layer. References, patterns and other styles are preserved in the same file; geometry is not calculated or rewritten. Opening a v9 3DM that does not yet have styles can also create the first style. If the document is v8, first save a v9 copy with "Save As". Editing with the native v9 helper is required. Deleting, renaming and editing all fill properties are not available.

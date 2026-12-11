@@ -1,12 +1,16 @@
 # Traca CAD
 
-Traca CAD és un modelador 3D amb edició de fitxers `.3dm` i un editor de grafs paramètrics. És un projecte independent i no està afiliat a McNeel.
+English · [Català](README.ca.md)
 
-Aquest és el repositori públic del codi font. El codi propi s’ofereix sota [GPL-3.0-only](LICENSE); les biblioteques, fonts i dades de tercers conserven les seves [llicències i avisos](NOTICE.md). La [preversió del DMG](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1) és pública. Està signada localment i no està notaritzada.
+[Documentation](docs/en/README.md)
 
-## Començar
+Traca CAD is a 3D modeler with `.3dm` file editing and a parametric graph editor. It is an independent project with no affiliation with McNeel.
 
-Cal Node.js 22, Python 3 i un navegador amb WebGL. Des de l'arrel del repositori:
+This is the public source code repository. The project's own code is available under [GPL-3.0-only](LICENSE). Third-party libraries, fonts and data retain their respective [licenses and notices](NOTICE.md). The [DMG preview](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1) is publicly available. It is signed locally and has no Apple notarization.
+
+## Getting started
+
+You need Node.js 22, Python 3 and a browser with WebGL support. From the repository root:
 
 ```sh
 npm ci
@@ -15,22 +19,22 @@ npm run build
 npm start
 ```
 
-Obre http://127.0.0.1:8765. El servidor només escolta a l'ordinador local i els projectes no s'envien a cap servei.
+Open http://127.0.0.1:8765. The server listens only on your computer, and projects stay on your machine.
 
-## Edició d’escriptori multiplataforma (candidata)
+## Cross-platform desktop edition (candidate)
 
-La [candidata compartida](docs/distribucio-multiplataforma.md) reutilitza el mateix editor local en Windows, Linux i macOS. El DMG natiu existent es manté per separat durant la validació. Vegeu les [proves de fabricació DXF i STEP](docs/compatibilitat-fabricacio.md) i el [format obert de components paramètrics](docs/components-parametrics-portables.md).
+The [shared candidate](docs/en/distribucio-multiplataforma.md) uses the same local editor on Windows, Linux and macOS. The existing native DMG is maintained separately during validation. See the [DXF and STEP manufacturing tests](docs/en/compatibilitat-fabricacio.md) and the [open format for parametric components](docs/en/components-parametrics-portables.md).
 
-## Compatibilitat
+## Compatibility
 
-Amb Rhino 8, deseu en format `.3dm` v8. Hem verificat l’anada i tornada d’un Loft amb historial editable entre Traça i Rhino 8 i 9, sense fitxers auxiliars. Això no garanteix el recàlcul de totes les ordres. Algunes operacions natives no estan disponibles al navegador.
+For Rhino 8, save files in `.3dm` v8 format. We verified a Loft round trip with editable history between Traca and Rhino 8 and 9, without auxiliary files. Recalculation support varies by command. Some native operations are unavailable in the browser.
 
-Traça no executa complements externs de Rhino o Grasshopper. La importació local conserva el fitxer original i indica quins blocs no pot calcular. Les barres són pròpies de Traça; el repositori no inclou complements comercials ni els fitxers d’exemple originals de Rhino, Grasshopper i Grasshopper Gold.
+Traca does not run external Rhino or Grasshopper plug-ins. Local import preserves the original file and identifies blocks it cannot evaluate. Traca provides its own toolbars. The repository excludes commercial plug-ins and the original Rhino, Grasshopper and Grasshopper Gold example files.
 
-## Aplicació de macOS i render
+## macOS app and rendering
 
-El repositori inclou el [codi i les instruccions per compilar l’app nativa de macOS per a Apple Silicon](docs/app-nativa-mac.md). La compilació genera una còpia local. Per descarregar el DMG precompilat, consulta [GitHub Releases](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1). És per a Apple Silicon amb macOS 14 o posterior.
+The repository includes the [source and build instructions for the native Apple Silicon macOS app](docs/en/app-nativa-mac.md). The build produces a local copy. You can download the prebuilt DMG from [GitHub Releases](https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3-preview.1). It requires Apple Silicon and macOS 14 or later.
 
-El render de Cycles és opcional: Traça pot exportar l’escena i utilitzar un [Blender instal·lat al teu ordinador](docs/render-blender.md).
+Cycles rendering is optional. Traca can export a scene and render it with [Blender installed locally](docs/en/render-blender.md).
 
-Consulta la [guia de distribució i compatibilitat](docs/distribucio.md) i les [proves de la primera versió del codi públic](docs/estat-candidata.md).
+See the [distribution and compatibility guide](docs/en/distribucio.md) and the [checks for the first public source release](docs/en/estat-candidata.md).

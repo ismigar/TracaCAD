@@ -1,0 +1,3 @@
+# Estilos de sección con nombre (3DM v9)
+
+En **Dibujo → Estilos de sección…**, puedes crear un estilo (nombre, factor de grosor y color de borde opcional), editar el grosor y el color de un estilo existente o asignarlo a los objetos seleccionados oa la capa activa. La asignación directa a un objeto tiene prioridad sobre la capa. Las referencias, patrones y otros estilos se conservan en el mismo archivo; no se calcula ni se reescribe la geometría. Al abrir un 3DM v9 que todavía no tiene estilos también se puede crear el primer estilo. Si el documento es v8, primero guarda una copia v9 con «Guardar como». Es necesaria una edición con el ayudante nativo v9. La supresión, renombrada y edición de todas las propiedades de relleno no están disponibles.
