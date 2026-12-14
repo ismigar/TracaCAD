@@ -23,7 +23,7 @@ cp "$root/mac/menu-mac.json" "$bundle/Contents/Resources/menu-mac.json"
 node "$root/scripts/build-web.mjs"
 cp "$root/dist/app.js" "$bundle/Contents/Resources/app.js"
 xcrun swiftc -O -swift-version 5 -target arm64-apple-macos14.0 \
-  "$root"/mac/{App,DocumentShare20,HatchLibrary,LinkedModelBridge20,LinkedModelFiles20,Render,ViewportWindow,WebPanel,WorkflowFileBridge20,WorkflowFiles20}.swift \
+  "$root"/mac/{App,Usage,DocumentShare20,HatchLibrary,LinkedModelBridge20,LinkedModelFiles20,Render,ViewportWindow,WebPanel,WorkflowFileBridge20,WorkflowFiles20}.swift \
   "$root/tests/native-render-harness.swift" -framework AppKit -framework WebKit \
   -o "$bundle/Contents/MacOS/TracaCAD"
 codesign --force --sign - --identifier local.tracacad.distribution.candidate "$bundle"

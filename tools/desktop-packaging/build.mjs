@@ -81,7 +81,7 @@ try {
       electronVersion,
       npmRebuild:false,
       asar:true,
-      files:['*.cjs','package.json','!*.test.cjs'],
+      files:['*.cjs','usage.json','package.json','!*.test.cjs'],
       extraResources:resources,
       directories:{output},
       artifactName:'Traca-CAD-Desktop-${version}-${os}-${arch}.${ext}',
