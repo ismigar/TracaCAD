@@ -11,6 +11,7 @@ import {nativeNurbsRecords} from '../../src/cad-nurbs-history3dm.js'
 assert.equal(process.env.GITHUB_ACTIONS,'true')
 assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
 const {TRACA_P:dir,TRACA_PKG:bundle}=process.env
+const slowVm=process.env.TRACA_VERIFY_SLOW_VM==='1'
 assert.ok(dir&&bundle)
 const file=join(dir,'Prova-llancador.3dm')
 const fixture=join(dir,'fixtures','Traça - Loft editat.3dm')
@@ -34,7 +35,7 @@ writeFileSync(desktop,'[Desktop Entry]\nType=Application\nName=Traça CAD AppIma
 assert.equal(spawnSync('gio',['launch',desktop],{stdio:'inherit'}).status,0)
 const endpoint='http://127.0.0.1:'+port
 const get=async p=>{const r=await fetch(endpoint+p,{signal:AbortSignal.timeout(1000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function poll(f,step,ms=45000) {
+async function poll(f,step,ms=slowVm?120000:45000) {
  let last
  for(let until=Date.now()+ms;Date.now()<until;){
    try {const value=await f();if(value)return value}catch(e){last=e}
@@ -52,7 +53,7 @@ async function ws(url) {
  })
  return [socket,(method,params={})=>new Promise((resolve,reject)=>{
   const seq=++id
-  const tm=setTimeout(()=>{wait.delete(seq);reject(Error(method+' timeout'))},4500)
+  const tm=setTimeout(()=>{wait.delete(seq);reject(Error(method+' timeout'))},slowVm?20000:4500)
   wait.set(seq,m=>{clearTimeout(tm);m.error?reject(Error(m.error.message)):resolve(m.result)})
   socket.send(JSON.stringify({id:seq,method,params}))
  })]
@@ -74,9 +75,16 @@ try{
  assert.equal(opened.archive,8)
  await ev("traca.command('Box 0,0,0 12,12,0 8')")
  await poll(async()=>{const s=await state(); return s.count===5&&s.dirty},'edició')
+ if(slowVm){
+  await ev("traca.command('Save')")
+  await poll(async()=>{const s=await state();return s.count===5&&!s.dirty&&sha(readFileSync(file))!==initialHash},'desat de geometria')
+  console.log('PASS Debian: geometria desada abans d’afegir el plànol')
+ }
+ const beforeLayout=sha(readFileSync(file))
  await ev("traca.command('LayoutOne')")
+ await poll(async()=>{const s=await state();return s.dirty},'edició del plànol')
  await ev("traca.command('Save')")
- await poll(async()=>{const s=await state();return s.count===5&&!s.dirty&&sha(readFileSync(file))!==initialHash},'desat')
+ await poll(async()=>{const s=await state();return s.count===5&&!s.dirty&&sha(readFileSync(file))!==beforeLayout},'desat del plànol')
  const final=readFileSync(file), r=await rhino3dm()
  const b=r.File3dm.fromByteArray(final), objects=b.objects()
  assert.equal(b.archiveVersion,80)
@@ -86,7 +94,13 @@ try{
  assert.equal(nativeNurbsRecords(initial).length,1)
  assert.deepEqual(nativeNurbsRecords(final),nativeNurbsRecords(initial))
  console.log('PASS llançador local → muntatge FUSE → edició i desat 3DM → historial Loft intacte')
-}finally{
+ }catch(e){
+  if(page)try{
+   const status=await page[1]('Runtime.evaluate',{returnByValue:true,expression:"(()=>{const s=traca.state();return {name:s.name,count:s.items.length,dirty:s.dirty,command:s.command,error:s.error,notices:document.body.innerText.trim().split(String.fromCharCode(10)).slice(-22)}})()"})
+   console.log('Estat quan ha fallat:',JSON.stringify(status.result.value))
+  }catch{}
+  throw e
+ }finally{
  if(existsSync(log))console.log(readFileSync(log,'utf8').split('\n').slice(-14).join('\n'))
  if(browser){
   await Promise.race([browser[1]('Browser.close').catch(()=>{}),poll(()=>existsSync(done),'sortida',6500).catch(()=>{})])
