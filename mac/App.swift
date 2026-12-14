@@ -179,6 +179,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         }
         let application = NSMenu(title:"Traca CAD")
         application.autoenablesItems = false
+        Usage.shared?.addItem(to: application)
         application.addItem(withTitle:"Quant a Traca CAD", action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent:"")
         let updates = application.addItem(withTitle:"Cerca actualitzacions…", action:nil, keyEquivalent:"")
         updates.isEnabled = false
@@ -263,6 +264,7 @@ class EditorApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         updateWindowList()
     }
     func windowDidBecomeKey(_ notification:Notification) {
+        Usage.shared?.report()
         EditorApp.lastDocument = self
         if let menu=documentMenu, NSApp.mainMenu !== menu {
             NSApp.mainMenu=menu; NSApp.helpMenu=menu.item(withTitle:"Ajuda")?.submenu

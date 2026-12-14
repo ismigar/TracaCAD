@@ -923,7 +923,7 @@ async function boot() {
     }),source)
     await verifyNamedStyleEdit(source,bytes,nativeLayoutSignatures)
     const expected=styles.map(row=>row.id===id?{...row,style:{...row.style,width,color:color??row.style.color}}:row)
-    const current=await namedStyles(bytes)
+    const current=(await namedStyleReport(bytes)).styles
     if (!sameNamedStyles(expected,current))
       throw Error('L’edició no ha conservat tots els estils de secció.')
     if (doc!==model.doc || revision!==model.revision || source!==model.namedSectionStyles)

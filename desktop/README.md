@@ -15,6 +15,16 @@ npm --prefix desktop start
 
 El procés de la finestra no pot obrir fitxers per ruta ni accedir a Node; només pot sol·licitar obrir, crear o desar el model a través del procés principal. No hi ha ni servidor, ni contingut remot, ni pujada automàtica. Aquesta primera versió limita els 3DM a 128 MiB i necessita una unitat que admeti el desament atòmic. Les funcions exclusives dels ponts AppKit del Mac no migren automàticament: la finestra conserva l’alternativa del navegador on existeix (per exemple, els altres formats es baixen sense passar pel pont 3DM).
 
+## Estadístiques d’ús voluntàries
+
+En les versions empaquetades, obre **Privacitat → Compartir estadístiques d’ús…** (Electron) o **Traca CAD → Compartir estadístiques d’ús…** (macOS natiu). La compartició està desactivada per defecte. Activa-la només si vols contribuir al recompte d’instal·lacions actives.
+
+Quan hi dones permís, l’aplicació crea un identificador aleatori per al perfil local. Envia al tauler del projecte a Cloudflare aquest identificador pseudònim, el sistema operatiu, la versió i l’activitat (alta voluntària, ús diari o canvi de versió). El servidor rep l’adreça IP durant la connexió i la fa servir per limitar peticions. El registre d’ús conserva el resum diari amb una empremta de l’identificador durant 90 dies. El recompte no inclou fitxers, noms, rutes ni contingut dels models.
+
+Torna al mateix menú per desactivar els enviaments i eliminar l’identificador local. Les dades ja rebudes caduquen segons el termini indicat. Una nova activació genera un altre identificador. Els modes de verificació i desenvolupament queden exclosos.
+
+La prova nativa es pot executar amb `swiftc -swift-version 5 mac/Usage.swift tests/native-usage.swift -o "$TMPDIR/traca-usage-test" && "$TMPDIR/traca-usage-test"` a macOS. Les proves dels dos clients fan servir perfils temporals i un transport simulat.
+
 ## Empaquetament i prova
 
 A l’aplicació empaquetada cal incloure `dist/` a `process.resourcesPath/traca-web` (com a recursos externs de l’app, no dins del mòdul JavaScript). El protocol intern `tracacad://studio/index.html` només serveix aquests recursos. Per associar fitxers, l’empaquetador ha de registrar `.3dm`; el contenidor accepta l’argument de fitxer i l’obertura de document de macOS.

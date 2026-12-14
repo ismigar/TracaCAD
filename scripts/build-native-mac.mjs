@@ -112,13 +112,14 @@ try {
     await fs.copyFile(src('dist','Licenses',f),path.join(licenseDir,f))
   }
   await fs.copyFile(src('mac','Info.plist'),path.join(contents,'Info.plist'))
+  await fs.copyFile(src('desktop','usage.json'),path.join(resources,'usage.json'))
   await fs.copyFile(src('mac','menu-mac.json'),path.join(resources,'menu-mac.json'))
   await fs.copyFile(src('scripts','render-cycles.py'),path.join(resources,'render_cycles.py'))
   const icons=path.join(stage,'AppIcon.iconset')
   xcrun('swift',src('mac','make-icon.swift'),icons)
   run('/usr/bin/iconutil',['-c','icns','-o',path.join(resources,'AppIcon.icns'),icons])
   for(const configuration of sources)await kernel(configuration)
-  const swift=['App','DocumentShare20','HatchLibrary','LinkedModelBridge20','LinkedModelFiles20','Render',
+  const swift=['App','Usage','DocumentShare20','HatchLibrary','LinkedModelBridge20','LinkedModelFiles20','Render',
     'ViewportWindow','WebPanel','WorkflowFileBridge20','WorkflowFiles20','main']
   xcrun('swiftc','-O','-swift-version','5','-target','arm64-apple-macos14.0',
     ...swift.map(f=>src('mac',f+'.swift')),'-framework','AppKit','-framework','WebKit','-o',exe)

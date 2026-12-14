@@ -210,6 +210,10 @@ function installMenu() {
       { role: 'togglefullscreen', label: 'Pantalla completa' },
     ] },
   ]
+  if (!verifying && app.hasSingleInstanceLock()) {
+    const privacy = require('./usage.cjs').installUsage(app, dialog, nativePlatform, () => window, require('electron').powerMonitor)
+    if (privacy) mainItems.push(privacy)
+  }
   if (process.platform === 'darwin') mainItems.unshift({ role: 'appMenu' })
   Menu.setApplicationMenu(Menu.buildFromTemplate(mainItems))
 }

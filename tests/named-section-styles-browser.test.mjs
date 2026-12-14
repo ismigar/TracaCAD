@@ -49,6 +49,16 @@ test('Chromium + native v9 helper: create first style, assign, undo/redo, save w
     catch(cause){throw Error(await page.locator('#prompt').textContent(),{cause})}
   }
 
+  for (const name of ['Seccio-v9.3dm','Seccio-heretada-v9.3dm']) {
+    assert.equal(await open(await file(name),name),'document')
+    await menu()
+    await dialog.locator('[data-named-style-width]').fill('3.75')
+    await submit()
+    assert.equal(await page.evaluate(()=>traca.state().dirty),true)
+    const edited=await native('section-styles-read',await archive())
+    assert.equal(edited.styles[0].style.width,3.75)
+    await command('Undo')
+  }
   assert.equal(await open(await file('Seccio-buida-v9.3dm'),'Buit.3dm'),'document')
   await menu()
   assert.equal(await dialog.locator('[data-named-style-action]').inputValue(),'create')

@@ -92,6 +92,7 @@ if args.first=="--verify-native" {
     DispatchQueue.global().asyncAfter(deadline:.now()+70){ fputs("FAIL Temps d’espera de la prova nativa\n",stderr);exit(1) }
     app.run()
 } else {
+    Usage.install()
     let delegate=EditorApp(resources:resources)
     app.setActivationPolicy(.regular)
     app.delegate=delegate

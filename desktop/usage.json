@@ -1,0 +1,38 @@
+{
+  "ca": {
+    "menu": "Privacitat",
+    "title": "Compartir estadístiques d’ús…",
+    "enable": "Activa",
+    "disable": "Desactiva",
+    "cancel": "Cancel·la",
+    "error": "No s’ha pogut desar la preferència de privacitat.",
+    "detail": "Opcional. Per mesurar l’ús de Traça CAD, enviarem al tauler del projecte (Cloudflare) un identificador aleatori pseudònim d’aquesta instal·lació, la versió, el sistema operatiu i el tipus d’activitat (alta, ús diari o canvi de versió). Cap fitxer ni nom. Conservació de 90 dies. Desactiva-ho aquí per aturar els enviaments i eliminar l’identificador local."
+  },
+  "es": {
+    "menu": "Privacidad",
+    "title": "Compartir estadísticas de uso…",
+    "enable": "Activar",
+    "disable": "Desactivar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar la preferencia de privacidad.",
+    "detail": "Opcional. Para medir el uso de Traça CAD, enviaremos al panel del proyecto (Cloudflare) un identificador aleatorio seudónimo de esta instalación, la versión, el sistema operativo y el tipo de actividad (alta, uso diario o cambio de versión). Sin archivos ni nombres. Conservación de 90 días. Desactívalo aquí para detener los envíos y eliminar el identificador local."
+  },
+  "fr": {
+    "menu": "Confidentialité",
+    "title": "Partager les statistiques d’utilisation…",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "cancel": "Annuler",
+    "error": "Impossible d’enregistrer le choix de confidentialité.",
+    "detail": "Facultatif. Pour mesurer l’utilisation de Traça CAD, nous enverrons au tableau de bord du projet (Cloudflare) un identifiant aléatoire pseudonyme de cette installation, la version, le système d’exploitation et le type d’activité (activation, utilisation quotidienne ou changement de version). Aucun fichier ni nom. Conservation de 90 jours. Désactivez ici pour arrêter les envois et supprimer l’identifiant local."
+  },
+  "en": {
+    "menu": "Privacy",
+    "title": "Share usage statistics…",
+    "enable": "Enable",
+    "disable": "Disable",
+    "cancel": "Cancel",
+    "error": "Could not save your privacy choice.",
+    "detail": "Optional. To measure Traça CAD usage, we’ll send this installation’s random pseudonymous ID, version, operating system and activity type (opt-in, daily use or version change) to the project dashboard (Cloudflare). No files or names. Retained for 90 days. Disable here to stop sending and remove the local ID."
+  }
+}
