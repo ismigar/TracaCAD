@@ -76,6 +76,7 @@
   },
   "inventory": {
     ".gitattributes": "e5d0cc91d3018605294491ca9c08ed341ae7a4fd489d957cd09af55bfc5eb329",
+    ".github/FUNDING.yml": "84cab1bc30f9548d553a40d93248600358aa563dc03f3de845b2885264e37d37",
     ".github/workflows/ci.yml": "813a03c21d6f59be58827a5af38ee4ad3a9457ff6510d38b3246290379e8e6d8",
     ".github/workflows/desktop-candidate.yml": "931b7b05d052d2259475135dcce437a363a64cfcdd3dac7e83fd070a7da6fa36",
     ".github/workflows/verify-native-installer-launch.yml": "7c3bd6167ca175a3e77d7e785342ffb0fa49f554d278364a2bf2ed2dda2df52f",
@@ -88,7 +89,7 @@
     "Exemples/Trepant-v2.tracaext.json": "a501a027c509970a4746ce94be1d7707592f2fb2ae7cfdc80c6a31835cc4193c",
     "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "NOTICE.md": "bed9f4795e26d57f5dda69a3391c04659dccd2b7c7aac1a8e716267c1f580e69",
-    "README.md": "7708c6ba604ab19f5e5802be00d6e0e301061c4bf21cdff99e374d98116a5db7",
+    "README.md": "9d88f2fac36472cfbd3d8cbd4330f53750dde4263b35313eefd2e9e06edd5403",
     "desktop/README.md": "9b5809c273e14c379ad2ad795139bdb003f056220a05d1d562686555ee204037",
     "desktop/document.cjs": "3b947a85e2fc34d4def7cac3aa1ae0a9b6deabc3663edbf673bae94361c92bcc",
     "desktop/layout-kernel.cjs": "bb8ac7bd1775a2b4ea8b5e7e0cb9b926a118f469d4c50bda3402631a91a70e31",
