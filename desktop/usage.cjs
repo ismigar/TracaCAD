@@ -58,16 +58,22 @@ function createUsage({ directory, version, platform, send = fetch, now = () => n
     state = undefined
   }
 
-  return { enabled: () => !!state, toggle, report }
+  function checkActivity(focused, idle) {
+    if (focused && idle >= 0 && idle < 300) return report()
+  }
+  return { enabled: () => !!state, toggle, report, checkActivity }
 }
 
-function installUsage(app, dialog, platform, getWindow) {
+function installUsage(app, dialog, platform, getWindow, powerMonitor) {
   if (!app.isPackaged || !platform) return null
   const text = labels[app.getSystemLocale().split(/[-_]/)[0]] || labels.en
   const usage = createUsage({ directory: app.getPath('userData'), version: app.getVersion(), platform })
   const check = () => { if (getWindow()?.isFocused()) void usage.report() }
   app.on('browser-window-focus', () => setImmediate(check))
-  setInterval(check, 3600000).unref()
+  setInterval(() => {
+    if (!usage.enabled()) return
+    void usage.checkActivity(getWindow()?.isFocused(), powerMonitor.getSystemIdleTime())
+  }, 3600000).unref()
   return { label: text.menu, submenu: [{
     label: text.title, type: 'checkbox', checked: usage.enabled(),
     click(item) {

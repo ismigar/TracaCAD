@@ -41,7 +41,6 @@ final class Usage: NSObject {
     }
     private let file: URL
     private let version: String
-    private var state: State?
     private var labels: Labels?
     private let items = NSHashTable<NSMenuItem>.weakObjects()
     private var cancel: (() -> Void)?
@@ -54,11 +53,28 @@ final class Usage: NSObject {
         self.file = file
         self.version = version
         self.send = send
+    }
+
+    // Atomic replacements change the file inode. Lock a stable sibling while
+    // checking consent, starting the request or committing an acknowledgement.
+    private func locked(_ body: () throws -> Void) throws {
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        let fd = open(file.path + ".lock", O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { throw POSIXError(.EACCES) }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX) == 0 else { throw POSIXError(.EIO) }
+        defer { flock(fd, LOCK_UN) }
+        try body()
+    }
+
+    private var state: State? {
         if let data = try? Data(contentsOf: file),
            let saved = try? JSONDecoder().decode(State.self, from: data),
            saved.enabled && saved.id.uuid.6 >> 4 == 4 && saved.id.uuid.8 >> 6 == 2 {
-            state = saved
+            return saved
         }
+        return nil
     }
 
     static func install() {
@@ -77,18 +93,30 @@ final class Usage: NSObject {
         usage.labels = labels
         shared = usage
         Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in
-            if NSApp.isActive && NSApp.keyWindow != nil { shared?.report() }
+            guard shared?.state != nil, NSApp.isActive, NSApp.keyWindow != nil else { return }
+            let idle = [CGEventType.mouseMoved, .leftMouseDown, .rightMouseDown, .keyDown, .scrollWheel,
+                        .leftMouseDragged, .rightMouseDragged].map {
+                CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
+            }.min() ?? .infinity
+            shared?.checkActivity(focused: true, idle: idle)
         }
     }
 
     private func save(_ value: State) throws {
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
         try JSONEncoder().encode(value).write(to: file, options: .atomic)
-        state = value
+    }
+
+    func checkActivity(focused: Bool, idle: TimeInterval, now: Date = Date()) {
+        if focused && (0..<300).contains(idle) { report(now: now) }
     }
 
     func report(now: Date = Date()) {
+        refreshItems()
+        guard state != nil else { return }
+        try? locked { beginReport(now: now) }
+    }
+
+    private func beginReport(now: Date) {
         let day = Int(now.timeIntervalSince1970 / 86400)
         guard var saved = state, pending == nil, saved.day != day || saved.version != version else { return }
         if let attempt = lastAttempt, (0..<60).contains(now.timeIntervalSince(attempt)) { return }
@@ -110,23 +138,33 @@ final class Usage: NSObject {
             if success {
                 saved.day = day
                 saved.version = self.version
-                try? self.save(saved)
+                try? self.locked {
+                    guard self.state?.id == saved.id else { return }
+                    try self.save(saved)
+                }
             }
         }
     }
 
-    func toggle() throws {
-        if state == nil {
-            try save(State(enabled: true, id: UUID()))
-            report()
-        } else {
-            lastAttempt = nil
-            pending = nil
-            cancel?()
-            cancel = nil
-            try FileManager.default.removeItem(at: file)
-            state = nil
+    func setEnabled(_ enabled: Bool) throws {
+        lastAttempt = nil
+        pending = nil
+        cancel?()
+        cancel = nil
+        try locked {
+            if enabled {
+                if state == nil { try save(State(enabled: true, id: UUID())) }
+            } else if FileManager.default.fileExists(atPath: file.path) {
+                try FileManager.default.removeItem(at: file)
+            }
         }
+        if enabled { report() }
+        refreshItems()
+    }
+
+    private func refreshItems() {
+        let checked = state != nil
+        for item in items.allObjects { item.state = checked ? .on : .off }
     }
 
     func addItem(to menu: NSMenu) {
@@ -143,11 +181,11 @@ final class Usage: NSObject {
         alert.messageText = labels.title
         alert.informativeText = labels.detail
         alert.addButton(withTitle: labels.cancel)
-        alert.addButton(withTitle: state == nil ? labels.enable : labels.disable)
+        let enable = state == nil
+        alert.addButton(withTitle: enable ? labels.enable : labels.disable)
         guard alert.runModal() == .alertSecondButtonReturn else { return }
         do {
-            try toggle()
-            for item in items.allObjects { item.state = state == nil ? .off : .on }
+            try setEnabled(enable)
         } catch {
             let failure = NSAlert()
             failure.messageText = labels.error
