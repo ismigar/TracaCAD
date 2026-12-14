@@ -1,5 +1,7 @@
 # Traca CAD
 
+[Support TracaCAD on GitHub Sponsors](https://github.com/sponsors/ismigar?metadata_source=readme&metadata_campaign=tracacad)
+
 [Documentation](docs/en/README.md)
 
 Traca CAD is a 3D modeler with `.3dm` file editing and a parametric graph editor. It is an independent project with no affiliation with McNeel.
