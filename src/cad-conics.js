@@ -428,7 +428,7 @@ function parabolaData(cmd, [a, b, e]) {
     M = xyz(vert, x, n, -len, height)
   return { F, vert, n, x, len, height, P, M }
 }
-function helix(r, t, [a, b, c], axes, vertical, opts, tol) {
+function helixFrame([a, b, c], axes, vertical, opts) {
   const axis = vertical ? V.mul(axes.n, b) : V.sub(b, a),
     h = Math.hypot(...axis),
     z = unit(axis),
@@ -437,7 +437,19 @@ function helix(r, t, [a, b, c], axes, vertical, opts, tol) {
   if (!(rad > 0)) throw Error('Cal un radi positiu.')
   const { x, y } = screenFrame(z, flat || axes.x),
     turns = opts.pitch ? h / opts.pitch : (opts.turns ?? 3),
-    angle = 2 * Math.PI * turns * (opts.reverse === 'yes' ? -1 : 1),
+    angle = 2 * Math.PI * turns * (opts.reverse === 'yes' ? -1 : 1)
+  return {a,h,z,rad,x,y,angle}
+}
+export function previewHelix(args,axes,vertical,opts={}){
+  const {a,h,z,rad,x,y,angle}=helixFrame(args,axes,vertical,opts)
+  const count=Math.max(64,Math.min(4096,Math.ceil(Math.abs(angle)*8)))
+  return Array.from({length:count+1},(_,i)=>{
+    const s=i/count
+    return V.add(xyz(a,x,y,rad*Math.cos(angle*s),rad*Math.sin(angle*s)),V.mul(z,h*s))
+  })
+}
+function helix(r,t,args,axes,vertical,opts,tol){
+  const {a,h,z,rad,x,y,angle}=helixFrame(args,axes,vertical,opts),
     segments = Math.max(
       1,
       Math.ceil(

@@ -273,7 +273,7 @@ export function primitiveUsesFreePoint(cmd, stage) {
   // Leave it enabled for steps that only establish a direction.
   return stage === 1 && ['Rectangle', 'RectangleCenter', 'RectangleRoundedArc',
     'RectangleRoundedConic', 'EllipseCorner', 'EllipsoidCorner', 'Plane', 'Box', 'BoxCenter', 'MeshPlane', 'MeshBox', 'SubDBox'].includes(cmd) ||
-    stage === 2 && (ellipses.has(cmd) && cmd !== 'EllipseCorner' || ['Ellipsoid','EllipsoidFoci','EllipsoidDiameter','MeshEllipsoid'].includes(cmd))
+    stage === 2 && (['RectangleVertical','PlaneVertical'].includes(cmd) || ellipses.has(cmd) && cmd !== 'EllipseCorner' || ['Ellipsoid','EllipsoidFoci','EllipsoidDiameter','MeshEllipsoid'].includes(cmd))
 }
 
 export function previewPrimitive(cmd, args, point, axes, sides) {

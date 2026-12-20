@@ -85,6 +85,8 @@ test('actual geometry previews for arcs, circles, conics, solids and meshes neve
       ['MeshCylinder',[a,5],[0,8,0]],
       ['SubDBox',[a,b],[0,8,0]],
       ['Curve',[a,edge],axis],
+      ['Helix',[a,[0,0,10]],b],
+      ['HelixVertical',[a,10],b],
       ['InterpCrv',[a,edge],axis],
       ['InterpolatedLine',[a],b]
     ]

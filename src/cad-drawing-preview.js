@@ -1,7 +1,7 @@
 import { Model, owned } from './model.js'
 import { sampleCurve } from './display.js'
 import { primitiveCommands, createPrimitive } from './cad-primitives.js'
-import { conicCommands, executeConic } from './cad-conics.js'
+import { conicCommands, executeConic, previewHelix } from './cad-conics.js'
 import { meshPrimitiveCommands, createMeshPrimitive } from './cad-mesh-primitives.js'
 import { executeCurveEdit } from './cad-curve-edit.js'
 import { executeSubD } from './cad-subd.js'
@@ -78,7 +78,6 @@ export function exactDrawingPreview(model,c,point,axes,base){
     if(args.length===2 && ['Cylinder','Cone','TruncatedCone','Tube','Torus','MeshCylinder','MeshCone','MeshTruncatedCone','MeshTorus'].includes(cmd))
       return [round(args[0],value,axes)]
     if(args.length===3&&cmd==='Tube')return [round(args[0],args[1],axes),round(args[0],args[2],axes)]
-    if(args.length===3&&cmd==='PolygonStar')return null
     if(args.length===2&&['Box','BoxCenter','MeshBox','MeshPlane','Plane'].includes(cmd)){
       const [a,b]=args
       return [rectangle(cmd==='BoxCenter'?V.sub(a,V.sub(b,a)):a,b,axes)]
@@ -88,13 +87,14 @@ export function exactDrawingPreview(model,c,point,axes,base){
       return null // Handled below by the lightweight planar guide.
     }
     if(args.length===2&&cmd.startsWith('RectangleRounded'))return [rectangle(args[0],args[1],axes)]
-    if(args.length===3&&cmd==='TruncatedCone')return null
+    if(args.length===3&&['TruncatedCone','MeshTruncatedCone'].includes(cmd)){
+      const [a,r,h]=args
+      return [round(a,r,axes),...[axes.x,axes.y,V.mul(axes.x,-1),V.mul(axes.y,-1)].map(d=>[
+        V.add(a,V.mul(d,r)),V.add(a,V.mul(axes.n,h))])]
+    }
     return null
   }
-  if(cmd==='Helix'||cmd==='HelixVertical'){
-    // Avoid creating thousands of exact NURBS spans on every pointer event.
-    if((c.advancedOptions?.turns??3)>50 || c.advancedOptions?.pitch)return null
-  }
+  if(cmd==='Helix'||cmd==='HelixVertical')return [previewHelix(args,axes,cmd==='HelixVertical',c.advancedOptions)]
   const scratch=new Model(model.r)
   try {
     scratch.settings.modelAbsoluteTolerance=model.settings.modelAbsoluteTolerance
@@ -110,4 +110,3 @@ export function exactDrawingPreview(model,c,point,axes,base){
     return paths.length?paths:null
   }finally{scratch.dispose()}
 }
-
