@@ -377,6 +377,17 @@ function roundedRect(r, t, [a, b, rad, rho = 0.5], ax, conic) {
     incoming.push(V.add(p, V.mul(unit(V.sub(corners[(i + 3) % 4], p)), rad)))
     outgoing.push(V.add(p, V.mul(unit(V.sub(corners[(i + 1) % 4], p)), rad)))
   }
+  // A picked point defines one corner's weight, shared by all four.
+  let weight = Math.SQRT1_2
+  if (conic) {
+    if (Array.isArray(rho)) {
+      let found = false
+      for (let i = 0; i < 4 && !found; i++) {
+        try { weight=conicWeight(incoming[i],corners[i],outgoing[i],rho);found=true } catch {}
+      }
+      if (!found) throw Error('El punt de pas ha d’estar dins d’una cantonada.')
+    } else weight = conicWeight(incoming[0], corners[0], outgoing[0], rho)
+  }
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4
     if (V.dist(outgoing[i], incoming[j]) > 1e-10)
@@ -388,7 +399,7 @@ function roundedRect(r, t, [a, b, rad, rho = 0.5], ax, conic) {
         incoming[j],
         corners[j],
         outgoing[j],
-        conic ? conicWeight(incoming[j], corners[j], outgoing[j], rho) : Math.SQRT1_2,
+        weight,
       ),
     )
   }
@@ -417,7 +428,7 @@ function parabolaData(cmd, [a, b, e]) {
     M = xyz(vert, x, n, -len, height)
   return { F, vert, n, x, len, height, P, M }
 }
-function helix(r, t, [a, b, c], axes, vertical, opts, tol) {
+function helixFrame([a, b, c], axes, vertical, opts) {
   const axis = vertical ? V.mul(axes.n, b) : V.sub(b, a),
     h = Math.hypot(...axis),
     z = unit(axis),
@@ -426,7 +437,19 @@ function helix(r, t, [a, b, c], axes, vertical, opts, tol) {
   if (!(rad > 0)) throw Error('Cal un radi positiu.')
   const { x, y } = screenFrame(z, flat || axes.x),
     turns = opts.pitch ? h / opts.pitch : (opts.turns ?? 3),
-    angle = 2 * Math.PI * turns * (opts.reverse === 'yes' ? -1 : 1),
+    angle = 2 * Math.PI * turns * (opts.reverse === 'yes' ? -1 : 1)
+  return {a,h,z,rad,x,y,angle}
+}
+export function previewHelix(args,axes,vertical,opts={}){
+  const {a,h,z,rad,x,y,angle}=helixFrame(args,axes,vertical,opts)
+  const count=Math.max(64,Math.min(4096,Math.ceil(Math.abs(angle)*8)))
+  return Array.from({length:count+1},(_,i)=>{
+    const s=i/count
+    return V.add(xyz(a,x,y,rad*Math.cos(angle*s),rad*Math.sin(angle*s)),V.mul(z,h*s))
+  })
+}
+function helix(r,t,args,axes,vertical,opts,tol){
+  const {a,h,z,rad,x,y,angle}=helixFrame(args,axes,vertical,opts),
     segments = Math.max(
       1,
       Math.ceil(

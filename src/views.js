@@ -882,6 +882,40 @@ export class Views {
           line(this.screen(v,a),this.screen(v,b),this.selection.has(id) ? '#ac6817' : color,width ?? 1.4)
       }
     }
+    // WebGL line width is normally fixed at one pixel. Use a two-tone
+    // screen-space outline for picked curves, regardless of layer colour.
+    if (!print.on && this.selection.size) {
+      c.save()
+      c.lineJoin = c.lineCap = 'round'
+      c.beginPath()
+      for (const id of this.selection) {
+        const item = this.items.get(id)
+        if (!['Curve','Point','PointSet'].includes(item?.info.kind) || v.hiddenObjects?.has(id)) continue
+        const cuts = this.planesFor(v, id), delta = item.group.position.toArray()
+        for(const p of item.plotted.points){
+          const world=V.add(p,delta), q=this.screen(v,world)
+          if(!kept(cuts,world)||Math.abs(q.z)>1||!Number.isFinite(q.x+q.y))continue
+          c.moveTo(q.x+5,q.y)
+          c.arc(q.x,q.y,5,0,Math.PI*2)
+        }
+        for (const path of item.plotted.paths) {
+          let previous
+          for (let i = 1; i < path.length; i++) {
+            const segment = sectionSegment(cuts, V.add(path[i-1], delta), V.add(path[i], delta))
+            if (!segment) { previous = null; continue }
+            const [a, b] = segment.map(p => this.screen(v, p))
+            if (Math.abs(a.z) > 1 || Math.abs(b.z) > 1 ||
+                !Number.isFinite(a.x + a.y + b.x + b.y)) { previous = null; continue }
+            if (previous?.x !== a.x || previous?.y !== a.y) c.moveTo(a.x, a.y)
+            c.lineTo(b.x, b.y)
+            previous = b
+          }
+        }
+      }
+      c.strokeStyle = '#182522';c.lineWidth = 4;c.stroke()
+      c.strokeStyle = '#ffdb55';c.lineWidth = 2;c.stroke()
+      c.restore()
+    }
     for (const item of [...this.items.values(), ...this.graphItems])
       for (const label of item.data.labels || []) {
         if (v.hiddenObjects?.has(item.info.id) || print.on&&item.plot?.width<0 || !kept(this.planesFor(v,item.info.id),label.p)) continue
@@ -1185,7 +1219,7 @@ export class Views {
         .addScaledVector(vec(ax.y),Math.round(from.dot(vec(ax.y))/v.step)*v.step)
         .addScaledVector(n,elevation-vec(origin).dot(n))
     }
-    if (base && this.settings.ortho) {
+    if (base && this.settings.ortho && this.hooks.usesOrtho?.() !== false) {
       const d = p.clone().sub(vec(base)),
         x = d.dot(vec(ax.x)),
         y = d.dot(vec(ax.y))

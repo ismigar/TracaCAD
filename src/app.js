@@ -195,6 +195,7 @@ async function boot() {
     grabParticle: (phase,ray)=>studio?.editor.grabParticle(phase,ray),
     faces: () => !!line?.facePicking?.(),
     base: () => line?.base(),
+    usesOrtho: () => line?.usesOrtho(),
     pointReference: () => line?.current?.pointReference,
     overlayGeometry:()=>mergeOverlays(overlay.geometry(),edges17.geometry()),
     componentFilter:()=>Boolean(edges17.filter),

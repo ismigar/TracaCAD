@@ -48,7 +48,11 @@ function variant(o, item, model, mode, selected) {
   const base = o.userData.baseMaterial,
     face = o.userData.face,
     edge = !!item.data.meshes.length
-  if (mode === 'Wireframe' || mode === 'Shaded') return base
+  if (mode === 'Wireframe' || mode === 'Shaded') {
+    // Selected edges and points must remain visible even on an orange layer.
+    if(selected && !face && base.color) base.color.set('#ffbf19')
+    return base
+  }
   const cache = (o.userData.displayMaterials ??= new Map()),
     key = mode + (selected ? '-selected' : '')
   if (cache.has(key)) return cache.get(key)
@@ -56,6 +60,7 @@ function variant(o, item, model, mode, selected) {
   let material
   if (!face) {
     material = base.clone()
+    if (selected) material.color.set(picked)
     if (!selected && ((edge && mode === 'Ghosted') || mode === 'Monochrome'))
       material.color.set(0x232323)
     if(['Technical','Artistic','Pen','Concept'].includes(mode)){material.color.set(selected?picked:mode==='Artistic'?'#503d2c':mode==='Concept'?'#3a5466':'#181818')}
