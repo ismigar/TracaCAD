@@ -56,6 +56,7 @@ function variant(o, item, model, mode, selected) {
   let material
   if (!face) {
     material = base.clone()
+    if (selected) material.color.set(picked)
     if (!selected && ((edge && mode === 'Ghosted') || mode === 'Monochrome'))
       material.color.set(0x232323)
     if(['Technical','Artistic','Pen','Concept'].includes(mode)){material.color.set(selected?picked:mode==='Artistic'?'#503d2c':mode==='Concept'?'#3a5466':'#181818')}

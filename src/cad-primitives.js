@@ -216,9 +216,7 @@ function polygon(cmd, [a, b, r2], axes, sides) {
   })
   return [...pts, pts[0]]
 }
-function ellipseGeometry(r, t, cmd, [a, b, c, d], axes) {
-  const solid = cmd.startsWith('Ellipsoid')
-  if (solid) cmd = cmd.replace('Ellipsoid', 'Ellipse')
+function ellipseFrame(cmd, [a, b, c], axes) {
   let origin = cmd === 'Ellipse' ? a : mid(a, b),
     u,
     v,
@@ -242,7 +240,12 @@ function ellipseGeometry(r, t, cmd, [a, b, c, d], axes) {
   }
   positive(u)
   positive(v)
-  const local = frame(x, axes.n),
+  return { origin, u, v, local: frame(x, axes.n) }
+}
+function ellipseGeometry(r, t, cmd, args, axes) {
+  const solid = cmd.startsWith('Ellipsoid')
+  const { origin, u, v, local } = ellipseFrame(cmd.replace('Ellipsoid', 'Ellipse'), args, axes)
+  const d = args[3],
     xf = t(r.Transform.identity()),
     z = solid ? positive(Math.abs(d)) : 1
   const geometry = solid
@@ -257,6 +260,55 @@ function ellipseGeometry(r, t, cmd, [a, b, c, d], axes) {
   if (!geometry.transform(xf) || !geometry.isValid)
     throw Error('Els eixos no defineixen una geometria vàlida.')
   return geometry
+}
+// Preview the same construction used to commit, without creating model objects.
+const rectangles = new Set([
+  'Rectangle', 'RectangleCenter', 'RectangleThreePoint', 'RectangleVertical',
+  'RectangleRoundedArc', 'RectangleRoundedConic',
+])
+const ellipses = new Set(['Ellipse', 'EllipseDiameter', 'EllipseCorner', 'EllipseFoci', 'EllipseDeformable'])
+
+export function primitiveUsesFreePoint(cmd, stage) {
+  // Ortho can force one dimension to zero and prevent completing the shape.
+  // Leave it enabled for steps that only establish a direction.
+  return stage === 1 && ['Rectangle', 'RectangleCenter', 'RectangleRoundedArc',
+    'RectangleRoundedConic', 'EllipseCorner'].includes(cmd) ||
+    stage === 2 && ellipses.has(cmd) && cmd !== 'EllipseCorner'
+}
+
+export function previewPrimitive(cmd, args, point, axes, sides) {
+  const stage = args.length
+  const p = [...args, point]
+  const segment = () => [[args.at(-1), point]]
+  if (rectangles.has(cmd)) {
+    const threePoint = cmd === 'RectangleThreePoint' || cmd === 'RectangleVertical'
+    if (threePoint && stage === 1) return segment()
+    try {
+      return [footprint(cmd, p, axes)]
+    } catch {
+      return segment()
+    }
+  }
+  if (ellipses.has(cmd)) {
+    if (stage === 1 && cmd !== 'EllipseCorner') return segment()
+    try {
+      const mode = cmd === 'EllipseDeformable' ? 'Ellipse' : cmd
+      const { origin, u, v, local } = ellipseFrame(mode, p, axes)
+      const curve = Array.from({ length: 64 }, (_, i) => {
+        const a = i * Math.PI / 32
+        return coordinates(local, origin, u * Math.cos(a), v * Math.sin(a))
+      })
+      return [[...curve, curve[0]]]
+    } catch {
+      // Show the established axis while the minor radius is zero.
+      return [[args[0], args[1] || point]]
+    }
+  }
+  if (Object.hasOwn(squareModes, cmd) || cmd.startsWith('Polygon')) {
+    if (cmd === 'PolygonStar' && stage === 1) return segment()
+    return [polygon(squareModes[cmd] ?? cmd, p, axes, squareModes[cmd] ? 4 : sides)]
+  }
+  return null
 }
 export function createPrimitive(model, cmd, args, axes, sides = 6) {
   const [a, b, c, d] = args,

@@ -50,7 +50,7 @@ import {
 import { planes, V, rectangle, numberText } from './math.js'
 import { booleanMesh } from './boolean.js'
 import { cadCommands, executeCAD } from './cad-tools.js'
-import { primitiveCommands, createPrimitive } from './cad-primitives.js'
+import { primitiveCommands, createPrimitive, previewPrimitive, primitiveUsesFreePoint } from './cad-primitives.js'
 import { extraEditCommands, executeExtraEdit } from './cad-transform.js'
 import {
   objectCommands,
@@ -640,6 +640,10 @@ export class CommandLine {
     else if (c.cmd === 'Revolve' && c.args.length === 2) this.feed(360)
     else throw Error('Falta indicar «' + this.prompt() + '».')
   }
+  usesOrtho() {
+    const c = this.current
+    return !c || !primitiveUsesFreePoint(c.cmd, c.args.length)
+  }
   base() {
     return this.current?.pointReference?.base || this.current?.args.filter(Array.isArray).at(-1) ||
       (this.current?.cmd==='From' ? this.current.suspended?.pointReference?.base : undefined)
@@ -1182,7 +1186,12 @@ export class CommandLine {
       ax = this.h.axes?.(c.view) || planes[c.view]
     if (!p.length) return
     try {
-      if ((c.cmd === 'Rectangle' || c.cmd === 'Box') && p.length === 1) {
+      const primitive = previewPrimitive(c.cmd, p, point, ax, c.sides ?? 6)
+      if (primitive) {
+        this.h.guide(primitive)
+        return
+      }
+      if (c.cmd === 'Box' && p.length === 1) {
         this.h.guide([rectangle(p[0], point, ax)])
         return
       }
