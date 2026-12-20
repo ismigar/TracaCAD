@@ -377,6 +377,17 @@ function roundedRect(r, t, [a, b, rad, rho = 0.5], ax, conic) {
     incoming.push(V.add(p, V.mul(unit(V.sub(corners[(i + 3) % 4], p)), rad)))
     outgoing.push(V.add(p, V.mul(unit(V.sub(corners[(i + 1) % 4], p)), rad)))
   }
+  // A picked point defines one corner's weight, shared by all four.
+  let weight = Math.SQRT1_2
+  if (conic) {
+    if (Array.isArray(rho)) {
+      let found = false
+      for (let i = 0; i < 4 && !found; i++) {
+        try { weight=conicWeight(incoming[i],corners[i],outgoing[i],rho);found=true } catch {}
+      }
+      if (!found) throw Error('El punt de pas ha d’estar dins d’una cantonada.')
+    } else weight = conicWeight(incoming[0], corners[0], outgoing[0], rho)
+  }
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4
     if (V.dist(outgoing[i], incoming[j]) > 1e-10)
@@ -388,7 +399,7 @@ function roundedRect(r, t, [a, b, rad, rho = 0.5], ax, conic) {
         incoming[j],
         corners[j],
         outgoing[j],
-        conic ? conicWeight(incoming[j], corners[j], outgoing[j], rho) : Math.SQRT1_2,
+        weight,
       ),
     )
   }

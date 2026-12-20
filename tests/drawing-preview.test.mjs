@@ -49,3 +49,53 @@ test('circle and the three square variants also show live closed contours',()=>{
   }
 })
 
+import rhino from 'rhino3dm'
+import { Model } from '../src/model.js'
+import { commands } from '../src/commands.js'
+import { exactDrawingPreview } from '../src/cad-drawing-preview.js'
+
+test('actual geometry previews for arcs, circles, conics, solids and meshes never modify the live document',async()=>{
+  const m=new Model(await rhino())
+  try{
+    const before=m.revision, samples=[
+      ['Arc',[a,edge],axis],
+      ['ArcCenter',[a,axis],edge],
+      ['ArcStartEndPoint',[a,axis],edge],
+      ['ArcStartEndRadius',[a,axis],edge],
+      ['CircleDiameter',[a],b],
+      ['CircleThreePoint',[a,axis],edge],
+      ['CircleVertical',[a],b],
+      ['CircleVerticalDiameter',[a],b],
+      ['CircleDeformable',[a],b],
+      ['RectangleRoundedArc',[a,b],[9,4,0]],
+      ['RectangleRoundedConic',[a,b,1],[9.8,3.8,0]],
+      ['ParabolaVertex',[a,axis],edge],
+      ['LineBothSides',[a],b],
+      ['Sphere',[a],b],
+      ['SphereDiameter',[a],b],
+      ['Cone',[a,5],[0,8,0]],
+      ['Cylinder',[a,5],[0,8,0]],
+      ['TruncatedCone',[a,5,8],[2,0,0]],
+      ['Torus',[a,5],[2,0,0]],
+      ['Tube',[a,5,3],[0,8,0]],
+      ['Plane',[a],b],
+      ['Box',[a,b],[0,8,0]],
+      ['MeshPlane',[a],b],
+      ['MeshSphere',[a],b],
+      ['MeshCylinder',[a,5],[0,8,0]],
+      ['SubDBox',[a,b],[0,8,0]],
+      ['Curve',[a,edge],axis],
+      ['InterpCrv',[a,edge],axis],
+      ['InterpolatedLine',[a],b]
+    ]
+    for(const [cmd,args,point] of samples) {
+      const current={cmd,args,cfg:commands[cmd],sides:6}
+      const paths=exactDrawingPreview(m,current,point,planes.Top,args.filter(Array.isArray).at(-1))
+      assert.ok(paths?.some(p=>p.length>1),cmd)
+      assert.ok(paths.flat(2).every(Number.isFinite),cmd)
+      assert.equal(m.objects.count,0,cmd)
+      assert.equal(m.revision,before,cmd)
+    }
+  }finally{m.dispose()}
+})
+

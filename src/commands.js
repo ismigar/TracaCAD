@@ -1,3 +1,4 @@
+import { exactDrawingPreview, drawingNumberAt } from './cad-drawing-preview.js'
 import {scriptedUndoSelected, selectedUndoHistory} from './cad-undo-selected.js'
 import {inspectCurveEdge,orientCurveToEdge,previewOrientedCurve} from './cad-orient-curve-edge.js'
 import { isClippingWidget, needsClippingSliceKernel } from './cad-clipping.js'
@@ -1101,17 +1102,8 @@ export class CommandLine {
     if(c.cmd==='Bevel'&&spec?.type==='number'&&Array.isArray(value))value=bevelAmountAt(c.args[0],value,c.nativeOptions.offsetmode==='absolute')
     if (spec?.type === 'number' && Array.isArray(value)) {
       const ax = this.h.axes?.(c.view) || planes[c.view],
-        base = this.base() || [0, 0, 0],
-        d = V.sub(value, base)
-      if (spec.measure === 'factor') throw Error('Introdueix el factor a la línia d’ordres.')
-      if (spec.measure === 'height') {
-        const z = V.dot(d, ax.n),
-          y = V.dot(d, ax.y),
-          x = V.dot(d, ax.x)
-        value = Math.abs(z) > 1e-6 ? z : Math.abs(y) >= Math.abs(x) ? y : x
-      } else if (spec.measure === 'angle')
-        value = (Math.atan2(V.dot(d, ax.y), V.dot(d, ax.x)) * 180) / Math.PI
-      else value = Math.hypot(...d)
+        base = this.base() || [0, 0, 0]
+      value = drawingNumberAt(spec, value, base, ax)
     }
     if (
       (spec?.type === 'point' || variable(c.cmd)) &&
@@ -1186,6 +1178,9 @@ export class CommandLine {
       ax = this.h.axes?.(c.view) || planes[c.view]
     if (!p.length) return
     try {
+      let exact
+      try { exact=exactDrawingPreview(this.model,c,point,ax,this.base()) } catch { /* Degenerate input: retain the guide. */ }
+      if(exact){this.h.guide(exact);return}
       const primitive = previewPrimitive(c.cmd, p, point, ax, c.sides ?? 6)
       if (primitive) {
         this.h.guide(primitive)

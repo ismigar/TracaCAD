@@ -890,8 +890,14 @@ export class Views {
       c.beginPath()
       for (const id of this.selection) {
         const item = this.items.get(id)
-        if (item?.info.kind !== 'Curve' || v.hiddenObjects?.has(id)) continue
+        if (!['Curve','Point','PointSet'].includes(item?.info.kind) || v.hiddenObjects?.has(id)) continue
         const cuts = this.planesFor(v, id), delta = item.group.position.toArray()
+        for(const p of item.plotted.points){
+          const world=V.add(p,delta), q=this.screen(v,world)
+          if(!kept(cuts,world)||Math.abs(q.z)>1||!Number.isFinite(q.x+q.y))continue
+          c.moveTo(q.x+5,q.y)
+          c.arc(q.x,q.y,5,0,Math.PI*2)
+        }
         for (const path of item.plotted.paths) {
           let previous
           for (let i = 1; i < path.length; i++) {

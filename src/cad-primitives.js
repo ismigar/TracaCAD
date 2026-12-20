@@ -272,12 +272,16 @@ export function primitiveUsesFreePoint(cmd, stage) {
   // Ortho can force one dimension to zero and prevent completing the shape.
   // Leave it enabled for steps that only establish a direction.
   return stage === 1 && ['Rectangle', 'RectangleCenter', 'RectangleRoundedArc',
-    'RectangleRoundedConic', 'EllipseCorner'].includes(cmd) ||
-    stage === 2 && ellipses.has(cmd) && cmd !== 'EllipseCorner'
+    'RectangleRoundedConic', 'EllipseCorner', 'EllipsoidCorner', 'Plane', 'Box', 'BoxCenter', 'MeshPlane', 'MeshBox', 'SubDBox'].includes(cmd) ||
+    stage === 2 && (ellipses.has(cmd) && cmd !== 'EllipseCorner' || ['Ellipsoid','EllipsoidFoci','EllipsoidDiameter','MeshEllipsoid'].includes(cmd))
 }
 
 export function previewPrimitive(cmd, args, point, axes, sides) {
   const stage = args.length
+  if (stage===2 && ['Ellipsoid','EllipsoidFoci','EllipsoidDiameter','MeshEllipsoid'].includes(cmd))
+    cmd=cmd==='MeshEllipsoid'?'Ellipse':cmd.replace('Ellipsoid','Ellipse')
+  if (stage===2 && cmd==='BoxThreePoint')cmd='RectangleThreePoint'
+  if(stage===1 && cmd==='EllipsoidCorner')cmd='EllipseCorner'
   const p = [...args, point]
   const segment = () => [[args.at(-1), point]]
   if (rectangles.has(cmd)) {
